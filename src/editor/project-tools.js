@@ -1,4 +1,5 @@
 import {normalizeObjectProgress,reconcileObjectProgress} from '../game/object-states.js';
+import {portableProject} from '../project/resource-package.js';
 import {normalizeDocumentProgress,reconcileDocumentProgress} from '../game/document-progress.js';
 import {registerDocumentTexts} from '../text/document-texts.js';
 import {ref} from '../text/bindings.js';
@@ -31,7 +32,7 @@ export class ProjectTools {
     const projectLabel=document.createElement('label');projectLabel.append(bindText(document.createElement('span'),'dev.project.list'));
     this.projectList=document.createElement('select');this.projectList.id='project-list';projectLabel.append(this.projectList);root.append(projectLabel);
     addButton('project-load','dev.project.load',()=>this.open(this.projectList.value));
-    addButton('export-project','dev.project.export',async()=>{const project=await editor.scene.travel.snapshot();download(project,`${project.id}.pucho-project.json`);editor.status(ref('dev.project.exported'));});
+    addButton('export-project','dev.project.export',async()=>{const project=await portableProject(await editor.scene.travel.snapshot());download(project,`${project.id}.pucho-project.json`);editor.status(ref('dev.project.exported'));});
     const label=document.createElement('label');label.className='file-button';const title=bindText(document.createElement('span'),'dev.project.import');label.append(title);
     const input=document.createElement('input');input.id='import-project';input.type='file';input.accept='.json,application/json';label.append(input);root.append(label);
     editor.on(input,'change',()=>editor.run(async()=>{const file=input.files[0];input.value='';if(!file)return;if(file.size>MAX_PROJECT_BYTES)throw textError('error.project.size');await this.importData(JSON.parse(await file.text()));}));

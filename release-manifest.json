@@ -1,7 +1,7 @@
 {
   "format": "pucho.pages",
   "version": 1,
-  "appVersion": "0.21.0",
+  "appVersion": "0.23.0",
   "files": [
     {
       "path": "assets/despacho_limpio.png",
@@ -1205,7 +1205,7 @@
     },
     {
       "path": "despacho.js",
-      "bytes": 14611
+      "bytes": 14719
     },
     {
       "path": "documents.css",
@@ -1217,7 +1217,7 @@
     },
     {
       "path": "main.js",
-      "bytes": 3543
+      "bytes": 3836
     },
     {
       "path": "pathfinding.js",
@@ -1229,11 +1229,11 @@
     },
     {
       "path": "src/access/account-ui.js",
-      "bytes": 5902
+      "bytes": 5907
     },
     {
       "path": "src/access/firebase-adapter.js",
-      "bytes": 2221
+      "bytes": 2346
     },
     {
       "path": "src/access/policy.js",
@@ -1253,7 +1253,7 @@
     },
     {
       "path": "src/editor/dev-text-pencils.js",
-      "bytes": 5004
+      "bytes": 5019
     },
     {
       "path": "src/editor/document-tools.js",
@@ -1261,7 +1261,7 @@
     },
     {
       "path": "src/editor/editor.js",
-      "bytes": 49687
+      "bytes": 50214
     },
     {
       "path": "src/editor/entrance-markers.js",
@@ -1301,7 +1301,11 @@
     },
     {
       "path": "src/editor/project-tools.js",
-      "bytes": 8323
+      "bytes": 8411
+    },
+    {
+      "path": "src/editor/resource-tools.js",
+      "bytes": 8426
     },
     {
       "path": "src/editor/rule-fields.js",
@@ -1340,6 +1344,18 @@
       "bytes": 14104
     },
     {
+      "path": "src/game/cloud-progress-model.js",
+      "bytes": 3000
+    },
+    {
+      "path": "src/game/cloud-progress-service.js",
+      "bytes": 12753
+    },
+    {
+      "path": "src/game/cloud-progress-transport.js",
+      "bytes": 1246
+    },
+    {
       "path": "src/game/document-art.js",
       "bytes": 791
     },
@@ -1365,7 +1381,7 @@
     },
     {
       "path": "src/game/document-reader.js",
-      "bytes": 13727
+      "bytes": 13758
     },
     {
       "path": "src/game/door-rules.js",
@@ -1389,11 +1405,11 @@
     },
     {
       "path": "src/game/item-icons.js",
-      "bytes": 1447
+      "bytes": 1471
     },
     {
       "path": "src/game/item-model.js",
-      "bytes": 4508
+      "bytes": 4485
     },
     {
       "path": "src/game/item-presets.js",
@@ -1401,7 +1417,7 @@
     },
     {
       "path": "src/game/item-runtime.js",
-      "bytes": 3724
+      "bytes": 3764
     },
     {
       "path": "src/game/items.js",
@@ -1420,12 +1436,20 @@
       "bytes": 2396
     },
     {
+      "path": "src/game/progress-ui.js",
+      "bytes": 8174
+    },
+    {
       "path": "src/game/progress.js",
       "bytes": 4037
     },
     {
       "path": "src/game/responses.js",
       "bytes": 401
+    },
+    {
+      "path": "src/game/restore-progress.js",
+      "bytes": 2751
     },
     {
       "path": "src/game/rule-logic.js",
@@ -1465,11 +1489,27 @@
     },
     {
       "path": "src/project/model.js",
-      "bytes": 3482
+      "bytes": 3524
+    },
+    {
+      "path": "src/project/resource-fetch.js",
+      "bytes": 2018
+    },
+    {
+      "path": "src/project/resource-package.js",
+      "bytes": 3790
+    },
+    {
+      "path": "src/project/resource-source.js",
+      "bytes": 2708
+    },
+    {
+      "path": "src/project/resource-zip.js",
+      "bytes": 1982
     },
     {
       "path": "src/project/resources.js",
-      "bytes": 2392
+      "bytes": 2816
     },
     {
       "path": "src/scene/animations.js",
@@ -1477,7 +1517,7 @@
     },
     {
       "path": "src/scene/assets.js",
-      "bytes": 5849
+      "bytes": 6448
     },
     {
       "path": "src/scene/catalog.js",
@@ -1513,7 +1553,7 @@
     },
     {
       "path": "src/scene/model.js",
-      "bytes": 14718
+      "bytes": 14783
     },
     {
       "path": "src/scene/office-sign.js",
@@ -1565,7 +1605,7 @@
     },
     {
       "path": "src/scene/tv.js",
-      "bytes": 7300
+      "bytes": 7537
     },
     {
       "path": "src/scene/weather.js",
@@ -1588,12 +1628,20 @@
       "bytes": 2435
     },
     {
+      "path": "src/storage/player-progress.js",
+      "bytes": 1819
+    },
+    {
       "path": "src/storage/progress.js",
       "bytes": 517
     },
     {
       "path": "src/storage/projects.js",
       "bytes": 4820
+    },
+    {
+      "path": "src/storage/resource-publication.js",
+      "bytes": 2758
     },
     {
       "path": "src/storage/scenes.js",
@@ -1680,6 +1728,14 @@
       "bytes": 3325
     },
     {
+      "path": "src/text/player-progress-seed.js",
+      "bytes": 5031
+    },
+    {
+      "path": "src/text/resources-seed.js",
+      "bytes": 3045
+    },
+    {
       "path": "src/text/rules-seed.js",
       "bytes": 5550
     },
@@ -1689,7 +1745,7 @@
     },
     {
       "path": "src/text/seed.js",
-      "bytes": 10965
+      "bytes": 11137
     },
     {
       "path": "src/text/travel-seed.js",
@@ -1709,7 +1765,7 @@
     },
     {
       "path": "styles.css",
-      "bytes": 36439
+      "bytes": 41167
     },
     {
       "path": "vendor/PHASER-LICENSE.txt",
@@ -1740,5 +1796,5 @@
       "bytes": 1181917
     }
   ],
-  "contentBytes": 51652176
+  "contentBytes": 51719177
 }

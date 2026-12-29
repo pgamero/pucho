@@ -99,7 +99,7 @@ export class DespachoScene extends Phaser.Scene {
     if (reset) resetProgress(() => this);
     this.pucho.setPosition(options.position?.x??cfg.puchoStart.x,options.position?.y??cfg.puchoStart.y);if(options.position)this.pucho.setFlipX(!options.position.faceRight);this.updatePuchoScale();
     this.renderer.rebuild(); this.setupHotspots();
-    this.idleController.reset();this.editor?.entranceMarkers.update();
+    this.idleController.reset();this.editor?.entranceMarkers.update();this.playerProgress?.checkpoint();
   }
   stopMovement() {
     this.travel?.cancel();
@@ -160,7 +160,7 @@ export class DespachoScene extends Phaser.Scene {
     if (!this.waypoints.length) this.finishWalk();
     return true;
   }
-  finishWalk() { this.pucho.play('idle', true); const action = this.pendingAction; this.pendingAction = null; action?.(); }
+  finishWalk() { this.pucho.play('idle', true); const action = this.pendingAction; this.pendingAction = null; action?.();this.playerProgress?.checkpoint(); }
   playInteraction(anim, faceRight, callback) {
     this.isBusy = true; this.pucho.setFlipX(!faceRight).play(anim);
     this.pucho.once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => { this.isBusy = false; this.pucho.play('idle', true); callback?.(); });
@@ -187,6 +187,7 @@ export class DespachoScene extends Phaser.Scene {
     document.getElementById('chapter-end').hidden = false;
     document.getElementById('replay-btn').focus();
     this.stopMovement();
+    this.playerProgress?.checkpoint();
   }
   async restartPuzzle() {
     resetProgress(() => this); document.getElementById('chapter-end').hidden = true;

@@ -18,10 +18,10 @@ const BUILTINS=builtinResources();
 export function resourceManifest(scenes,items){
   const entries=BUILTINS.map(r=>({...r}));
   for(const scene of scenes){
-    for(const a of scene.assets)entries.push({id:`scene:${scene.id}:asset:${a.id}`,kind:a.kind,location:'embedded',sceneId:scene.id,assetId:a.id});
-    for(const m of scene.media)entries.push({id:`scene:${scene.id}:media:${m.id}`,kind:'media',location:'embedded',sceneId:scene.id,mediaId:m.id,mimeType:m.type});
+    for(const a of scene.assets)entries.push({id:`scene:${scene.id}:asset:${a.id}`,kind:a.kind,location:a.publication?'published':'embedded',...(a.publication?{path:a.publication.path,sha256:a.publication.sha256,bytes:a.publication.bytes}:{}),sceneId:scene.id,assetId:a.id});
+    for(const m of scene.media)entries.push({id:`scene:${scene.id}:media:${m.id}`,kind:'media',location:m.publication?'published':'embedded',...(m.publication?{path:m.publication.path,sha256:m.publication.sha256,bytes:m.publication.bytes}:{}),sceneId:scene.id,mediaId:m.id,mimeType:m.type});
   }
-  for(const item of items?.entries||[])if(item.icon.kind==='image')entries.push({id:`item:${item.id}:icon`,kind:'image',location:'embedded',itemId:item.id});
+  for(const item of items?.entries||[])if(item.icon.kind==='image')entries.push({id:`item:${item.id}:icon`,kind:'image',location:item.icon.publication?'published':'embedded',...(item.icon.publication?{path:item.icon.publication.path,sha256:item.icon.publication.sha256,bytes:item.icon.publication.bytes}:{}),itemId:item.id});
   return {version:RESOURCE_VERSION,entries};
 }
 export function resourceSource(project,id){

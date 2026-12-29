@@ -1,4 +1,6 @@
 import {accessSession} from '../access/session.js';
+import {ResourceTools} from './resource-tools.js';
+import {portableProject} from '../project/resource-package.js';
 import {cloudTexts} from '../text/cloud-service.js';
 import {clearTextPreview} from '../text/catalog.js';
 import {EntranceMarkers} from './entrance-markers.js';
@@ -55,6 +57,7 @@ export class SceneEditor {
     this.graphics = scene.add.graphics().setDepth(8000);
     this.gizmos=new SceneGizmos(this);this.entranceMarkers=new EntranceMarkers(this);
     mountEditor($('dev-panel'));this.projectTools=new ProjectTools(this);this.connectionsTools=new ConnectionsTools(this);this.textTools=new TextTools(this);this.inlineTexts=new InlineTexts(this);this.devTextPencils=new DevTextPencils(this);this.variableTools=new VariableTools(this);this.interactionTools=new InteractionTools(this);this.itemTools=new ItemTools(this);this.documentTools=new DocumentTools(this); this.bind(); this.render(); this.refreshScenes();
+    this.resourceTools=new ResourceTools(this);
     this.textButton($('scene-name'),sceneTextId(scene.cfg.id,'scene',null,'name'),false);
     this.offAccess=accessSession.subscribe(state=>{if(!state.canDevelop&&this.scene.devMode)this.revokeAccess();});
   }
@@ -83,7 +86,7 @@ export class SceneEditor {
     if(next&&!accessSession.snapshot().canDevelop)return;
     if(!next)this.devTextPencils.disable();
     if(next&&!this.scene.devMode)this.scene.speech.suspend();
-    if(next&&!this.scene.devMode)this.projectTools.capture();
+    if(next&&!this.scene.devMode){this.projectTools.capture();this.scene.playerProgress?.pauseForDevelopment();}
     this.scene.statePreview=null;this.scene.devMode = next;
     this.scene.stopMovement(); this.scene.dialogText.setVisible(false);
     if (this.scene.devMode) { this.scene.pucho.setPosition(this.scene.cfg.puchoStart.x, this.scene.cfg.puchoStart.y); this.scene.updatePuchoScale(); }
@@ -103,7 +106,7 @@ export class SceneEditor {
     const point=this.projectTools.checkpoint?.sceneId===this.scene.cfg.id?this.projectTools.checkpoint.position:null;
     this.inlineTexts.disable();this.devTextPencils.disable();clearTextPreview();this.scene.documentReader.close({silent:true});
     for(const dialog of document.querySelectorAll('dialog[open]:not(#account-dialog)')){dialog.dispatchEvent(new Event('cancel',{cancelable:true}));if(dialog.open)dialog.close();}
-    for(const tool of[this.textTools,this.connectionsTools,this.documentTools,this.itemTools,this.interactionTools,this.variableTools])tool.destroy();
+    for(const tool of[this.resourceTools,this.textTools,this.connectionsTools,this.documentTools,this.itemTools,this.interactionTools,this.variableTools])tool.destroy();
     this.busy=false;this.toggle(false);if(point&&this.scene.walkGrid[Math.floor(point.y/32)]?.[Math.floor(point.x/32)]===1){this.scene.pucho.setPosition(point.x,point.y).setFlipX(!point.faceRight);this.scene.updatePuchoScale();}
   }
   bind() {
@@ -152,7 +155,7 @@ export class SceneEditor {
     this.on($('entity-duplicate'), 'click', () => this.run(() => this.editSelected('duplicate')));
     this.on($('save-scene'), 'click', () => this.run(() => this.save()));
     this.on($('export-scene'), 'click', () => this.run(async () => {
-      const cfg = normalizeScene(this.scene.snapshot()), blob = new Blob([JSON.stringify(cfg, null, 2)], { type: 'application/json' });
+      const project=await portableProject(await this.scene.travel.snapshot()),cfg=project.scenes.find(s=>s.id===this.scene.cfg.id),blob = new Blob([JSON.stringify(cfg, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob), link = document.createElement('a'); link.href = url; link.download = `${cfg.id}.json`; link.click(); setTimeout(() => URL.revokeObjectURL(url), 2000);
       this.status(ref("dev.editor.json_exportado_con_las_imagenes"));
     }));
@@ -171,7 +174,7 @@ export class SceneEditor {
     this.on($('scene-base'), 'click', () => this.run(async () => { const cfg = defaultScene(); cfg.id = uid('despacho'); await this.replaceScene(cfg); }));
     this.on($('scene-load'), 'click', () => this.run(async () => { const cfg = await readScene($('scene-list').value); if (!cfg) throw textError("error.editor.no_hay_una_escena_guardada_para_cargar"); await this.replaceScene(cfg, false); }));
     this.on($('test-puzzle'), 'click', () => this.run(async () => { await this.scene.restartPuzzle(); this.busy=false;this.toggle(false); }));
-    this.on($('replay-btn'), 'click', () => this.run(() => this.scene.restartPuzzle()));
+    this.on($('replay-btn'), 'click', () => {if(this.busy)return;if(this.scene.devMode){void this.run(()=>this.scene.restartPuzzle());return;}void this.scene.restartPuzzle().catch(error=>this.scene.sayRef(error.textId||'error.playerProgress.invalid',error.parameters||{}));});
     this.on(window, 'blur', () => this.pointerUp());
   }
   editable() {
@@ -494,7 +497,7 @@ export class SceneEditor {
     this.gizmos.draw(g);
     if (this.layer === 2) g.lineStyle(1, 0x70f0e1, 0.6).lineBetween(0, cfg.perspective.farY, 1152, cfg.perspective.farY).lineBetween(0, cfg.perspective.nearY, 1152, cfg.perspective.nearY);
   }
-  destroy() { this.offAccess?.();this.entranceMarkers.destroy();this.connectionsTools.destroy();this.documentTools.destroy();this.itemTools.destroy();this.interactionTools.destroy();this.variableTools.destroy();this.devTextPencils.destroy();this.inlineTexts.destroy();this.textTools.destroy();this.abort.abort(); this.graphics.destroy(); }
+  destroy() { this.offAccess?.();this.resourceTools.destroy();this.entranceMarkers.destroy();this.connectionsTools.destroy();this.documentTools.destroy();this.itemTools.destroy();this.interactionTools.destroy();this.variableTools.destroy();this.devTextPencils.destroy();this.inlineTexts.destroy();this.textTools.destroy();this.abort.abort(); this.graphics.destroy(); }
 }
 import { gameState, updateActionBar } from '../../state.js';
 function gameHoverClear() { gameState.hoveredTarget = '';gameState.hoveredTextId=''; updateActionBar(); }

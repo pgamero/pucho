@@ -85,7 +85,7 @@ export class DocumentReader {
   close({silent=false}={}){
     const dialog=this.dialog;if(!dialog)return;this.dialog=null;cancelAnimationFrame(this.frame);this.frame=null;this.resize.disconnect();this.abort.abort();dialog.close();dialog.remove();
     const s=this.scene;s.readingDocument=false;s.pucho.anims.resume();
-    if(!silent){if(!s.devMode)s.speech.resume();else s.dialogText.setVisible(false);const opener=this.opener?.isConnected?this.opener:document.getElementById('dev-toggle-btn');opener?.focus();this.onClose?.();}this.onClose=null;this.pages=[];
+    if(!silent){if(!s.devMode)s.speech.resume();else s.dialogText.setVisible(false);const opener=this.opener?.isConnected?this.opener:document.getElementById('dev-toggle-btn');opener?.focus();this.onClose?.();s.playerProgress?.checkpoint();}this.onClose=null;this.pages=[];
   }
   destroy(){this.close({silent:true});}
 }

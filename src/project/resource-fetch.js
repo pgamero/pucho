@@ -1,0 +1,23 @@
+import {normalizePublication,sha256} from './resource-source.js';
+import {textError} from '../text/catalog.js';
+
+// No arbitrary hosts, redirects, HTML error pages or unbounded response bodies.
+export async function fetchResourceBytes(path,{baseURL=globalThis.document?.baseURI,fetcher=globalThis.fetch,signal,maxBytes=26_000_000}={}){
+  const base=new URL('./',baseURL),url=new URL(path,base);
+  if(url.origin!==base.origin||!url.pathname.startsWith(base.pathname+'assets/imported/')||!['http:','https:'].includes(url.protocol))throw textError('error.resources.source');
+  const controller=new AbortController(),cancel=()=>controller.abort(),timer=setTimeout(cancel,20000);signal?.addEventListener('abort',cancel,{once:true});if(signal?.aborted)cancel();
+  try{
+    const response=await fetcher(url.href,{cache:'no-store',credentials:'omit',redirect:'error',signal:controller.signal});
+    if(!response.ok||Number(response.headers.get('content-length'))>maxBytes){await response.body?.cancel();throw textError('error.resources.unavailable',{path});}
+    const reader=response.body?.getReader();if(!reader)throw textError('error.resources.unavailable',{path});
+    const chunks=[];let size=0;
+    while(true){const {value,done}=await reader.read();if(done)break;size+=value.length;if(size>maxBytes){await reader.cancel();throw textError('error.resources.integrity',{path});}chunks.push(value);}
+    const data=new Uint8Array(size);let at=0;for(const chunk of chunks){data.set(chunk,at);at+=chunk.length;}return data;
+  }catch(error){if(error.textId)throw error;throw textError('error.resources.unavailable',{path});}
+  finally{clearTimeout(timer);signal?.removeEventListener('abort',cancel);}
+}
+export async function verifiedResourceBytes(resource,options={}){
+  const p=normalizePublication(resource.publication),data=await fetchResourceBytes(p.path,{...options,maxBytes:p.bytes});
+  if(data.length!==p.bytes||await sha256(data)!==p.sha256)throw textError('error.resources.integrity',{path:p.path});
+  return data;
+}

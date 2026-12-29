@@ -5,6 +5,8 @@ import {accessSession} from './src/access/session.js';
 import {createFirebaseAdapter} from './src/access/firebase-adapter.js';
 import {AccountUI} from './src/access/account-ui.js';
 import {cloudTexts} from './src/text/cloud-service.js';
+import {CloudProgress} from './src/game/cloud-progress-service.js';
+import {ProgressUI} from './src/game/progress-ui.js';
 import { initUI } from './state.js';
 import { DespachoScene } from './despacho.js';
 import { loadInitialScene } from './src/storage/scenes.js';
@@ -40,7 +42,8 @@ async function boot() {
   });
   initUI(() => game.scene.getScene('DespachoScene'));
   const account=new AccountUI(accessSession,()=>game.scene.getScene('DespachoScene'));
-  game.events.once('destroy',()=>{cloudTexts.stop();account.destroy();accessSession.stop();});
+  const progress=new CloudProgress(()=>game.scene.getScene('DespachoScene')),progressUI=new ProgressUI(progress);progress.start();
+  game.events.once('destroy',()=>{progress.stop();progressUI.destroy();cloudTexts.stop();account.destroy();accessSession.stop();});
   installLayout(game);
   window.addEventListener('pucho-ready', () => { if (notes.length) game.scene.getScene('DespachoScene').editor.status(notes.join(' ')); }, { once: true });
   // Read-only access point for local diagnostics and the browser test harness.

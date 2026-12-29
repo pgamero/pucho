@@ -24,12 +24,14 @@ export class TelevisionScreens {
     const entry = { outer, plane, signature, lastMask: -Infinity };
     const media = this.scene.cfg.media.find(m => m.id === entity.tvMediaId);
     entry.mediaSource=media?.src;
+    const data=media?.publication?this.scene.assets.mediaBytes.get(media.id):null;
+    const source=data?(entry.blobURL=URL.createObjectURL(new Blob([data],{type:media.type}))):media?.src;
     if (entity.tvSource === 'file' && media) {
       if (media.type.startsWith('video/')) {
-        const video = document.createElement('video'); video.src = media.src; video.muted = true; video.loop = true; video.autoplay = true; video.playsInline = true; video.preload = 'auto';
+        const video = document.createElement('video'); video.src = source; video.muted = true; video.loop = true; video.autoplay = true; video.playsInline = true; video.preload = 'auto';
         video.setAttribute('playsinline', ''); video.setAttribute('muted', ''); bindTextAttribute(video,'aria-label','ui.tv.content');
         plane.append(video); entry.video = video; video.play().catch(() => {});
-      } else { const image = document.createElement('img'); image.src = media.src; image.alt = ''; plane.append(image); entry.image = image; }
+      } else { const image = document.createElement('img'); image.src = source; image.alt = ''; plane.append(image); entry.image = image; }
     } else if (entity.tvSource === 'youtube' && youtubeId(entity.tvYoutube)) {
       const iframe = document.createElement('iframe'); iframe.src = youtubeEmbed(youtubeId(entity.tvYoutube), location.origin);
       iframe.width = '512'; iframe.height = '384'; bindTextAttribute(iframe,'title','ui.tv.video'); iframe.allow = 'autoplay; encrypted-media; picture-in-picture'; iframe.referrerPolicy = 'strict-origin-when-cross-origin'; iframe.loading = 'lazy';
@@ -89,6 +91,6 @@ export class TelevisionScreens {
     }
     const url = `url("${canvas.toDataURL()}")`; entry.outer.style.maskImage = url; entry.outer.style.webkitMaskImage = url;
   }
-  remove(id) { const entry = this.entries.get(id); if (!entry) return; entry.video?.pause(); if (entry.video) { entry.video.removeAttribute('src'); entry.video.load(); } entry.outer.remove(); this.entries.delete(id); }
+  remove(id) { const entry = this.entries.get(id); if (!entry) return; entry.video?.pause(); if (entry.video) { entry.video.removeAttribute('src'); entry.video.load(); }if(entry.blobURL)URL.revokeObjectURL(entry.blobURL); entry.outer.remove(); this.entries.delete(id); }
   destroy() { this.abort.abort(); for (const id of this.entries.keys()) this.remove(id); this.root.remove(); }
 }

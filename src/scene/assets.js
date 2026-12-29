@@ -1,4 +1,5 @@
 import {validateStateSheets} from './sheet-states.js';
+import {verifiedResourceBytes} from '../project/resource-fetch.js';
 import {textError} from '../text/catalog.js';
 import { uid } from './model.js';
 
@@ -7,6 +8,11 @@ export async function decodeImage(src) {
   await new Promise((resolve, reject) => { image.onload = resolve; image.onerror = () => reject(textError("error.assets.no_se_pudo_decodificar_la_imagen")); image.src = src; });
   if (image.width > 4096 || image.height > 4096) throw textError("error.assets.la_imagen_supera_4096_4096_pixeles_reducila_antes_de_subirla");
   return image;
+}
+export async function decodeResourceImage(resource){
+  if(!resource.publication)return decodeImage(resource.src);
+  const bytes=await verifiedResourceBytes(resource),url=URL.createObjectURL(new Blob([bytes],{type:resource.publication.mime}));
+  try{return await decodeImage(url);}finally{URL.revokeObjectURL(url);}
 }
 export async function importImage(file, sheet = null) {
   if (!file || !['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) throw textError("error.assets.elegi_una_imagen_png_jpeg_o_webp");
@@ -41,7 +47,7 @@ export function assetVariant(scene,asset,entity,scale) {
 
 // Cache by source, not just ID: importing a changed asset must replace its texture.
 export class AssetLibrary {
-  constructor(scene) { this.scene = scene; this.loaded = new Map(); }
+  constructor(scene) { this.scene = scene; this.loaded = new Map();this.mediaBytes=new Map(); }
   removeStateAnimations(id){for(const key of this.scene.stateSheetAnimations?.get(id)||[])this.scene.anims.remove(key);this.scene.stateSheetAnimations?.delete(id);}
   removeAnimations(id) {
     this.removeStateAnimations(id);
@@ -53,12 +59,14 @@ export class AssetLibrary {
     for (const a of cfg.assets) {
       const signature = JSON.stringify(a);
       if (this.loaded.get(a.id) === signature){const image=this.scene.textures.get(a.id).getSourceImage();images.set(a.id,image);if(retainSources)decoded.push({a,image,signature});continue;}
-      const image = await decodeImage(a.src);
+      const image = await decodeResourceImage(a);
       if (a.kind === 'sheet') validateSheet(a, image);
       images.set(a.id,image);decoded.push({ a, image, signature });
     }
     validateStateSheets(cfg,images);
+    const mediaBytes=new Map();for(const media of cfg.media)if(media.publication)mediaBytes.set(media.id,await verifiedResourceBytes(media));
     return () => {
+      this.mediaBytes=mediaBytes;
       // Config application rebuilds sprites; ranges edited out must not leave
       // unbounded animation keys behind while an author tries variants.
       for(const id of this.scene.stateSheetAnimations?.keys()||[])this.removeStateAnimations(id);

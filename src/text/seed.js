@@ -1,3 +1,5 @@
+import {RESOURCES_TEXTS} from './resources-seed.js';
+import {PLAYER_PROGRESS_TEXTS} from './player-progress-seed.js';
 import {CLOUD_TEXTS} from './cloud-seed.js';
 import {AUTH_TEXTS} from './auth-seed.js';
 import {TRAVEL_TEXTS} from './travel-seed.js';
@@ -13,6 +15,8 @@ import {INTERACTIONS_TEXT_SEED} from './interactions-seed.js';
 import {ITEMS_TEXT_SEED} from './items-seed.js';
 // Shared defaults. Coverage is tracked in TEXTOS-COBERTURA.md.
 export const TEXT_SEED = Object.freeze({
+  ...RESOURCES_TEXTS,
+  ...PLAYER_PROGRESS_TEXTS,
   ...CLOUD_TEXTS,
   ...AUTH_TEXTS,
   ...DEV_TEXT_SEED,

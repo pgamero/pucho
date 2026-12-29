@@ -1,3 +1,4 @@
+import {normalizeResourceSource} from '../project/resource-source.js';
 import {validId} from '../project/ids.js';
 import {textError} from '../text/catalog.js';
 import {TEXT_SEED} from '../text/seed.js';
@@ -13,8 +14,8 @@ export function normalizeItemDefinitions(input){
     for(const[field,max]of[['name',160],['description',1000],['pickupText',1000]])if(typeof row[field]!=='string'||!row[field].trim()||row[field].length>max)throw textError('error.items.text');
     if(row.documentId!=null&&!validId(row.documentId))throw textError('error.documents.catalog');
     const icon=row.icon;
-    if(!icon||!['key','image'].includes(icon.kind)||(icon.kind==='image'&&(typeof icon.src!=='string'||icon.src.length>262144||!/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(icon.src))))throw textError('error.items.icon');
-    return {id:row.id,name:row.name,description:row.description,pickupText:row.pickupText,...(row.documentId?{documentId:row.documentId}:{}),icon:icon.kind==='key'?{kind:'key'}:{kind:'image',src:icon.src}};
+    if(!icon||!['key','image'].includes(icon.kind))throw textError('error.items.icon');
+    return {id:row.id,name:row.name,description:row.description,pickupText:row.pickupText,...(row.documentId?{documentId:row.documentId}:{}),icon:icon.kind==='key'?{kind:'key'}:{kind:'image',...normalizeResourceSource(icon,{maxChars:262144,maxBytes:196608})}};
   });
   if(!ids.has('llave_bronce'))throw textError('error.items.keyRequired');return {version:ITEM_VERSION,revision:input.revision,entries};
 }

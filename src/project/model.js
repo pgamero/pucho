@@ -26,8 +26,9 @@ export function normalizeProject(input){
   if(ids.size!==scenes.length)throw textError('error.project.scenes');
   if(!ids.has(input.entrySceneId))throw textError('error.project.entry');
   const revision=Number.isSafeInteger(input.revision)&&input.revision>0?input.revision:1;
-  // The manifest is derived and never trusted from an imported backup. Payloads
-  // stay once in their owning scene; it cannot redirect a built-in to another URL.
+  // The manifest is derived and never trusted from an imported backup. Sources
+  // live on their owner (embedded or hash-checked Pages reference). A backup
+  // cannot redirect a built-in to another URL.
   const variables=applyVariableTextValues(normalizeVariableDefinitions(input.variables,[...ids]),texts);
   for(const scene of scenes)validateRuleReferences(scene,variables);
   const items=applyItemTextValues(normalizeItemDefinitions(input.items),texts);for(const scene of scenes)validateSceneItems(scene,items);

@@ -1,3 +1,4 @@
+import {normalizeResourceSource} from '../project/resource-source.js';
 import {normalizeEntrances} from '../game/scene-links.js';
 import {PROP_STATES,normalizePropState} from './prop-state-model.js';
 import {migrateDoorRules} from '../game/door-rules.js';
@@ -71,18 +72,20 @@ export function normalizeScene(input) {
   const assets = input.assets || [];
   if (!Array.isArray(assets) || assets.length > 64) throw textError("error.model.maximo_64_imagenes_por_escena");
   const assetIds = new Set(['despacho', 'pucho']);
-  if (assets.reduce((size, a) => size + (typeof a?.src === 'string' ? a.src.length : 0), 0) > 48_000_000) throw textError("error.model.las_imagenes_de_la_escena_superan_el_presupuesto_de_48_mb_en_json_reduci_su_ta");
+  if (assets.reduce((size, a) => size + (a?.publication?.bytes?Math.ceil(a.publication.bytes*4/3):(typeof a?.src === 'string' ? a.src.length : 0)), 0) > 48_000_000) throw textError("error.model.las_imagenes_de_la_escena_superan_el_presupuesto_de_48_mb_en_json_reduci_su_ta");
   for (const a of assets) {
-    if (!a || !identifier(a.id) || /^(prop-|pucho-)/.test(a.id) || ['llave_icon','brass-key', '__DEFAULT', '__MISSING', '__WHITE'].includes(a.id) || assetIds.has(a.id) || !/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(a.src) || a.src.length > 12_000_000) throw textError("error.model.imagen_invalida_o_demasiado_grande_png_jpeg_o_webp");
+    if (!a || !identifier(a.id) || /^(prop-|pucho-)/.test(a.id) || ['llave_icon','brass-key', '__DEFAULT', '__MISSING', '__WHITE'].includes(a.id) || assetIds.has(a.id)) throw textError("error.model.imagen_invalida_o_demasiado_grande_png_jpeg_o_webp");
+    const source=normalizeResourceSource(a);
     assetIds.add(a.id);
-    cfg.assets.push({ id: a.id, label: str(a.label, text("dev.model.imagen")), src: a.src, kind: choice(a.kind, ['image', 'sheet'], 'image'), frameWidth: Math.round(num(a.frameWidth, 160, 1, 4096)), frameHeight: Math.round(num(a.frameHeight, 180, 1, 4096)), start: Math.round(num(a.start, 0, 0, 4095)), end: Math.round(num(a.end, 0, 0, 4095)), fps: num(a.fps, 6, 1, 30),views:choice(a.views,[1,4,8,12],1),anchor:choice(a.anchor,['feet','center'],'feet') });
+    cfg.assets.push({ id: a.id, label: str(a.label, text("dev.model.imagen")), ...source, kind: choice(a.kind, ['image', 'sheet'], 'image'), frameWidth: Math.round(num(a.frameWidth, 160, 1, 4096)), frameHeight: Math.round(num(a.frameHeight, 180, 1, 4096)), start: Math.round(num(a.start, 0, 0, 4095)), end: Math.round(num(a.end, 0, 0, 4095)), fps: num(a.fps, 6, 1, 30),views:choice(a.views,[1,4,8,12],1),anchor:choice(a.anchor,['feet','center'],'feet') });
   }
   for (const l of cfg.layers) if (l.assetId && !assetIds.has(l.assetId)) throw textError("error.model.una_capa_referencia_una_imagen_ausente");
   if(input.media!=null&&(!Array.isArray(input.media)||input.media.length>12))throw textError("error.model.maximo_doce_archivos_multimedia_por_escena");
   const mediaIds=new Set();let mediaSize=0;
   for(const m of input.media||[]){
-    if(!m||!identifier(m.id)||mediaIds.has(m.id)||!['image/webp','video/mp4','video/webm'].includes(m.type)||typeof m.src!=='string'||!m.src.startsWith(`data:${m.type};base64,`)||m.src.length>34_000_000||!/^data:(image\/webp|video\/(mp4|webm));base64,[A-Za-z0-9+/=]+$/.test(m.src))throw textError("error.model.archivo_multimedia_de_tv_invalido");
-    mediaSize+=m.src.length;mediaIds.add(m.id);cfg.media.push({id:m.id,label:str(m.label,text("dev.model.archivo_de_tv")),type:m.type,src:m.src});
+    if(!m||!identifier(m.id)||mediaIds.has(m.id)||!['image/webp','video/mp4','video/webm'].includes(m.type))throw textError("error.model.archivo_multimedia_de_tv_invalido");
+    const source=normalizeResourceSource(m,{types:[m.type],maxChars:34_000_000,maxBytes:25_500_000});
+    mediaSize+=source.publication?Math.ceil(source.publication.bytes*4/3):m.src.length;mediaIds.add(m.id);cfg.media.push({id:m.id,label:str(m.label,text("dev.model.archivo_de_tv")),type:m.type,...source});
   }
   if(mediaSize>64_000_000)throw textError("error.model.los_archivos_de_tv_superan_el_presupuesto_de_64_mb_en_json");
   if (input.entities != null && (!Array.isArray(input.entities) || input.entities.length > 128)) throw textError("error.model.maximo_128_entidades_por_escena");

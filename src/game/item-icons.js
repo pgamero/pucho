@@ -1,4 +1,4 @@
-import {decodeImage,importImage} from '../scene/assets.js';
+import {decodeImage,decodeResourceImage,importImage} from '../scene/assets.js';
 import {textError} from '../text/catalog.js';
 
 export function iconFromFrame(frame){
@@ -10,4 +10,4 @@ export function iconFromFrame(frame){
 export async function iconFromFile(file){const asset=await importImage(file),image=await decodeImage(asset.src);return iconFromFrame({source:{image},cutX:0,cutY:0,cutWidth:image.width,cutHeight:image.height});}
 export function iconFromSource(scene,kind,id){const object=kind==='hotspot'?scene.hotspotObjects.get(id):scene.renderer.objects.get(id);return iconFromFrame(object?.frame);}
 export function iconFromProp(scene,id,view=0){return iconFromFrame(scene.textures.get(`prop-${id}`).get(Number(view)));}
-export async function prepareItemIcons(definitions){for(const row of definitions.entries)if(row.icon.kind==='image'){const image=await decodeImage(row.icon.src);if(image.width>256||image.height>256)throw textError('error.items.icon');}}
+export async function prepareItemIcons(definitions){for(const row of definitions.entries)if(row.icon.kind==='image'){const image=await decodeResourceImage(row.icon);if(image.width>256||image.height>256)throw textError('error.items.icon');}}
