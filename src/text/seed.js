@@ -1,3 +1,4 @@
+import {CLOUD_TEXTS} from './cloud-seed.js';
 import {AUTH_TEXTS} from './auth-seed.js';
 import {TRAVEL_TEXTS} from './travel-seed.js';
 import {EXPANSION_B_TEXTS} from './expansion-b-seed.js';
@@ -12,6 +13,7 @@ import {INTERACTIONS_TEXT_SEED} from './interactions-seed.js';
 import {ITEMS_TEXT_SEED} from './items-seed.js';
 // Shared defaults. Coverage is tracked in TEXTOS-COBERTURA.md.
 export const TEXT_SEED = Object.freeze({
+  ...CLOUD_TEXTS,
   ...AUTH_TEXTS,
   ...DEV_TEXT_SEED,
   ...TRAVEL_TEXTS,

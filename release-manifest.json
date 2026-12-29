@@ -1,6 +1,7 @@
 {
   "format": "pucho.pages",
   "version": 1,
+  "appVersion": "0.21.0",
   "files": [
     {
       "path": "assets/despacho_limpio.png",
@@ -1216,7 +1217,7 @@
     },
     {
       "path": "main.js",
-      "bytes": 3445
+      "bytes": 3543
     },
     {
       "path": "pathfinding.js",
@@ -1232,7 +1233,7 @@
     },
     {
       "path": "src/access/firebase-adapter.js",
-      "bytes": 2116
+      "bytes": 2221
     },
     {
       "path": "src/access/policy.js",
@@ -1260,7 +1261,7 @@
     },
     {
       "path": "src/editor/editor.js",
-      "bytes": 49457
+      "bytes": 49687
     },
     {
       "path": "src/editor/entrance-markers.js",
@@ -1315,8 +1316,16 @@
       "bytes": 3751
     },
     {
+      "path": "src/editor/text-drafts.js",
+      "bytes": 949
+    },
+    {
+      "path": "src/editor/text-history.js",
+      "bytes": 2982
+    },
+    {
       "path": "src/editor/text-tools.js",
-      "bytes": 9965
+      "bytes": 12240
     },
     {
       "path": "src/editor/travel-fields.js",
@@ -1563,6 +1572,10 @@
       "bytes": 1801
     },
     {
+      "path": "src/storage/cloud-text-cache.js",
+      "bytes": 728
+    },
+    {
       "path": "src/storage/database.js",
       "bytes": 1782
     },
@@ -1580,7 +1593,7 @@
     },
     {
       "path": "src/storage/projects.js",
-      "bytes": 4721
+      "bytes": 4820
     },
     {
       "path": "src/storage/scenes.js",
@@ -1588,7 +1601,7 @@
     },
     {
       "path": "src/storage/texts.js",
-      "bytes": 969
+      "bytes": 1693
     },
     {
       "path": "src/storage/variables.js",
@@ -1604,7 +1617,23 @@
     },
     {
       "path": "src/text/catalog.js",
-      "bytes": 9207
+      "bytes": 9827
+    },
+    {
+      "path": "src/text/cloud-model.js",
+      "bytes": 1739
+    },
+    {
+      "path": "src/text/cloud-seed.js",
+      "bytes": 2328
+    },
+    {
+      "path": "src/text/cloud-service.js",
+      "bytes": 5751
+    },
+    {
+      "path": "src/text/cloud-transport.js",
+      "bytes": 1810
     },
     {
       "path": "src/text/dev-seed.js",
@@ -1660,7 +1689,7 @@
     },
     {
       "path": "src/text/seed.js",
-      "bytes": 10900
+      "bytes": 10965
     },
     {
       "path": "src/text/travel-seed.js",
@@ -1680,7 +1709,7 @@
     },
     {
       "path": "styles.css",
-      "bytes": 35977
+      "bytes": 36439
     },
     {
       "path": "vendor/PHASER-LICENSE.txt",
@@ -1711,5 +1740,5 @@
       "bytes": 1181917
     }
   ],
-  "contentBytes": 51631211
+  "contentBytes": 51652176
 }

@@ -1,7 +1,7 @@
 import {applySceneTextValues} from '../text/scene-texts.js';
 import { normalizeScene, defaultScene, uid } from '../scene/model.js';
 import { createProject, normalizeProject, DEFAULT_PROJECT_ID, validId } from '../project/model.js';
-import { text, textError } from '../text/catalog.js';
+import { text, textError,mergeCloudTextCatalog } from '../text/catalog.js';
 import { transaction, readRecord } from './database.js';
 
 let migrating,activeId;
@@ -36,6 +36,7 @@ export async function projectContent(currentScene=null,id=activeProjectId()){
     const request=tx.objectStore('projectScenes').index('projectId').getAll(id);request.onsuccess=()=>{rows=request.result;done();};
   });
   if(!data.info)throw textError('error.project.invalid');
+  data.info={...data.info,texts:mergeCloudTextCatalog(id,data.info.texts)};
   const scenes=data.rows.map(row=>normalizeScene(row.cfg));
   for(const row of currentScene?(Array.isArray(currentScene)?currentScene:[currentScene]):[]){const clean=normalizeScene(row),index=scenes.findIndex(s=>s.id===clean.id);if(index<0)scenes.push(clean);else scenes[index]=clean;}
   if(!scenes.length)scenes.push(defaultScene());

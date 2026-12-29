@@ -4,6 +4,7 @@ import {runtimeEnvironment} from './src/access/policy.js';
 import {accessSession} from './src/access/session.js';
 import {createFirebaseAdapter} from './src/access/firebase-adapter.js';
 import {AccountUI} from './src/access/account-ui.js';
+import {cloudTexts} from './src/text/cloud-service.js';
 import { initUI } from './state.js';
 import { DespachoScene } from './despacho.js';
 import { loadInitialScene } from './src/storage/scenes.js';
@@ -19,6 +20,7 @@ import {prepareItemIcons} from './src/game/item-icons.js';
 
 async function boot() {
   installTextBindings();
+  cloudTexts.start();
   let environment,configurationError;
   try{environment=runtimeEnvironment(JSON.parse(document.getElementById('pucho-runtime').textContent),FIREBASE_CONFIG);}catch(error){environment={mode:'firebase',config:null};configurationError=error;console.error(error);}
   void accessSession.start(environment,createFirebaseAdapter);
@@ -38,7 +40,7 @@ async function boot() {
   });
   initUI(() => game.scene.getScene('DespachoScene'));
   const account=new AccountUI(accessSession,()=>game.scene.getScene('DespachoScene'));
-  game.events.once('destroy',()=>{account.destroy();accessSession.stop();});
+  game.events.once('destroy',()=>{cloudTexts.stop();account.destroy();accessSession.stop();});
   installLayout(game);
   window.addEventListener('pucho-ready', () => { if (notes.length) game.scene.getScene('DespachoScene').editor.status(notes.join(' ')); }, { once: true });
   // Read-only access point for local diagnostics and the browser test harness.

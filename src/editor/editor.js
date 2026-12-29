@@ -1,4 +1,5 @@
 import {accessSession} from '../access/session.js';
+import {cloudTexts} from '../text/cloud-service.js';
 import {clearTextPreview} from '../text/catalog.js';
 import {EntranceMarkers} from './entrance-markers.js';
 import {ConnectionsTools} from './connections-tools.js';
@@ -192,7 +193,8 @@ export class SceneEditor {
   }
   async editText(id,value){
     this.requireAccess();
-    const catalog=await saveProjectText(activeProjectId(),id,value,textEntry(id).revision);setTextCatalog(activeProjectId(),catalog);this.refreshTextContent();await this.refreshScenes();this.status(ref('dev.texts.saved'));
+    if(cloudTexts.isCloud()){this.textTools.open(id,document.activeElement,[],value);return;}
+    const project=activeProjectId(),catalog=await saveProjectText(project,id,value,textEntry(id).revision);if(project!==activeProjectId())throw textError('error.cloudTexts.context');setTextCatalog(project,catalog);this.refreshTextContent();await this.refreshScenes();this.status(ref('dev.texts.saved'));
   }
   refreshTextContent(){
     for(const input of document.querySelectorAll('#dev-panel [data-value-text-id]'))if(input!==document.activeElement&&hasText(input.dataset.valueTextId))input.value=text(input.dataset.valueTextId);

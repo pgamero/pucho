@@ -1,12 +1,15 @@
 import { projectInfo,ensureProjects } from './projects.js';
 import { transaction } from './database.js';
-import { normalizeTextCatalog,reviseTextCatalog,textError } from '../text/catalog.js';
+import { normalizeTextCatalog,reviseTextCatalog,textError,mergeCloudTextCatalog } from '../text/catalog.js';
+import {cloudTexts} from '../text/cloud-service.js';
 
 export async function readProjectTexts(projectId){
+  if(cloudTexts.isCloud())await cloudTexts.refresh(projectId);
   const info=await projectInfo(projectId);if(!info)throw textError('error.project.invalid');
-  return normalizeTextCatalog(info.texts);
+  return mergeCloudTextCatalog(projectId,info.texts);
 }
 export async function saveProjectText(projectId,id,value,expectedRevision){
+  if(cloudTexts.isCloud()){await cloudTexts.save(projectId,id,value,expectedRevision);const info=await projectInfo(projectId);return normalizeTextCatalog(info?.texts);}
   await ensureProjects();
   return transaction(['projects'],'readwrite',(tx,result,fail)=>{
     const store=tx.objectStore('projects'),request=store.get(projectId);
@@ -18,4 +21,8 @@ export async function saveProjectText(projectId,id,value,expectedRevision){
       }catch(error){fail(error);}
     };
   });
+}
+export async function readProjectTextHistory(projectId,id,before=null){
+  if(cloudTexts.isCloud())return cloudTexts.history(projectId,id,before);
+  const info=await projectInfo(projectId),row=normalizeTextCatalog(info?.texts).entries[id];return row?[...row.history,{value:row.value,revision:row.revision,updatedAt:row.updatedAt}].reverse().filter(row=>before===null||row.revision<before).slice(0,10):[];
 }

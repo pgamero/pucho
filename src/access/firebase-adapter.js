@@ -1,5 +1,6 @@
 // Native browser modules, loaded only for configured cloud sessions.
 // Pin all three imports together. Local development needs no network/SDK.
+import {createTextTransport} from '../text/cloud-transport.js';
 export const FIREBASE_SDK_VERSION='13.5.1';
 export async function createFirebaseAdapter(environment){
   const base=new URL('../../vendor/firebase/',import.meta.url);
@@ -12,6 +13,7 @@ export async function createFirebaseAdapter(environment){
   const provider=new authSDK.GoogleAuthProvider();provider.setCustomParameters({prompt:'select_account'});
   let offRole;
   return {
+    texts:createTextTransport(db,dbSDK),
     observe:(callback,error)=>authSDK.onIdTokenChanged(auth,callback,error),
     observeRole(user,callback,error){offRole?.();offRole=dbSDK.onSnapshot(dbSDK.doc(db,'developers',user.uid),{includeMetadataChanges:true},snap=>callback(snap.exists()?snap.data():null,!snap.metadata.fromCache&&!snap.metadata.hasPendingWrites),error);return ()=>{offRole?.();offRole=null;};},
     google:()=>authSDK.signInWithPopup(auth,provider),

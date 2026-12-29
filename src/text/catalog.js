@@ -7,18 +7,19 @@ const validId=id=>typeof id==='string'&&id.length<=512&&/^[a-z][A-Za-z0-9_-]*(?:
 export const parametersOf=value=>[...new Set([...value.matchAll(/\{([A-Za-z0-9_]+)\}/g)].map(m=>m[1]))].sort();
 const format=(value,parameters)=>value.replace(/\{([A-Za-z0-9_]+)\}/g,(_,name)=>String(parameters[name]??`{${name}}`));
 let current={version:TEXT_VERSION,entries:{}},projectId=null;
+let cloud=null;
 const previews=new Map(),listeners=new Set(),defaults=new Map();
 export const textLimit=id=>['ui.officeSign.name','ui.officeSign.service'].includes(id)?160:id?.startsWith('document.')?documentTextLimit(id):id?.startsWith('verb.')?24:id?.startsWith('dialogue.')?1000:id?.startsWith('variable.')?160:id?.startsWith('item.')?(id.endsWith('.name')?160:1000):id?.startsWith('scene.')?(id.endsWith('.name')?100:id.endsWith('.label')?160:1000):MAX_TEXT_LENGTH;
 const fallback=id=>defaults.get(id)?.value??(own(TEXT_SEED,id)?TEXT_SEED[id]:undefined);
 
 export function text(id,parameters={}){
-  const value=previews.get(id)??(own(current.entries,id)?current.entries[id].value:fallback(id));
+  const value=previews.get(id)??cloud?.entries[id]?.value??(own(current.entries,id)?current.entries[id].value:fallback(id));
   if(typeof value!=='string')throw textError('error.text.unknown',{id});
   return format(value,parameters);
 }
 export function textError(id,parameters={}){
   // Error defaults remain available even when importing a malformed catalog.
-  const value=previews.get(id)??current.entries[id]?.value??(own(TEXT_SEED,id)?TEXT_SEED[id]:TEXT_SEED['error.text.unknown']);
+  const value=previews.get(id)??cloud?.entries[id]?.value??current.entries[id]?.value??(own(TEXT_SEED,id)?TEXT_SEED[id]:TEXT_SEED['error.text.unknown']);
   const error=new Error(format(value,parameters));error.textId=id;error.parameters={...parameters};return error;
 }
 export function validateText(id,value){
@@ -57,9 +58,11 @@ export function reviseTextCatalog(input,id,value,expectedRevision,now=Date.now()
   catalog.entries[id]={value,revision:expectedRevision+1,updatedAt:now,history,...(original!==undefined?{original}:{})};return catalog;
 }
 const changed=()=>{for(const listener of listeners)listener();};
-export function setTextCatalog(id,input){const clean=normalizeTextCatalog(input);if(projectId!==id)defaults.clear();projectId=id;current=clean;previews.clear();changed();}
+export function setTextCatalog(id,input){const clean=normalizeTextCatalog(input);if(projectId!==id){defaults.clear();cloud=null;}projectId=id;current=clean;previews.clear();changed();}
+export function setCloudTextCatalog(id,input){if(projectId!==id)return false;cloud=input===null?null:normalizeTextCatalog(input);changed();return true;}
+export function mergeCloudTextCatalog(id,input){const base=normalizeTextCatalog(input);return id===projectId&&cloud?normalizeTextCatalog({version:TEXT_VERSION,entries:{...base.entries,...cloud.entries}}):base;}
 export function registerTextDefaults(group,rows,prefixes=[]){for(const [id,d] of defaults)if(d.group===group&&prefixes.some(p=>id.startsWith(p)))defaults.delete(id);for(const row of rows)defaults.set(row.id,{...row,group});changed();}
-export const hasText=id=>previews.has(id)||own(current.entries,id)||fallback(id)!==undefined;
+export const hasText=id=>previews.has(id)||!!cloud?.entries[id]||own(current.entries,id)||fallback(id)!==undefined;
 export function canResolveText(id,parameters={}){
   const seen=new Set();
   const available=value=>{
@@ -70,14 +73,15 @@ export function canResolveText(id,parameters={}){
   return hasText(id)&&Object.values(parameters).every(available);
 }
 export const textProjectId=()=>projectId;
-export const textCatalogSnapshot=()=>normalizeTextCatalog(current);
+export const textCatalogSnapshot=()=>mergeCloudTextCatalog(projectId,current);
 export function textEntry(id){
   const source=defaults.get(id)?.source;
-  return {id,group:id.split('.')[0],seed:current.entries[id]?.original??fallback(id)??'',value:current.entries[id]?.value??fallback(id)??'',revision:current.entries[id]?.revision||0,parameters:parametersOf(TEXT_SEED[id]??''),maxLength:textLimit(id),source:source?{...source,sceneName:current.entries[`scene.${source.sceneId}.name`]?.value??source.sceneName}:undefined};
+  const row=cloud?.entries[id]??current.entries[id];
+  return {id,group:id.split('.')[0],seed:row?.original??fallback(id)??'',value:row?.value??fallback(id)??'',revision:cloud?(cloud.entries[id]?.revision||0):(row?.revision||0),parameters:parametersOf(TEXT_SEED[id]??''),maxLength:textLimit(id),source:source?{...source,sceneName:cloud?.entries[`scene.${source.sceneId}.name`]?.value??current.entries[`scene.${source.sceneId}.name`]?.value??source.sceneName}:undefined};
 }
 export function searchTexts(query='',group=''){
   const q=query.trim().toLocaleLowerCase('es');
-  return [...new Set([...Object.keys(TEXT_SEED),...defaults.keys(),...Object.keys(current.entries)])].sort().map(textEntry).filter(row=>(!group||row.group===group)&&(!q||`${row.id}\n${row.value}\n${row.seed}\n${row.source?.sceneName||''}`.toLocaleLowerCase('es').includes(q)));
+  return [...new Set([...Object.keys(TEXT_SEED),...defaults.keys(),...Object.keys(current.entries),...Object.keys(cloud?.entries||{})])].sort().map(textEntry).filter(row=>(!group||row.group===group)&&(!q||`${row.id}\n${row.value}\n${row.seed}\n${row.source?.sceneName||''}`.toLocaleLowerCase('es').includes(q)));
 }
 export function previewText(id,value){validateText(id,value);previews.set(id,value);changed();}
 export function clearTextPreview(id){if(id===undefined)previews.clear();else previews.delete(id);changed();}
