@@ -1,0 +1,67 @@
+import {activeProjectId,projectContent,projectSnapshot,projectInfo} from '../storage/projects.js';
+import {saveScenes} from '../storage/scenes.js';
+import {entranceAt,walkableEntrance} from './scene-links.js';
+import {captureProgress} from './progress.js';
+import {VariableState} from './variables.js';
+import {restoreInventory} from './items.js';
+import {prepareItemIcons} from './item-icons.js';
+import {gameState,resetVerb,renderInventory} from '../../state.js';
+import {bindText,textError} from '../text/catalog.js';
+import {registerSceneTexts} from '../text/scene-texts.js';
+import {errorRef,ref} from '../text/bindings.js';
+
+export class SceneTravel {
+  constructor(scene){this.scene=scene;this.reset();}
+  reset(id=activeProjectId()){this.cancel();this.project=id;this.working=new Map();}
+  ensureProject(){if(this.project!==activeProjectId())this.reset();}
+  remember(){this.ensureProject();const s=this.scene;this.working.set(s.cfg.id,{cfg:s.snapshot(),dirty:!!s.editor?.dirty});}
+  overrides(){this.ensureProject();const rows=new Map([...this.working].map(([id,row])=>[id,row.cfg]));rows.set(this.scene.cfg.id,this.scene.snapshot());return [...rows.values()];}
+  async sceneConfigs(){const data=await projectContent(this.overrides());registerSceneTexts(data.scenes);return data.scenes;}
+  async snapshot(){return projectSnapshot(this.overrides());}
+  hasDirty(){this.ensureProject();return !!this.scene.editor?.dirty||[...this.working.values()].some(row=>row.dirty);}
+  async saveWorking(){
+    this.remember();const rows=[...this.working.values()].filter(row=>row.dirty||row.cfg.id===this.scene.cfg.id);
+    // Current scene last, preserving the editor's last-scene preference.
+    rows.sort((a,b)=>Number(a.cfg.id===this.scene.cfg.id)-Number(b.cfg.id===this.scene.cfg.id));
+    await saveScenes(rows.map(row=>row.cfg),this.project);for(const row of this.working.values())row.dirty=false;this.scene.editor.dirty=false;
+  }
+  cancel(){if(this.installing)return;this.serial=(this.serial||0)+1;if(this.pending){if(this.pending.trace?.outcome==='loading')this.pending.trace.outcome='cancelled';this.pending=null;this.scene.isBusy=false;this.loading?.remove();this.loading=null;}}
+  valid(token,cfg,project){return this.pending?.token===token&&this.serial===token&&this.scene.cfg===cfg&&activeProjectId()===project&&!this.scene.devMode;}
+  async run(action,{plan,valid,trace}={}){
+    if(this.pending)return false;
+    const s=this.scene,cfg=s.cfg,projectId=activeProjectId(),token=(this.serial||0)+1;this.serial=token;this.pending={token,trace};s.isBusy=true;
+    const status=document.createElement('div');status.id='scene-travel-status';status.setAttribute('role','status');status.setAttribute('aria-live','polite');document.getElementById('phaser-container').append(status);this.loading=status;bindText(status,'ui.travel.loading',{name:action.sceneId});
+    try{
+      this.remember();
+      const project=await this.snapshot(),destination=project.scenes.find(row=>row.id===action.sceneId);
+      if(!this.valid(token,cfg,projectId))return false;
+      if(!destination)throw textError('error.travel.scene',{id:action.sceneId});
+      const position=walkableEntrance(destination,entranceAt(destination,action.entranceId));bindText(status,'ui.travel.loading',{name:destination.name});
+      const install=await s.assets.prepare(destination),rollback=await s.assets.prepare(cfg,{retainSources:true});
+      if(JSON.stringify(project.items)!==JSON.stringify(s.itemRuntime.definitions))await prepareItemIcons(project.items);
+      const info=await projectInfo(projectId);
+      if(!this.valid(token,cfg,projectId))return false;
+      if(info.revision!==project.revision)throw textError('error.travel.changed');
+      if(valid&&!valid()){if(trace)trace.outcome='changed';return false;}
+      const next=plan?plan():{inventory:gameState.inventory,collected:gameState.collected,variables:s.variables.snapshot(),objectProgress:gameState.objectProgress,code:'ok'};
+      if(next.code!=='ok'){if(trace)trace.outcome=next.code;s.itemRuntime.message(next.code);return false;}
+      const variables=new VariableState(project.variables,next.variables),inventory=restoreInventory(next.inventory,s.keyIcon,project.items),old=captureProgress(s,gameState,projectId),oldVariables=s.variables,oldItems=s.itemRuntime.definitions,oldDocuments=s.documentReader.definitions;
+      const editor=s.editor,oldEditor={dirty:editor.dirty,selected:editor.selected,past:[...editor.history.past],future:[...editor.history.future]},checkpoint=editor.projectTools.checkpoint;
+      this.installing=true;
+      try{
+        gameState.inventory=inventory;gameState.collected=next.collected;gameState.objectProgress=next.objectProgress;s.variables=variables;
+        await s.applyConfig(destination,false,project.items,project.documents,project.variables,{install,position});
+        resetVerb();renderInventory(()=>s);document.getElementById('chapter-end').hidden=true;gameState.flags.salioDespacho=false;
+        editor.history.clear();editor.selected=null;editor.dirty=this.working.get(destination.id)?.dirty||false;editor.projectTools.checkpoint=null;editor.render();
+        this.working.set(destination.id,{cfg:s.snapshot(),dirty:editor.dirty});if(trace)trace.outcome='executed';s.interactionRuntime.lastTrace=trace;
+        s.renderer.televisions.update(s.time.now);editor.refreshScenes().catch(error=>editor.status(errorRef(error),true));return true;
+      }catch(error){
+        s.variables=oldVariables;gameState.flags=old.flags;gameState.inventory=restoreInventory(old.inventory,s.keyIcon,oldItems);gameState.collected=old.collected;gameState.objectProgress=old.objectProgress;gameState.documentProgress=old.documentProgress;
+        await s.applyConfig(cfg,false,oldItems,oldDocuments,oldVariables.declarations(),{install:rollback,position:old.position});
+        editor.dirty=oldEditor.dirty;editor.selected=oldEditor.selected;editor.history.past=oldEditor.past;editor.history.future=oldEditor.future;editor.projectTools.checkpoint=checkpoint;resetVerb();renderInventory(()=>s);editor.render();throw error;
+      }finally{this.installing=false;}
+    }catch(error){if(this.pending?.token===token&&this.serial===token&&activeProjectId()===projectId&&!s.devMode){if(trace)trace.outcome='travelFailed';s.interactionRuntime.lastTrace=trace;s.sayRef(error.textId||'error.travel.failed',error.parameters||{});}return false;}
+    finally{if(this.pending?.token===token){this.pending=null;s.isBusy=false;}status.remove();if(this.loading===status)this.loading=null;}
+  }
+  destroy(){this.cancel();this.working.clear();}
+}

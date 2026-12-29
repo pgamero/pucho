@@ -1,0 +1,15 @@
+export const EXPANSION_A_TEXTS={
+  'dev.library.brass_key':'Llave de bronce simple','dev.library.coin':'Moneda','dev.library.press_credential':'Credencial de prensa','dev.library.matchbox':'Caja de fósforos',
+  'dev.items.preset':'Plantilla de inventario','dev.items.preset.custom':'Personalizado','dev.items.preset.apply':'Usar esta plantilla',
+  'dev.items.preset.hint':'Completa el borrador y el icono. Revisá el ID y los textos antes de crear. La plantilla no agrega reglas al puzzle ni cambia ítems existentes.',
+  'dev.items.preset.applied':'Plantilla aplicada al borrador; todavía no está guardada.',
+  'dev.items.preset.key.name':'Llave de bronce','dev.items.preset.key.description':'Una llave sencilla, de las que abren puertas y cierran discusiones.','dev.items.preset.key.pickupText':'Me guardo la llave.',
+  'dev.items.preset.mate.name':'Mate','dev.items.preset.mate.description':'Un mate con más historia que la comisaría del barrio.','dev.items.preset.mate.pickupText':'El mate viene conmigo.',
+  'dev.items.preset.thermos.name':'Termo','dev.items.preset.thermos.description':'Agua caliente para una investigación que viene bastante fría.','dev.items.preset.thermos.pickupText':'Me llevo el termo.',
+  'dev.items.preset.note.name':'Nota','dev.items.preset.note.description':'Un papel que merece una segunda mirada.','dev.items.preset.note.pickupText':'Guardo la nota entre mis cosas.',
+  'dev.items.preset.envelope.name':'Sobre de papel madera','dev.items.preset.envelope.description':'Un sobre de papel madera. Habrá que averiguar qué guarda.','dev.items.preset.envelope.pickupText':'Me llevo el sobre.',
+  'dev.items.preset.newspaper.name':'Diario','dev.items.preset.newspaper.description':'Las noticias de hoy; las explicaciones, todavía no.','dev.items.preset.newspaper.pickupText':'Guardo el diario para leerlo con calma.',
+  'dev.items.preset.coin.name':'Moneda','dev.items.preset.coin.description':'Una moneda gastada. Algo de valor le debe quedar.','dev.items.preset.coin.pickupText':'Al bolsillo. Toda moneda cuenta.',
+  'dev.items.preset.press_credential.name':'Credencial de prensa','dev.items.preset.press_credential.description':'Una credencial de prensa. No garantiza respuestas, pero permite hacer preguntas.','dev.items.preset.press_credential.pickupText':'Guardo la credencial.',
+  'dev.items.preset.matchbox.name':'Caja de fósforos','dev.items.preset.matchbox.description':'Quedan unos fósforos. Más confiables que mi encendedor, seguro.','dev.items.preset.matchbox.pickupText':'Estos fósforos pueden venir bien.',
+};

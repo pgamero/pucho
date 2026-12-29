@@ -1,0 +1,79 @@
+{
+  "version": 2,
+  "badgeSize": 64,
+  "cursorSize": 48,
+  "icons": {
+    "dar": {
+      "badge": "assets/ui/verbs/dar-v2.png",
+      "cursor": "assets/ui/verbs/dar-cursor-v2.png",
+      "hotspot": [
+        1,
+        1
+      ]
+    },
+    "recoger": {
+      "badge": "assets/ui/verbs/recoger-v2.png",
+      "cursor": "assets/ui/verbs/recoger-cursor-v2.png",
+      "hotspot": [
+        1,
+        1
+      ]
+    },
+    "usar": {
+      "badge": "assets/ui/verbs/usar-v2.png",
+      "cursor": "assets/ui/verbs/usar-cursor-v2.png",
+      "hotspot": [
+        1,
+        1
+      ]
+    },
+    "abrir": {
+      "badge": "assets/ui/verbs/abrir-v2.png",
+      "cursor": "assets/ui/verbs/abrir-cursor-v2.png",
+      "hotspot": [
+        1,
+        1
+      ]
+    },
+    "mirar": {
+      "badge": "assets/ui/verbs/mirar-v2.png",
+      "cursor": "assets/ui/verbs/mirar-cursor-v2.png",
+      "hotspot": [
+        1,
+        1
+      ]
+    },
+    "empujar": {
+      "badge": "assets/ui/verbs/empujar-v2.png",
+      "cursor": "assets/ui/verbs/empujar-cursor-v2.png",
+      "hotspot": [
+        1,
+        1
+      ]
+    },
+    "cerrar": {
+      "badge": "assets/ui/verbs/cerrar-v2.png",
+      "cursor": "assets/ui/verbs/cerrar-cursor-v2.png",
+      "hotspot": [
+        1,
+        1
+      ]
+    },
+    "hablar": {
+      "badge": "assets/ui/verbs/hablar-v2.png",
+      "cursor": "assets/ui/verbs/hablar-cursor-v2.png",
+      "hotspot": [
+        1,
+        1
+      ]
+    },
+    "tirar": {
+      "badge": "assets/ui/verbs/tirar-v2.png",
+      "cursor": "assets/ui/verbs/tirar-cursor-v2.png",
+      "hotspot": [
+        1,
+        1
+      ]
+    }
+  }
+}

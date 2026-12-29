@@ -1,0 +1,6 @@
+{
+  "version": "13.5.1",
+  "source": "https://www.gstatic.com/firebasejs/13.5.1/",
+  "license": "Apache-2.0",
+  "modification": "Only the firebase-app.js module import is made relative for static/offline serving."
+}

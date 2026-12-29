@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#121513">
+  <script id="pucho-runtime" type="application/json">{"mode":"published"}</script>
+  <title data-text-id="ui.title"></title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="documents.css">
+  <script src="vendor/phaser.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <main id="game-layout">
+    <div id="game-wrapper">
+      <div id="phaser-container" data-text-aria-label="ui.scene.help">
+        <p id="boot-status" role="status" data-text-id="ui.boot.preparing"></p>
+        <button id="dev-toggle-btn" hidden disabled aria-controls="dev-panel" aria-expanded="false" data-text-title="ui.dev.open"><span data-text-id="ui.dev.label"></span> <kbd data-text-id="ui.dev.shortcut"></kbd></button>
+      </div>
+      <div id="action-bar" role="status" aria-live="polite"></div>
+      <div id="scumm-ui">
+        <div id="verbs-grid" data-text-aria-label="ui.verbs.label">
+          <button class="verb-btn" data-verb="Dar" data-text-id="verb.dar"></button><button class="verb-btn" data-verb="Recoger" data-text-id="verb.recoger"></button><button class="verb-btn" data-verb="Usar" data-text-id="verb.usar"></button>
+          <button class="verb-btn" data-verb="Abrir" data-text-id="verb.abrir"></button><button class="verb-btn active" data-verb="Mirar" data-text-id="verb.mirar" aria-pressed="true"></button><button class="verb-btn" data-verb="Empujar" data-text-id="verb.empujar"></button>
+          <button class="verb-btn" data-verb="Cerrar" data-text-id="verb.cerrar"></button><button class="verb-btn" data-verb="Hablar" data-text-id="verb.hablar"></button><button class="verb-btn" data-verb="Tirar" data-text-id="verb.tirar"></button>
+        </div>
+        <div id="inventory-panel"><div id="inventory-grid" data-text-aria-label="ui.inventory.label">
+          <button class="inv-slot"></button><button class="inv-slot"></button><button class="inv-slot"></button><button class="inv-slot"></button>
+          <button class="inv-slot"></button><button class="inv-slot"></button><button class="inv-slot"></button><button class="inv-slot"></button>
+        </div><div id="inventory-pages" hidden><button id="inventory-prev" data-text-id="ui.inventory.previous"></button><output id="inventory-page"></output><button id="inventory-next" data-text-id="ui.inventory.next"></button></div></div>
+      </div>
+    </div>
+    <aside id="dev-panel" hidden data-text-aria-label="ui.dev.panel"></aside>
+  </main>
+  <section id="chapter-end" class="end-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="chapter-title"><div><small data-text-id="ui.end.kicker"></small><h2 id="chapter-title" data-text-id="ui.end.title"></h2><p data-text-id="ui.end.body"></p><p class="dev-hint" data-text-id="ui.end.hint"></p><button id="replay-btn" class="primary" data-text-id="ui.end.replay"></button></div></section>
+  <noscript data-text-id="ui.noscript">Necesitás activar JavaScript para jugar a Pucho Santillán.</noscript>
+</body>
+</html>

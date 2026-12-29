@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "size": 128,
+  "frame": 0,
+  "icons": {
+    "key": {
+      "propId": "brass_key",
+      "path": "assets/ui/inventory/key-v1.png"
+    },
+    "mate": {
+      "propId": "mate",
+      "path": "assets/ui/inventory/mate-v1.png"
+    },
+    "thermos": {
+      "propId": "thermos",
+      "path": "assets/ui/inventory/thermos-v1.png"
+    },
+    "note": {
+      "propId": "note_surface",
+      "path": "assets/ui/inventory/note-v1.png"
+    },
+    "envelope": {
+      "propId": "manila_envelope",
+      "path": "assets/ui/inventory/envelope-v1.png"
+    },
+    "newspaper": {
+      "propId": "newspaper_stack",
+      "path": "assets/ui/inventory/newspaper-v1.png"
+    },
+    "coin": {
+      "propId": "coin",
+      "path": "assets/ui/inventory/coin-v1.png"
+    },
+    "press_credential": {
+      "propId": "press_credential",
+      "path": "assets/ui/inventory/press_credential-v1.png"
+    },
+    "matchbox": {
+      "propId": "matchbox",
+      "path": "assets/ui/inventory/matchbox-v1.png"
+    }
+  },
+  "sceneKey": "assets/ui/inventory/key-scene-v1.png"
+}

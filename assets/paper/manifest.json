@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "surfaces": {
+    "note": {
+      "path": "assets/paper/note-v1.png",
+      "width": 384,
+      "height": 512,
+      "colors": 24
+    },
+    "envelope-front": {
+      "path": "assets/paper/envelope-front-v1.png",
+      "width": 576,
+      "height": 384,
+      "colors": 24
+    },
+    "envelope-back": {
+      "path": "assets/paper/envelope-back-v1.png",
+      "width": 576,
+      "height": 384,
+      "colors": 24
+    },
+    "envelope-open": {
+      "path": "assets/paper/envelope-open-v1.png",
+      "width": 576,
+      "height": 384,
+      "colors": 24
+    },
+    "newspaper": {
+      "path": "assets/paper/newspaper-v1.png",
+      "width": 384,
+      "height": 512,
+      "colors": 24
+    },
+    "office-glass": {
+      "path": "assets/paper/office-glass-v1.png",
+      "width": 96,
+      "height": 99,
+      "colors": 64
+    }
+  }
+}

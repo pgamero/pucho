@@ -1,0 +1,98 @@
+import {propFrameIndex} from './prop-state-model.js';
+import {sheetPlayback} from './sheet-states.js';
+import {OfficeSign} from './office-sign.js';
+import { entityDepth, perspectiveScale, PARTICLE_KINDS } from './model.js';
+import { PROPS, propOf, directionIndex, detailLevel, propVariant } from './props.js';
+import { drawLight, drawParticles } from './effects.js';
+import { SceneLighting } from './lighting.js';
+import { SceneWeather } from './weather.js';
+import { TelevisionScreens } from './tv.js';
+import { lightModulation } from './light-math.js';
+import { lightQuad, pointInQuad } from './quad.js';
+import { assetVariant } from './assets.js';
+
+export class SceneRenderer {
+  constructor(scene) { this.scene=scene;this.objects=new Map();this.backgrounds=[];this.effects=[];this.weather=new SceneWeather(scene);this.lighting=new SceneLighting(scene);this.televisions=new TelevisionScreens(scene);this.officeSign=scene.officeSign=new OfficeSign(scene); }
+  clear() {this.backgrounds.forEach(o=>o.destroy());this.objects.forEach(o=>o.destroy());this.backgrounds=[];this.objects.clear();this.effects=[];}
+  rebuild() {
+    this.clear();const s=this.scene,cfg=s.cfg;
+    for(const l of cfg.layers.slice(0,2))if(l.assetId)this.backgrounds.push(s.add.image(0,0,l.assetId).setOrigin(0).setDisplaySize(1152,662).setDepth(l.id*100).setVisible(l.visible));
+    for(const e of cfg.entities){
+      const prop=propOf(e);let obj;
+      if(prop){obj=s.add.sprite(e.x,e.y,`prop-${prop}`,directionIndex(e.rotation)).setOrigin(.5,1);this.effects.push({e,obj,prop});}
+      else if(e.kind==='image'||e.kind==='actor')obj=s.add.sprite(e.x,e.y,e.assetId).setOrigin(.5,1);
+      else {obj=s.add.container(e.x,e.y);const graphics=s.add.graphics();obj.add(graphics);if(e.kind==='light')drawLight(graphics,e);this.effects.push({e,obj,graphics});}
+      this.objects.set(e.id,obj);this.sync(e);
+    }
+    s.pucho.setVisible(cfg.layers[2].visible);
+    this.officeSign.update();this.lighting.update(s.time.now,true);
+  }
+  sync(e) {
+    e=this.scene.effectiveEntity(e);
+    const obj=this.objects.get(e.id),cfg=this.scene.cfg;if(!obj)return;
+    const prop=propOf(e),asset=cfg.assets.find(a=>a.id===e.assetId);
+    if(!prop&&(e.kind==='image'||e.kind==='actor'))obj.setOrigin(.5,asset?.anchor==='center'?.5:1);
+    let scale=e.scale*(e.perspective?perspectiveScale(cfg,e.y):1);
+    if(prop){this.syncProp(e,obj,prop,scale);scale=null;}
+    // Solid objects turn by choosing another view. Only effects use screen-plane angles.
+    if(scale!=null)obj.setScale(e.flipX?-scale:scale,scale);
+    obj.setPosition(e.x,e.y).setAngle(['light',...PARTICLE_KINDS].includes(e.kind)?e.rotation:0).setAlpha(e.opacity).setDepth(entityDepth(e)).setVisible(e.visible&&cfg.layers[e.layer].visible&&(this.scene.devMode||!this.scene.itemRuntime?.isCollected('entity',e.id)));
+    if(!prop&&(e.kind==='actor'||e.kind==='image')){
+      if(e.assetId==='pucho'){if(e.animated)obj.play('idle',true);else{obj.anims.stop();obj.setTexture('pucho',0);}}
+      else if(asset){
+        const variant=assetVariant(this.scene,asset,e,scale);if(obj.texture.key!==variant.key){obj.anims.stop();obj.setTexture(variant.key,asset.kind==='sheet'?0:'__BASE');}
+        obj.setScale((e.flipX?-1:1)*scale*variant.sx,scale*variant.sy);
+        if(asset.kind==='sheet'){
+        const {key,start}=sheetPlayback(this.scene,asset,variant.key,e);
+        if(e.animated&&this.scene.anims.exists(key))obj.play(key,true);else{obj.anims.stop();obj.setFrame(start);}
+        }
+      }
+    }
+  }
+  syncProp(e,obj,prop,scale,time=this.scene.time.now){
+    const variant=propVariant(this.scene,prop,detailLevel(e,this.scene,prop)),view=directionIndex(e.rotation),index=propFrameIndex(variant.info,e,view,time);
+    const frame=variant.info.frames[view],world=variant.info.worldFrames?.[view];
+    const origin=variant.info.origins?.[view];obj.setOrigin(origin?.x??.5,origin?.y??1);obj.setTexture(variant.key,index);
+    if(world)obj.setScale((e.flipX?-1:1)*scale*PROPS[prop].height*world.w/frame.w,scale*PROPS[prop].height*world.h/frame.h);
+    else obj.setScale((e.flipX?-1:1)*scale*PROPS[prop].height/variant.info.maxHeight,scale*PROPS[prop].height/variant.info.maxHeight);
+    obj.propInfo=variant.info;
+  }
+  bounds(e) {
+    const obj=this.objects.get(e.id);if(!obj)return null;
+    if(propOf(e)||e.kind==='image'||e.kind==='actor')return obj.getBounds();
+    if(e.kind==='light'&&['cone','shaft'].includes(e.lightStyle)){const m=obj.getWorldTransformMatrix(),q=lightQuad(e).map(p=>m.transformPoint(p.x,p.y)),xs=q.map(p=>p.x),ys=q.map(p=>p.y);return new Phaser.Geom.Rectangle(Math.min(...xs),Math.min(...ys),Math.max(...xs)-Math.min(...xs),Math.max(...ys)-Math.min(...ys));}
+    const width=e.kind==='light'?(e.lightStyle==='halo'?e.radius*2:Math.max(e.startWidth,e.endWidth,20)):Math.max(e.spread,80);
+    const height=e.kind==='light'?(e.lightStyle==='halo'?e.radius*2:e.length):Math.max(50,e.speed*e.lifetime);
+    const top=e.kind==='light'?(e.lightStyle==='halo'?-e.radius:0):e.kind==='rain'?0:-height;
+    const m=obj.getWorldTransformMatrix(),points=[[-width/2,top],[width/2,top],[-width/2,top+height],[width/2,top+height]].map(([x,y])=>m.transformPoint(x,y));
+    const xs=points.map(p=>p.x),ys=points.map(p=>p.y);return new Phaser.Geom.Rectangle(Math.min(...xs),Math.min(...ys),Math.max(...xs)-Math.min(...xs),Math.max(...ys)-Math.min(...ys));
+  }
+  refreshGeometry(e){const effect=this.effects.find(effect=>effect.e.id===e.id);if(effect?.graphics&&e.kind==='light'){effect.graphics.clear();drawLight(effect.graphics,e);}this.sync(e);}
+  hitTest(e,x,y){if(e.kind==='light'&&['cone','shaft'].includes(e.lightStyle)){const m=this.objects.get(e.id).getWorldTransformMatrix(),q=lightQuad(e).map(p=>m.transformPoint(p.x,p.y));return pointInQuad(q,x,y);}return this.bounds(e)?.contains(x,y);}
+  update(time,delta) {
+    this.officeSign.update();
+    const width=this.scene.game.canvas.getBoundingClientRect().width;
+    if(width!==this.lastCanvasWidth){this.lastCanvasWidth=width;for(const e of this.scene.cfg.entities)if(e.kind==='image'||e.kind==='actor')this.sync(e);}
+    let budget=512;
+    for(const {e:authored,obj,prop,graphics:g}of this.effects){
+      const e=this.scene.effectiveEntity(authored);
+      if(!obj.visible)continue;
+      if(prop){
+        this.syncProp(e,obj,prop,e.scale*(e.perspective?perspectiveScale(this.scene.cfg,e.y):1),time);
+        if(e.animated){
+          if(prop==='telephone'){const ringing=time%(12000/e.animationSpeed)<1100;obj.x=e.x+(ringing?Math.sin(time*.07)*1.5:0);}
+          else if(prop==='lamp'||prop==='radio')obj.setTint(Phaser.Display.Color.GetColor(255,248+Math.round(Math.sin(time*.003*e.animationSpeed)*7),231+Math.round(Math.sin(time*.003*e.animationSpeed)*20)));
+          else if(prop==='plant')obj.x=e.x+Math.sin(time*.001*e.animationSpeed)*.5;
+        }
+        continue;
+      }
+      if(e.kind==='light'){
+        obj.setAlpha(lightModulation(e,time));continue;
+      }
+      const count=Math.min(budget,64,Math.ceil(e.rate*e.lifetime));budget-=count;
+      if(e.animated)drawParticles(g,e,time,count);else g.clear();
+    }
+    this.weather.update(time);this.lighting.update(time);this.televisions.update(time);
+  }
+  destroy(){this.officeSign.destroy();this.clear();this.weather.destroy();this.lighting.destroy();this.televisions.destroy();}
+}
