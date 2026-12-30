@@ -1,3 +1,8 @@
+import {TemporalRuntime} from './src/game/temporal-runtime.js';
+import {SequenceRuntime} from './src/game/sequence-runtime.js';
+import {sequencePose} from './src/game/sequence-state.js';
+import {AudioRuntime} from './src/game/audio-runtime.js';
+import {activatedLight} from './src/game/audio-model.js';
 import {SceneTravel} from './src/game/scene-travel.js';
 import {effectiveObject} from './src/game/object-states.js';
 import {validateRuleReferences} from './src/game/rule-logic.js';
@@ -26,10 +31,11 @@ import { Speech } from './src/game/speech.js';
 import {setText,ref,errorRef} from './src/text/bindings.js';
 import {VariableState} from './src/game/variables.js';
 import {InteractionRuntime} from './src/game/interaction-runtime.js';
+import {ConversationRuntime} from './src/game/conversation-runtime.js';
 
 export class DespachoScene extends Phaser.Scene {
   constructor() { super('DespachoScene'); }
-  init(data) { this.initialConfig = data.cfg;this.initialVariables=data.variables;this.initialItems=data.items;this.initialDocuments=data.documents; }
+  init(data) { this.initialConfig = data.cfg;this.initialVariables=data.variables;this.initialItems=data.items;this.initialDocuments=data.documents;this.initialScenes=data.scenes; }
   preload() {
     preloadProps(this);preloadOfficeSign(this);
     this.load.image('despacho', builtinSource('despacho'));
@@ -61,6 +67,8 @@ export class DespachoScene extends Phaser.Scene {
     this.assets = new AssetLibrary(this);
     this.renderer = new SceneRenderer(this);
     this.interactionRuntime=new InteractionRuntime(this);
+    this.conversation=new ConversationRuntime(this);
+    this.sequence=new SequenceRuntime(this);this.events.once('shutdown',()=>this.sequence.destroy());
     try {
       const install = await this.assets.prepare(this.cfg); install();
       this.renderer.rebuild(); this.setupHotspots();
@@ -68,7 +76,8 @@ export class DespachoScene extends Phaser.Scene {
       setText(document.getElementById('boot-status'),errorRef(error));
       // Keep editing/export available even if an imported image cannot decode.
     }
-    this.travel=new SceneTravel(this);this.editor = new SceneEditor(this);this.hotspotHints=new HotspotHints(this);
+    this.travel=new SceneTravel(this);this.editor = new SceneEditor(this);this.temporal=new TemporalRuntime(this,this.initialScenes);this.hotspotHints=new HotspotHints(this);
+    this.audio=new AudioRuntime(this);this.events.once('shutdown',()=>this.audio.destroy());
     this.textSubscription=subscribeTexts(()=>{if(textProjectId()!==activeProjectId())return;applySceneTextValues(this.cfg,textCatalogSnapshot());if(this.editor)this.editor.refreshTextContent();});
     this.input.on('pointerdown', (pointer, over) => {
       if (this.devMode) return this.editor.pointerDown(pointer);
@@ -79,7 +88,7 @@ export class DespachoScene extends Phaser.Scene {
     this.input.on('pointerup', pointer => this.editor.pointerUp(pointer));
     this.input.on('pointerupoutside', pointer => this.editor.pointerUp(pointer));
     this.game.events.on('blur', this.stopMovement, this);
-    this.events.once('shutdown', () => { this.travel.destroy();this.textSubscription();this.hotspotHints.destroy();this.documentReader.destroy();this.speech.destroy();this.editor.destroy();this.interactionRuntime.destroy(); this.idleController.destroy();this.renderer.destroy(); this.game.events.off('blur', this.stopMovement, this); });
+    this.events.once('shutdown', () => { this.temporal.destroy();this.conversation.destroy();this.travel.destroy();this.textSubscription();this.hotspotHints.destroy();this.documentReader.destroy();this.speech.destroy();this.editor.destroy();this.interactionRuntime.destroy(); this.idleController.destroy();this.renderer.destroy(); this.game.events.off('blur', this.stopMovement, this); });
     document.getElementById('boot-status').hidden = true;
     window.dispatchEvent(new Event('pucho-ready'));
   }
@@ -90,11 +99,12 @@ export class DespachoScene extends Phaser.Scene {
     validateRuleReferences(cfg,variables);
     const install = options.install||await this.assets.prepare(cfg);
     options.guard?.();
+    this.audio?.stop();
     this.statePreview=null;this.hotspotHints?.reset();this.documentReader.close({silent:true});this.documentReader.setDefinitions(docs);
     this.stopMovement(); this.dialogText.setVisible(false); this.talkTimer?.remove();
     this.renderer.clear(); this.clearHotspots(); install();
     if(reset||this.cfg.id!==cfg.id){this.speech.reset();this.interactionRuntime.lastTrace=null;}
-    this.cfg = cfg;this.itemRuntime.setDefinitions(definitions);gameState.currentScene=cfg.id; this.walkGrid = buildWalkGrid(cfg);registerSceneTexts([cfg]);
+    this.cfg = cfg;this.audio?.onConfig(cfg);this.temporal?.onConfig(cfg);this.itemRuntime.setDefinitions(definitions);gameState.currentScene=cfg.id; this.walkGrid = buildWalkGrid(cfg);registerSceneTexts([cfg]);
     if(this.speech.last&&!canResolveText(this.speech.last.id,this.speech.last.parameters))this.speech.reset();
     if (reset) resetProgress(() => this);
     this.pucho.setPosition(options.position?.x??cfg.puchoStart.x,options.position?.y??cfg.puchoStart.y);if(options.position)this.pucho.setFlipX(!options.position.faceRight);this.updatePuchoScale();
@@ -102,6 +112,8 @@ export class DespachoScene extends Phaser.Scene {
     this.idleController.reset();this.editor?.entranceMarkers.update();this.playerProgress?.checkpoint();
   }
   stopMovement() {
+    this.sequence?.cancel();
+    this.conversation?.cancel();
     this.travel?.cancel();
     if(this.isBusy&&this.interactionRuntime?.lastTrace?.outcome==='chosen')this.interactionRuntime.lastTrace.outcome='cancelled';
     this.waypoints = []; this.pendingAction = null; this.isBusy = false;
@@ -136,14 +148,14 @@ export class DespachoScene extends Phaser.Scene {
     this.interactionRuntime.rebuild();
   }
   visualObject(kind,object){const preview=this.devMode&&this.statePreview?.sceneId===this.cfg.id&&this.statePreview.kind===kind&&this.statePreview.id===object.id?this.statePreview.stateId:null;return effectiveObject(this.cfg,gameState.objectProgress,kind,object,this.devMode,preview);}
-  effectiveEntity(e){return this.visualObject('entity',e);}
+  effectiveEntity(e){let effective=activatedLight(this,this.visualObject('entity',e),gameState.objectProgress);if(!this.devMode&&e.kind==='actor'){const saved=sequencePose(gameState.sequenceProgress,this.cfg.id,e.id),pose=this.sequence?.active&&this.sequence.row.actorId===e.id?this.sequence.pose:saved;if(pose)effective={...effective,x:pose.x,y:pose.y,flipX:pose.flipX};}const motion=!this.devMode&&this.conversation?.motion;return motion?.actorId===e.id?{...effective,x:motion.x,y:motion.y,flipX:motion.flipX}:effective;}
   clearStatePreview(){if(this.statePreview){this.statePreview=null;this.setupHotspots();}}
   syncHotspot(hs) {
     // Rebuild input geometry too: setSize alone does not resize Phaser hit areas.
     this.setupHotspots();
   }
   navigateTo(x, y, interaction = false) {
-    if(this.readingDocument)return false;
+    if(this.readingDocument||this.sequence?.active||this.conversation?.active)return false;
     const cs = this.cfg.cellSize, sc = Math.floor(this.pucho.x / cs), sr = Math.floor(this.pucho.y / cs), ec = Math.floor(x / cs), er = Math.floor(y / cs);
     const cells = findGridPath(this.walkGrid, sc, sr, ec, er);
     const last = cells.at(-1);
@@ -198,6 +210,9 @@ export class DespachoScene extends Phaser.Scene {
   say(id,parameters={}) { this.sayRef(id,parameters); }
   updatePuchoScale() { this.pucho.setScale(perspectiveScale(this.cfg, this.pucho.y)).setDepth(1000 + this.pucho.y); }
   update(time, delta) {
+    this.sequence?.update(delta);
+    this.audio?.update();
+    this.temporal?.update();this.conversation?.update(delta);
     this.editor?.entranceMarkers.update();this.renderer?.update(time, delta);
     this.interactionRuntime?.update();this.hotspotHints?.update();
     this.idleController?.update(Math.min(delta,100));

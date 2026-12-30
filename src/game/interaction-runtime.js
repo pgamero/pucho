@@ -34,13 +34,15 @@ export class InteractionRuntime {
     }
   }
   request(id,intent){
+    if((this.scene.sequence?.active||this.scene.conversation?.active))return;
     const s=this.scene,target=interactionTarget(s.cfg,'entity',id);if(!target||(!target.enabled&&!pickupFor(s.cfg,'entity',id)?.enabled))return;
     this.hover(id);const captured={...intent};
     s.pendingAction=()=>{s.pucho.setFlipX(!target.faceRight);if(!this.execute('entity',id,captured))s.sayRef('dialogue.interaction.unconfigured');};
     s.navigateTo(target.walkX,target.walkY,true);
   }
   execute(kind,id,intent){
-    const s=this.scene,target=interactionTarget(s.cfg,kind,id),context=()=>({cfg:s.cfg,intent,variables:s.variables,inventory:gameState.inventory,collected:gameState.collected,objectProgress:gameState.objectProgress,pickup:pickupFor(s.cfg,kind,id),kind,id});
+    if((this.scene.sequence?.active||this.scene.conversation?.active))return true;
+    const s=this.scene,target=interactionTarget(s.cfg,kind,id),context=()=>({cfg:s.cfg,intent,variables:s.variables,inventory:gameState.inventory,collected:gameState.collected,objectProgress:gameState.objectProgress,temporalProgress:gameState.temporalProgress,pickup:pickupFor(s.cfg,kind,id),kind,id});
     const result=selectRule(target,intent,context()),rule=result.rule;
     this.lastTrace={sceneId:s.cfg.id,kind,id,verb:intent.verb,item:intent.item||null,rows:result.trace,outcome:rule?'chosen':'fallback'};
     if(!rule)return s.itemRuntime.defaultAction(kind,id,intent);
@@ -48,6 +50,8 @@ export class InteractionRuntime {
     if(rule.lineId&&rule.speaker.kind==='actor'&&(!speaker?.visible||speaker.alpha<=0)){this.lastTrace.outcome='speaker';s.sayRef('dialogue.interaction.speakerUnavailable');return true;}
     const walk=interactionWalk(s.cfg,target);s.pucho.setFlipX(!walk.faceRight);
     const type=rule.action?.type||'say',lineId=rule.lineId?interactionTextId(s.cfg.id,rule.lineId):null,cfg=s.cfg;
+    if(type==='startSequence'){try{this.lastTrace.outcome=s.sequence.start(rule.action.sequenceId)?'executed':'cancelled';}catch(error){this.lastTrace.outcome='error';s.sayRef(error.textId||'error.sequences.unavailable',error.parameters||{});}return true;}
+    if(type==='startConversation'){try{this.lastTrace.outcome=s.conversation.start(rule.action.conversationId)?'executed':'cancelled';}catch(error){this.lastTrace.outcome='error';s.sayRef(error.textId||'error.conversations.unavailable',error.parameters||{});}return true;}
     if(type==='changeScene'){try{const planned=planRule(rule,context());if(planned.code!=='ok'){this.lastTrace.outcome=planned.code;s.itemRuntime.message(planned.code);return true;}}catch(error){this.lastTrace.outcome='error';s.sayRef(error.textId||'error.travel.failed',error.parameters||{});return true;}this.lastTrace.outcome='loading';void s.travel.run(rule.action,{plan:()=>planRule(rule,context()),valid:()=>selectRule(target,intent,context()).rule===rule,trace:this.lastTrace});return true;}
     const commit=()=>{
       if(s.cfg!==cfg||s.devMode)return;
@@ -55,12 +59,13 @@ export class InteractionRuntime {
         if(selectRule(target,intent,context()).rule!==rule){this.lastTrace.outcome='changed';return;}
         const next=planRule(rule,context());if(next.code!=='ok'){this.lastTrace.outcome=next.code;s.itemRuntime.message(next.code);return;}
         if(['openDocument','unsealDocument'].includes(type)&&!s.documentReader.open(rule.action.documentId,{unseal:type==='unsealDocument',onClose:()=>{if(s.cfg===cfg&&!s.devMode&&lineId)s.speech.sayRef(lineId,{},rule.speaker);}})){this.lastTrace.outcome='document';return;}
-        s.variables.restore(next.variables);gameState.objectProgress=next.objectProgress;
+        s.variables.restore(next.variables);gameState.objectProgress=next.objectProgress;if(next.temporalProgress)gameState.temporalProgress=next.temporalProgress;
         s.itemRuntime.apply(next,type==='collect');
         // Legacy flags are a compatibility mirror only; rules read objectProgress.
         gameState.flags.puertaAbierta=s.cfg.hotspots.some(h=>h.behavior==='door'&&gameState.objectProgress.entries.some(row=>row.sceneId===s.cfg.id&&row.kind==='hotspot'&&row.objectId===h.id&&row.stateId==='open'));
-        s.editor?.projectTools.syncVariables();s.editor?.projectTools.syncObjectStates();
+        s.editor?.projectTools.syncVariables();s.editor?.projectTools.syncObjectStates();s.editor?.projectTools.syncTemporal?.();
         this.lastTrace.outcome='executed';
+        s.audio?.emit(next.soundCues,cfg);
         if(type==='finishChapter'){s.exitOffice();return;}
         if(!['openDocument','unsealDocument'].includes(type)){
           if(lineId)s.speech.sayRef(lineId,{},rule.speaker);

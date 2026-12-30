@@ -6,15 +6,15 @@ import {normalizeDocumentDefinitions,validateDocumentReferences} from '../game/d
 import { normalizeScene, defaultScene } from '../scene/model.js';
 import { DEFAULT_PROJECT_ID } from '../project/model.js';
 import { text } from '../text/catalog.js';
-import { transaction, readRecord } from './database.js';
+import { transaction, readRecord,storageScope } from './database.js';
 import { activeProjectId, activateProject, ensureProjects, projectInfo, sceneKey } from './projects.js';
 import { applySceneTextValues,sceneTextId } from '../text/scene-texts.js';
 import {normalizeItemDefinitions} from '../game/item-model.js';
 import {validateSceneItems} from '../game/pickups.js';
 
-export async function saveScene(cfg,projectId=activeProjectId()){return saveScenes([cfg],projectId);}
-export async function saveScenes(input,projectId=activeProjectId()){
-  const clean=input.map(normalizeScene);if(!clean.length||clean.length>64||new Set(clean.map(cfg=>cfg.id)).size!==clean.length)throw textError('error.project.scenes');await ensureProjects();
+export async function saveScene(cfg,projectId=activeProjectId(),scope=storageScope()){return saveScenes([cfg],projectId,scope);}
+export async function saveScenes(input,projectId=activeProjectId(),scope=storageScope()){
+  const clean=input.map(normalizeScene);if(!clean.length||clean.length>64||new Set(clean.map(cfg=>cfg.id)).size!==clean.length)throw textError('error.project.scenes');await ensureProjects(scope);
   await transaction(['projects','projectScenes'],'readwrite',(tx,result,fail)=>{
     let previous,rows;const done=()=>{if(previous===undefined||rows===undefined)return;try{
       const all=rows.map(row=>normalizeScene(row.cfg));for(const cfg of clean){const i=all.findIndex(row=>row.id===cfg.id);if(i<0)all.push(cfg);else all[i]=cfg;}
@@ -27,16 +27,16 @@ export async function saveScenes(input,projectId=activeProjectId()){
     }catch(error){fail(error);}};
     const a=tx.objectStore('projects').get(projectId);a.onsuccess=()=>{previous=a.result||{id:projectId,name:text('project.defaultName'),projectVersion:1,revision:0,entrySceneId:clean[0].id,sceneIds:[]};done();};
     const b=tx.objectStore('projectScenes').index('projectId').getAll(projectId);b.onsuccess=()=>{rows=b.result;done();};
-  });
-  const id=clean.at(-1).id;try{localStorage.setItem(`pucho_last_scene:${projectId}`,id);if(projectId===DEFAULT_PROJECT_ID)localStorage.setItem('pucho_last_scene',id);}catch{/* IDB remains authoritative. */}
+  },scope);
+  const id=clean.at(-1).id;try{if(scope==='main'){localStorage.setItem(`pucho_last_scene:${projectId}`,id);if(projectId===DEFAULT_PROJECT_ID)localStorage.setItem('pucho_last_scene',id);}}catch{/* IDB remains authoritative. */}
 }
-export async function listScenes(projectId=activeProjectId()){
-  await ensureProjects();
-  const info=await projectInfo(projectId);
-  return transaction(['projectScenes'],'readonly',(tx,result)=>{const request=tx.objectStore('projectScenes').index('projectId').getAll(projectId);request.onsuccess=()=>result(request.result.map(({cfg,updatedAt})=>({id:cfg.id,name:info?.texts?.entries?.[sceneTextId(cfg.id,'scene',null,'name')]?.value??cfg.name,updatedAt})));});
+export async function listScenes(projectId=activeProjectId(),scope=storageScope()){
+  await ensureProjects(scope);
+  const info=await projectInfo(projectId,scope);
+  return transaction(['projectScenes'],'readonly',(tx,result)=>{const request=tx.objectStore('projectScenes').index('projectId').getAll(projectId);request.onsuccess=()=>result(request.result.map(({cfg,updatedAt})=>({id:cfg.id,name:info?.texts?.entries?.[sceneTextId(cfg.id,'scene',null,'name')]?.value??cfg.name,updatedAt})));},scope);
 }
-export async function readScene(id,projectId=activeProjectId()){
-  await ensureProjects();const row=await readRecord('projectScenes',sceneKey(projectId,id)),info=await projectInfo(projectId);return row?applySceneTextValues(normalizeScene(row.cfg),info?.texts):null;
+export async function readScene(id,projectId=activeProjectId(),scope=storageScope()){
+  await ensureProjects(scope);const row=await readRecord('projectScenes',sceneKey(projectId,id),scope),info=await projectInfo(projectId,scope);return row?applySceneTextValues(normalizeScene(row.cfg),info?.texts):null;
 }
 export async function loadInitialScene(){
   const notes=[];

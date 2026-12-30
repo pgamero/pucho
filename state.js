@@ -1,3 +1,6 @@
+import {normalizeDialogueProgress} from './src/game/dialogue-topics.js';
+import {normalizeSequenceProgress} from './src/game/sequence-state.js';
+import {normalizeTemporalProgress} from './src/game/temporal-state.js';
 import {normalizeObjectProgress} from './src/game/object-states.js';
 import {normalizeDocumentProgress} from './src/game/document-progress.js';
 import { setGameCursor,installVerbLabels } from './src/cursors.js';
@@ -13,7 +16,7 @@ export const gameState = {
   hoveredTextId:'',
   selectedItem: null,
   inventory: [],
-  flags: {...INITIAL_FLAGS},objectProgress:normalizeObjectProgress(),documentProgress:normalizeDocumentProgress(),collected:normalizeCollected(),inventoryPage:0
+  flags: {...INITIAL_FLAGS},dialogueProgress:normalizeDialogueProgress(),sequenceProgress:normalizeSequenceProgress(),temporalProgress:normalizeTemporalProgress(),objectProgress:normalizeObjectProgress(),documentProgress:normalizeDocumentProgress(),collected:normalizeCollected(),inventoryPage:0
 };
 
 export function resetVerb() {
@@ -29,7 +32,7 @@ export function resetVerb() {
 
 export function resetProgress(getActiveScene) {
   getActiveScene()?.variables?.reset();
-  gameState.objectProgress=normalizeObjectProgress();gameState.inventory = [];gameState.documentProgress=normalizeDocumentProgress();
+  gameState.dialogueProgress=normalizeDialogueProgress();gameState.sequenceProgress=normalizeSequenceProgress();gameState.temporalProgress=normalizeTemporalProgress();gameState.objectProgress=normalizeObjectProgress();gameState.inventory = [];gameState.documentProgress=normalizeDocumentProgress();
   gameState.collected=normalizeCollected();gameState.inventoryPage=0;
   gameState.hoveredTarget = '';
   gameState.hoveredTextId='';
@@ -43,7 +46,7 @@ export function initUI(getActiveScene) {
 
   verbButtons.forEach(btn => {
     btn.addEventListener('click', () => {
-      if(getActiveScene()?.devMode||getActiveScene()?.readingDocument)return;
+      if((getActiveScene()?.sequence?.active||getActiveScene()?.conversation?.active)||getActiveScene()?.devMode||getActiveScene()?.readingDocument)return;
       verbButtons.forEach(b => { b.classList.remove('active'); b.setAttribute('aria-pressed', 'false'); });
       btn.classList.add('active');
       btn.setAttribute('aria-pressed', 'true');
@@ -56,7 +59,7 @@ export function initUI(getActiveScene) {
 
   updateActionBar();
   renderInventory(getActiveScene);
-  for(const[id,step]of[['inventory-prev',-1],['inventory-next',1]])document.getElementById(id).addEventListener('click',()=>{if(getActiveScene()?.devMode||getActiveScene()?.readingDocument)return;gameState.inventoryPage+=step;renderInventory(getActiveScene);});
+  for(const[id,step]of[['inventory-prev',-1],['inventory-next',1]])document.getElementById(id).addEventListener('click',()=>{if((getActiveScene()?.sequence?.active||getActiveScene()?.conversation?.active)||getActiveScene()?.devMode||getActiveScene()?.readingDocument)return;gameState.inventoryPage+=step;renderInventory(getActiveScene);});
   subscribeTexts(()=>{if(textProjectId()!==activeProjectId())return;renderInventory(getActiveScene);updateActionBar();});
 }
 
@@ -110,7 +113,7 @@ export function renderInventory(getActiveScene) {
 
       slot.onclick = () => {
         const scene = getActiveScene();
-        if(scene?.devMode||scene?.readingDocument)return;
+        if((scene?.sequence?.active||scene?.conversation?.active)||scene?.devMode||scene?.readingDocument)return;
         if (gameState.currentVerb === 'Mirar') {
           if(item.documentId)scene?.documentReader.open(item.documentId,{opener:slot});else if (scene) scene.sayRef(item.descriptionRef);
         } else {

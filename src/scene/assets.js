@@ -50,6 +50,7 @@ export class AssetLibrary {
   constructor(scene) { this.scene = scene; this.loaded = new Map();this.mediaBytes=new Map(); }
   removeStateAnimations(id){for(const key of this.scene.stateSheetAnimations?.get(id)||[])this.scene.anims.remove(key);this.scene.stateSheetAnimations?.delete(id);}
   removeAnimations(id) {
+    for(const key of this.scene.actorClipKeys?.get(id)||[])this.scene.anims.remove(key);this.scene.actorClipKeys?.delete(id);
     this.removeStateAnimations(id);
     this.scene.anims.remove(`asset-${id}`);for(let view=0;view<12;view++)this.scene.anims.remove(`asset-${id}-${view}`);
     for(const level of [32,64,96,128,192,256]){const key=`detail-${id}-${level}`;if(this.scene.textures.exists(key))this.scene.textures.remove(key);for(let view=0;view<12;view++)this.scene.anims.remove(`asset-${key}-${view}`);}

@@ -1,6 +1,8 @@
 import {bakeStateProp} from './state-prop-baker.js';
+import {bakeTelephone} from './telephone-baker.js';
 import { quantizePalette } from './palette.js';
 import { completeAnimation } from './complete-animation.js';
+import {chromaSource} from './chroma-source.js';
 
 // All raster detail levels share these original, unrounded world measurements.
 export function scanGrid(image, cols=4, rows=3) {
@@ -31,8 +33,9 @@ export function screenCorners(points) {
 }
 
 export function bakeProp(scene,id,meta,resolution=128) {
+  if(id==='telephone')return bakeTelephone(scene,id,meta,resolution);
   if(meta.discreteStates)return bakeStateProp(scene,id,meta,resolution);
-  const image=scene.textures.get(`prop-source-${id}`).getSourceImage(),animation=meta.sourceGrid?completeAnimation(image,meta.sourceGrid,id==='ceiling_fan'):null;
+  const original=scene.textures.get(`prop-source-${id}`).getSourceImage(),image=meta.chromaKey?chromaSource(original,true):original,animation=meta.sourceGrid?completeAnimation(image,meta.sourceGrid,id==='ceiling_fan'):null;
   const raw=animation?{frames:animation.views.map(v=>v.bounds),maxHeight:animation.maxHeight}:scanGrid(image),phases=animation?.phases||1,animated=phases>1;
   const maxWidth=Math.max(...raw.frames.map(f=>f.w)),factor=(resolution-4)/Math.max(maxWidth,raw.maxHeight),cell=resolution,cols=animated?8:4,rows=animated?6:3;
   const key=resolution===128?`prop-${id}`:`prop-${id}-${resolution}`;

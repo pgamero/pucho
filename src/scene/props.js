@@ -5,11 +5,19 @@ import { builtinSource, propSource, propArtSource, apertureSource } from '../pro
 import {PAPER_GEOMETRY} from './paper-geometry.js';
 // Turntables contain twelve independently drawn azimuths, not 2D transforms.
 export const PROPS = {
+  desk_shabby:{labelRef:'dev.library.deskShabby',category:'Escritorios',height:125,depthMode:'y',source:'expansion-e/desk_shabby-v1.png',defaultRotation:0,chromaKey:true,paletteLimit:24},
+  desk_executive:{labelRef:'dev.library.deskExecutive',category:'Escritorios',height:140,depthMode:'y',source:'expansion-e/desk_executive-v1.png',defaultRotation:0,chromaKey:true,paletteLimit:24},
+  chair_plain:{labelRef:'dev.library.chairPlain',category:'Asientos',height:130,depthMode:'y',source:'expansion-e/chair_plain-v1.png',defaultRotation:0,chromaKey:true,paletteLimit:24},
+  chair_office:{labelRef:'dev.library.chairOffice',category:'Asientos',height:145,depthMode:'y',source:'expansion-e/chair_office-v1.png',defaultRotation:0,chromaKey:true,paletteLimit:24},
+  chair_executive:{labelRef:'dev.library.chairExecutive',category:'Asientos',height:170,depthMode:'y',source:'expansion-e/chair_executive-v1.png',defaultRotation:0,chromaKey:true,paletteLimit:24},
+  office_bin:{labelRef:'dev.library.officeBin',category:'Oficina',height:52,depthMode:'y',source:'expansion-e/office_bin-v1.png',defaultRotation:0,chromaKey:true,paletteLimit:16},
+  pen_holder:{labelRef:'dev.library.penHolder',category:'Oficina',height:38,source:'expansion-e/pen_holder-v1.png',defaultRotation:0,chromaKey:true,paletteLimit:24},
+  newsstand_caba:{labelRef:'dev.library.newsstandCaba',category:'Calle',height:300,depthMode:'y',source:'expansion-e/newsstand_caba-v1.png',defaultRotation:0,chromaKey:true,paletteLimit:32},
   fan: { labelRef:"dev.library.fan", category:'Objetos', height:210, motion:'fan', source:'animation/fan-complete-v4.png', sourceGrid:{cols:4,rows:11,phases:4,stationaryStart:.50,rowCuts:[0,201,390,582,771,959,1151,1345,1539,1734,1931,2172],viewMap:[0,1,2,3,4,5,6,{row:5,mirror:true},8,7,9,10]} },
   lamp: { labelRef:"dev.library.lamp", category:'Iluminación', height:78, motion:'lamp' },
   cabinet: { labelRef:"dev.library.cabinet", category:'Muebles', height:185 },
   chair: { labelRef:"dev.library.chair", category:'Muebles', height:135 },
-  telephone: { labelRef:"dev.library.telephone", category:'Objetos', height:57, motion:'ring' },
+  telephone: { labelRef:"dev.library.telephone", category:'Objetos', height:57, motion:'ring', source:'sources/telephone-chroma-v1.png',paletteLimit:24 },
   plant: { labelRef:"dev.library.plant", category:'Decoración', height:135, motion:'sway' },
   clock: { labelRef:"dev.library.clock", category:'Decoración', height:67 },
   ashtray: { labelRef:"dev.library.ashtray", category:'Utilería', height:23 },

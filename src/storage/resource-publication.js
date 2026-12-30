@@ -1,18 +1,18 @@
 import {projectInfo,ensureProjects,sceneKey} from './projects.js';
-import {transaction} from './database.js';
+import {transaction,storageScope} from './database.js';
 import {createProject} from '../project/model.js';
 import {bindResourcePackage,publicationReceipt} from '../project/resource-package.js';
 import {importedSlots} from '../project/resource-source.js';
 import {textError} from '../text/catalog.js';
 
-export async function rememberResourceExport(projectId,plan,guard){
-  await ensureProjects();return transaction(['projects'],'readwrite',(tx,result,fail)=>{
+export async function rememberResourceExport(projectId,plan,guard,scope=storageScope()){
+  await ensureProjects(scope);return transaction(['projects'],'readwrite',(tx,result,fail)=>{
     const store=tx.objectStore('projects'),request=store.get(projectId);request.onsuccess=()=>{try{guard();const info=request.result;if(!info)throw textError('error.project.invalid');store.put({...info,resourcePublication:publicationReceipt(plan)});}catch(error){fail(error);}};
-  });
+  },scope);
 }
-export async function readResourceExport(projectId){return (await projectInfo(projectId))?.resourcePublication;}
-export async function activateResourcePackage(plan,guard){
-  await ensureProjects();
+export async function readResourceExport(projectId,scope=storageScope()){return (await projectInfo(projectId,scope))?.resourcePublication;}
+export async function activateResourcePackage(plan,guard,scope=storageScope()){
+  await ensureProjects(scope);
   return transaction(['projects','projectScenes'],'readwrite',(tx,result,fail)=>{
     let info,rows;const finish=()=>{if(info===undefined||rows===undefined)return;try{
       guard();if(!info||info.revision!==plan.project.revision||info.revision===Number.MAX_SAFE_INTEGER)throw textError('error.resources.changed');
@@ -29,5 +29,5 @@ export async function activateResourcePackage(plan,guard){
     }catch(error){fail(error);}};
     const a=tx.objectStore('projects').get(plan.project.id);a.onsuccess=()=>{info=a.result||null;finish();};
     const b=tx.objectStore('projectScenes').index('projectId').getAll(plan.project.id);b.onsuccess=()=>{rows=b.result;finish();};
-  });
+  },scope);
 }

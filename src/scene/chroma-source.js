@@ -1,0 +1,3 @@
+// Deterministic preparation of magenta-keyed production sheets. Existing alpha
+// is retained; only the key color is removed, including interior holes.
+export function chromaSource(image,trimDarkFringe=false){const c=document.createElement('canvas');c.width=image.width;c.height=image.height;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(image,0,0);const p=g.getImageData(0,0,c.width,c.height),d=p.data;for(let i=0;i<d.length;i+=4){if(d[i]>130&&d[i+2]>130&&d[i+1]<95&&Math.min(d[i],d[i+2])>d[i+1]*1.6)d[i+3]=0;else if(trimDarkFringe&&Math.min(d[i],d[i+2])>35&&d[i+1]<95&&Math.min(d[i],d[i+2])>d[i+1]*1.6&&Math.abs(d[i]-d[i+2])<Math.max(35,Math.min(d[i],d[i+2])*.45))d[i+3]=0;else d[i+3]=d[i+3]>160?255:0;}g.putImageData(p,0,0);return c;}

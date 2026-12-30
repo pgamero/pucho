@@ -1,4 +1,8 @@
+import {normalizeDialogueProgress,reconcileDialogueProgress} from '../game/dialogue-topics.js';
+import {normalizeSequenceProgress,reconcileSequenceProgress} from '../game/sequence-state.js';
+import {normalizeTemporalProgress,reconcileTemporalProgress} from '../game/temporal-state.js';
 import {normalizeObjectProgress,reconcileObjectProgress} from '../game/object-states.js';
+import {storageScope} from '../storage/database.js';
 import {portableProject} from '../project/resource-package.js';
 import {normalizeDocumentProgress,reconcileDocumentProgress} from '../game/document-progress.js';
 import {registerDocumentTexts} from '../text/document-texts.js';
@@ -44,24 +48,29 @@ export class ProjectTools {
   syncInventory(){if(this.checkpoint)this.checkpoint={...this.checkpoint,inventory:gameState.inventory.map(row=>({id:row.id,quantity:1})),collected:normalizeCollected(gameState.collected)};}
   syncObjectStates(){if(this.checkpoint)this.checkpoint={...this.checkpoint,objectProgress:normalizeObjectProgress(gameState.objectProgress),flags:{...gameState.flags}};}
   syncDocuments(){if(this.checkpoint)this.checkpoint={...this.checkpoint,documentProgress:normalizeDocumentProgress(gameState.documentProgress)};}
-  async saveTestProgress(){this.syncVariables();this.syncInventory();this.syncDocuments();this.syncObjectStates();return saveProgress(this.checkpoint||this.capture());}
-  async refresh(){const projects=await listProjects();this.projectList.replaceChildren(...projects.map(p=>bindText(new Option('',p.id),'dev.project.option',{name:p.name,id:p.id})));this.projectList.value=activeProjectId();}
+  syncDialogue(){if(this.checkpoint)this.checkpoint={...this.checkpoint,dialogueProgress:normalizeDialogueProgress(gameState.dialogueProgress)};}
+  syncSequences(){if(this.checkpoint)this.checkpoint={...this.checkpoint,sequenceProgress:normalizeSequenceProgress(gameState.sequenceProgress)};}
+  syncTemporal(){if(this.checkpoint)this.checkpoint={...this.checkpoint,temporalProgress:normalizeTemporalProgress(gameState.temporalProgress)};}
+  async saveTestProgress(){this.syncTemporal();this.syncVariables();this.syncInventory();this.syncDocuments();this.syncObjectStates();return saveProgress(this.checkpoint||this.capture());}
+  async refresh(){const scope=storageScope(),id=activeProjectId(),projects=await listProjects(scope);if(scope!==storageScope()||id!==activeProjectId())return;this.projectList.replaceChildren(...projects.map(p=>bindText(new Option('',p.id),'dev.project.option',{name:p.name,id:p.id})));this.projectList.value=id;}
   async open(id){
+    if(this.editor.drafts?.active)throw textError('error.drafts.leaveFirst');
     const editor=this.editor,project=await projectSnapshot(null,id);
     const entry=project.scenes.find(s=>s.id===project.entrySceneId);await prepareItemIcons(project.items);await editor.scene.assets.prepare(entry);
     if(editor.scene.travel.hasDirty())await editor.scene.travel.saveWorking();
-    editor.scene.travel.reset(id);editor.scene.documentReader.close({silent:true});setTextCatalog(id,project.texts);registerSceneTexts(project.scenes);registerVariableTexts(project.variables);registerItemTexts(project.items);registerDocumentTexts(project.documents);await editor.scene.applyConfig(entry,true,project.items,project.documents,project.variables);editor.scene.variables=new VariableState(project.variables);activateProject(id);
+    editor.scene.travel.reset(id);editor.scene.documentReader.close({silent:true});setTextCatalog(id,project.texts);registerSceneTexts(project.scenes);registerVariableTexts(project.variables);registerItemTexts(project.items);registerDocumentTexts(project.documents);await editor.scene.applyConfig(entry,true,project.items,project.documents,project.variables);editor.scene.variables=new VariableState(project.variables);activateProject(id);editor.scene.temporal?.configure(project.scenes);
     this.checkpoint=null;editor.history.clear();editor.dirty=false;editor.selected=null;
     editor.render();await editor.refreshScenes();editor.status(ref('dev.project.loaded'));
   }
   async importData(input){
+    if(this.editor.drafts?.active)throw textError('error.drafts.leaveFirst');
     const editor=this.editor,project=normalizeProject(input);
     await prepareItemIcons(project.items);
     // Validate/decode every scene before persisting or replacing any authoring data.
     for(const cfg of project.scenes)await editor.scene.assets.prepare(cfg);
     await editor.scene.travel.saveWorking();
     const copy=await importProjectCopy(project),entry=copy.scenes.find(s=>s.id===copy.entrySceneId);
-    editor.scene.travel.reset(copy.id);editor.scene.documentReader.close({silent:true});setTextCatalog(copy.id,copy.texts);registerSceneTexts(copy.scenes);registerVariableTexts(copy.variables);registerItemTexts(copy.items);registerDocumentTexts(copy.documents);await editor.scene.applyConfig(entry,true,copy.items,copy.documents,copy.variables);editor.scene.variables=new VariableState(copy.variables);activateProject(copy.id);
+    editor.scene.travel.reset(copy.id);editor.scene.documentReader.close({silent:true});setTextCatalog(copy.id,copy.texts);registerSceneTexts(copy.scenes);registerVariableTexts(copy.variables);registerItemTexts(copy.items);registerDocumentTexts(copy.documents);await editor.scene.applyConfig(entry,true,copy.items,copy.documents,copy.variables);editor.scene.variables=new VariableState(copy.variables);activateProject(copy.id);editor.scene.temporal?.configure(copy.scenes);
     this.checkpoint=null;editor.history.clear();editor.dirty=false;editor.selected=null;
     editor.render();await editor.refreshScenes();editor.status(ref('dev.project.imported'));
   }
@@ -71,10 +80,10 @@ export class ProjectTools {
     const cfg=input.sceneId===scene.cfg.id?scene.snapshot():(await scene.travel.sceneConfigs()).find(row=>row.id===input.sceneId);
     if(!cfg)throw textError('error.progress.scene');
     const progress=validateProgressScene(input,cfg,id),project=await scene.travel.snapshot(),inventory=restoreInventory(progress.inventory,scene.keyIcon,project.items),variables=new VariableState(scene.variables.declarations(),progress.variables);
-    await prepareItemIcons(project.items);progress.collected=reconcileCollected(progress.collected,project.scenes);progress.objectProgress=reconcileObjectProgress(progress.objectProgress,project.scenes);
+    await prepareItemIcons(project.items);progress.collected=reconcileCollected(progress.collected,project.scenes);progress.objectProgress=reconcileObjectProgress(progress.objectProgress,project.scenes);progress.dialogueProgress=reconcileDialogueProgress(progress.dialogueProgress,project.scenes);progress.sequenceProgress=reconcileSequenceProgress(progress.sequenceProgress,project.scenes);progress.temporalProgress=reconcileTemporalProgress(progress.temporalProgress,project.scenes);
     if(scene.travel.hasDirty())await scene.travel.saveWorking();
     await scene.applyConfig(cfg,false,project.items,project.documents);registerItemTexts(project.items);registerDocumentTexts(project.documents);
-    gameState.objectProgress=progress.objectProgress;gameState.documentProgress=reconcileDocumentProgress(progress.documentProgress,project.documents);gameState.currentScene=progress.sceneId;gameState.flags={...progress.flags};gameState.inventory=inventory;gameState.collected=progress.collected;gameState.inventoryPage=0;
+    gameState.dialogueProgress=normalizeDialogueProgress(progress.dialogueProgress);gameState.sequenceProgress=normalizeSequenceProgress(progress.sequenceProgress);gameState.temporalProgress=progress.temporalProgress;scene.temporal?.configure(project.scenes);gameState.objectProgress=progress.objectProgress;gameState.documentProgress=reconcileDocumentProgress(progress.documentProgress,project.documents);gameState.currentScene=progress.sceneId;gameState.flags={...progress.flags};gameState.inventory=inventory;gameState.collected=progress.collected;gameState.inventoryPage=0;
     scene.variables=variables;
     resetVerb();renderInventory(()=>scene);
     scene.pucho.setPosition(progress.position.x,progress.position.y).setFlipX(!progress.position.faceRight);scene.updatePuchoScale();

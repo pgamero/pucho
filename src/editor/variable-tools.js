@@ -23,7 +23,7 @@ export class VariableTools {
   }
   async open(){
     if(this.dialog||!this.editor.scene.devMode)return;
-    this.project=activeProjectId();await this.load();
+    this.project=activeProjectId();await this.load();if(!this.editor.scene.devMode||this.editor.drafts?.leaving)return;
     document.querySelector('.project-menu').open=false;
     this.abort=new AbortController();this.selected=this.schema.entries[0]?.id||null;
     const dialog=document.createElement('dialog');this.dialog=dialog;dialog.id='variables-dialog';dialog.className='variables-dialog';dialog.setAttribute('aria-labelledby','variables-title');
@@ -45,12 +45,13 @@ export class VariableTools {
   }
   $(id){return this.dialog.querySelector(`#${id}`);}
   on(node,event,fn){node.addEventListener(event,fn,{signal:this.abort.signal});}
-  status(value,error=false){setText(this.$('variables-status'),value);this.$('variables-status').classList.toggle('error',error);}
+  status(value,error=false){if(!this.dialog)return;setText(this.$('variables-status'),value);this.$('variables-status').classList.toggle('error',error);}
   async run(action){
-    if(this.busy)return;this.busy=true;this.dialog.setAttribute('aria-busy','true');
+    if(this.editor.drafts?.leaving||this.editor.drafts?.busy||!this.dialog)return;const end=this.editor.beginOperation();
+    if(this.busy){end();return;}this.busy=true;this.dialog.setAttribute('aria-busy','true');
     const controls=[...this.dialog.querySelectorAll('button,input,select,textarea')].map(node=>[node,node.disabled]);for(const[node]of controls)node.disabled=true;
-    try{await action();}catch(error){this.status(errorRef(error),true);}
-    finally{for(const[node,disabled]of controls)if(node.isConnected)node.disabled=disabled;this.dialog.removeAttribute('aria-busy');this.busy=false;}
+    try{this.editor.requireAccess();await action();}catch(error){this.status(errorRef(error),true);}
+    finally{end();for(const[node,disabled]of controls)if(node.isConnected)node.disabled=disabled;this.dialog?.removeAttribute('aria-busy');this.busy=false;}
   }
   render(){this.renderList();this.renderForm();}
   renderList(){

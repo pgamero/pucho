@@ -16,7 +16,7 @@ export class DocumentReader {
   setDefinitions(input){this.definitions=normalizeDocumentDefinitions(input);if(this.dialog)this.schedule();}
   row(){return this.definitions.entries.find(row=>row.id===this.documentId);}
   open(id,{opener=document.activeElement,style,onClose,preview=false,unseal=false}={}){
-    if(this.dialog)return false;const row=this.definitions.entries.find(row=>row.id===id);if(!row)throw textError('error.documents.reference',{id});
+    if(this.dialog||(this.scene.sequence?.active||this.scene.conversation?.active))return false;const row=this.definitions.entries.find(row=>row.id===id);if(!row)throw textError('error.documents.reference',{id});
     this.preview=preview&&this.scene.devMode;this.previewProgress=normalizeDocumentProgress();
     if(!this.preview&&!canReadDocument(id,this.definitions,gameState.documentProgress)){this.scene.sayRef('ui.document.protected');return false;}
     if(unseal&&!this.preview){const result=planEnvelopeOpening(row,gameState.documentProgress,gameState.inventory);if(result.code!=='opened'){this.denied(row,result.code);return false;}gameState.documentProgress=result.progress;this.scene.editor?.projectTools.syncDocuments();}

@@ -1,8 +1,20 @@
 {
   "format": "pucho.pages",
   "version": 1,
-  "appVersion": "0.23.0",
+  "appVersion": "0.32.0",
   "files": [
+    {
+      "path": "assets/audio/door-knocks-v1.wav",
+      "bytes": 97064
+    },
+    {
+      "path": "assets/audio/handset-pickup-v1.wav",
+      "bytes": 52964
+    },
+    {
+      "path": "assets/audio/telephone-ring-v1.wav",
+      "bytes": 264644
+    },
     {
       "path": "assets/despacho_limpio.png",
       "bytes": 1020826
@@ -34,6 +46,30 @@
     {
       "path": "assets/fonts/patrickhand-OFL.txt",
       "bytes": 4376
+    },
+    {
+      "path": "assets/imported/a1892740dc922360521455089207943a08816e4e56ad9128ad0624bebf3b8f9b.png",
+      "bytes": 107549
+    },
+    {
+      "path": "assets/imported/b7272864e53f89aefe4584bcdac706abf0e834dab74e2d40047c61b901d170fd.png",
+      "bytes": 11150
+    },
+    {
+      "path": "assets/imported/d68c99fe4ea46becc0e694b783b69e23711313b1b33f0f6542e78c98b58be377.png",
+      "bytes": 99212
+    },
+    {
+      "path": "assets/imported/manifests/6e4744c0f0d211d12bc4d653098b0c231947442b823eafd8aa1ef86945232591.json",
+      "bytes": 419
+    },
+    {
+      "path": "assets/imported/manifests/add0c1b8fb8ad5fc16bffd05c632f8635e690783a62f2e856da3851f020bb21f.json",
+      "bytes": 410
+    },
+    {
+      "path": "assets/imported/manifests/b61120d63b7e6108a92f9f3534053723646734c9c4d26186b83f7bba5e1ee537.json",
+      "bytes": 413
     },
     {
       "path": "assets/paper/envelope-back-v1.png",
@@ -113,7 +149,7 @@
     },
     {
       "path": "assets/props-vga/atlas.json",
-      "bytes": 790861
+      "bytes": 956904
     },
     {
       "path": "assets/props-vga/brass_key-192.png",
@@ -260,6 +296,78 @@
       "bytes": 176329
     },
     {
+      "path": "assets/props-vga/chair_executive-192.png",
+      "bytes": 146483
+    },
+    {
+      "path": "assets/props-vga/chair_executive-256.png",
+      "bytes": 220943
+    },
+    {
+      "path": "assets/props-vga/chair_executive-32.png",
+      "bytes": 8597
+    },
+    {
+      "path": "assets/props-vga/chair_executive-64.png",
+      "bytes": 27520
+    },
+    {
+      "path": "assets/props-vga/chair_executive-96.png",
+      "bytes": 52581
+    },
+    {
+      "path": "assets/props-vga/chair_executive.png",
+      "bytes": 80812
+    },
+    {
+      "path": "assets/props-vga/chair_office-192.png",
+      "bytes": 137928
+    },
+    {
+      "path": "assets/props-vga/chair_office-256.png",
+      "bytes": 208009
+    },
+    {
+      "path": "assets/props-vga/chair_office-32.png",
+      "bytes": 8254
+    },
+    {
+      "path": "assets/props-vga/chair_office-64.png",
+      "bytes": 24674
+    },
+    {
+      "path": "assets/props-vga/chair_office-96.png",
+      "bytes": 47142
+    },
+    {
+      "path": "assets/props-vga/chair_office.png",
+      "bytes": 68723
+    },
+    {
+      "path": "assets/props-vga/chair_plain-192.png",
+      "bytes": 112917
+    },
+    {
+      "path": "assets/props-vga/chair_plain-256.png",
+      "bytes": 177355
+    },
+    {
+      "path": "assets/props-vga/chair_plain-32.png",
+      "bytes": 6711
+    },
+    {
+      "path": "assets/props-vga/chair_plain-64.png",
+      "bytes": 20893
+    },
+    {
+      "path": "assets/props-vga/chair_plain-96.png",
+      "bytes": 41108
+    },
+    {
+      "path": "assets/props-vga/chair_plain.png",
+      "bytes": 63238
+    },
+    {
       "path": "assets/props-vga/clock-192.png",
       "bytes": 392637
     },
@@ -378,6 +486,54 @@
     {
       "path": "assets/props-vga/coin.png",
       "bytes": 34186
+    },
+    {
+      "path": "assets/props-vga/desk_executive-192.png",
+      "bytes": 166448
+    },
+    {
+      "path": "assets/props-vga/desk_executive-256.png",
+      "bytes": 274393
+    },
+    {
+      "path": "assets/props-vga/desk_executive-32.png",
+      "bytes": 8307
+    },
+    {
+      "path": "assets/props-vga/desk_executive-64.png",
+      "bytes": 28713
+    },
+    {
+      "path": "assets/props-vga/desk_executive-96.png",
+      "bytes": 55325
+    },
+    {
+      "path": "assets/props-vga/desk_executive.png",
+      "bytes": 90640
+    },
+    {
+      "path": "assets/props-vga/desk_shabby-192.png",
+      "bytes": 158758
+    },
+    {
+      "path": "assets/props-vga/desk_shabby-256.png",
+      "bytes": 249260
+    },
+    {
+      "path": "assets/props-vga/desk_shabby-32.png",
+      "bytes": 8437
+    },
+    {
+      "path": "assets/props-vga/desk_shabby-64.png",
+      "bytes": 26924
+    },
+    {
+      "path": "assets/props-vga/desk_shabby-96.png",
+      "bytes": 53448
+    },
+    {
+      "path": "assets/props-vga/desk_shabby.png",
+      "bytes": 78704
     },
     {
       "path": "assets/props-vga/dni-192.png",
@@ -668,6 +824,30 @@
       "bytes": 220555
     },
     {
+      "path": "assets/props-vga/newsstand_caba-192.png",
+      "bytes": 231060
+    },
+    {
+      "path": "assets/props-vga/newsstand_caba-256.png",
+      "bytes": 354632
+    },
+    {
+      "path": "assets/props-vga/newsstand_caba-32.png",
+      "bytes": 12465
+    },
+    {
+      "path": "assets/props-vga/newsstand_caba-64.png",
+      "bytes": 40425
+    },
+    {
+      "path": "assets/props-vga/newsstand_caba-96.png",
+      "bytes": 81089
+    },
+    {
+      "path": "assets/props-vga/newsstand_caba.png",
+      "bytes": 127532
+    },
+    {
       "path": "assets/props-vga/note_surface-192.png",
       "bytes": 210961
     },
@@ -716,6 +896,30 @@
       "bytes": 111191
     },
     {
+      "path": "assets/props-vga/office_bin-192.png",
+      "bytes": 129002
+    },
+    {
+      "path": "assets/props-vga/office_bin-256.png",
+      "bytes": 208059
+    },
+    {
+      "path": "assets/props-vga/office_bin-32.png",
+      "bytes": 7763
+    },
+    {
+      "path": "assets/props-vga/office_bin-64.png",
+      "bytes": 25113
+    },
+    {
+      "path": "assets/props-vga/office_bin-96.png",
+      "bytes": 46946
+    },
+    {
+      "path": "assets/props-vga/office_bin.png",
+      "bytes": 68911
+    },
+    {
       "path": "assets/props-vga/office_door-192.png",
       "bytes": 157774
     },
@@ -762,6 +966,30 @@
     {
       "path": "assets/props-vga/passport.png",
       "bytes": 153316
+    },
+    {
+      "path": "assets/props-vga/pen_holder-192.png",
+      "bytes": 194077
+    },
+    {
+      "path": "assets/props-vga/pen_holder-256.png",
+      "bytes": 302178
+    },
+    {
+      "path": "assets/props-vga/pen_holder-32.png",
+      "bytes": 9706
+    },
+    {
+      "path": "assets/props-vga/pen_holder-64.png",
+      "bytes": 33638
+    },
+    {
+      "path": "assets/props-vga/pen_holder-96.png",
+      "bytes": 63699
+    },
+    {
+      "path": "assets/props-vga/pen_holder.png",
+      "bytes": 101743
     },
     {
       "path": "assets/props-vga/pesos-192.png",
@@ -957,27 +1185,27 @@
     },
     {
       "path": "assets/props-vga/telephone-192.png",
-      "bytes": 502531
+      "bytes": 420747
     },
     {
       "path": "assets/props-vga/telephone-256.png",
-      "bytes": 839733
+      "bytes": 545166
     },
     {
       "path": "assets/props-vga/telephone-32.png",
-      "bytes": 17087
+      "bytes": 23996
     },
     {
       "path": "assets/props-vga/telephone-64.png",
-      "bytes": 67165
+      "bytes": 80587
     },
     {
       "path": "assets/props-vga/telephone-96.png",
-      "bytes": 144017
+      "bytes": 153225
     },
     {
       "path": "assets/props-vga/telephone.png",
-      "bytes": 249019
+      "bytes": 226736
     },
     {
       "path": "assets/props-vga/television-192.png",
@@ -1205,7 +1433,7 @@
     },
     {
       "path": "despacho.js",
-      "bytes": 14719
+      "bytes": 16276
     },
     {
       "path": "documents.css",
@@ -1217,7 +1445,7 @@
     },
     {
       "path": "main.js",
-      "bytes": 3836
+      "bytes": 4048
     },
     {
       "path": "pathfinding.js",
@@ -1229,55 +1457,75 @@
     },
     {
       "path": "src/access/account-ui.js",
-      "bytes": 5907
+      "bytes": 5954
     },
     {
       "path": "src/access/firebase-adapter.js",
-      "bytes": 2346
+      "bytes": 2610
     },
     {
       "path": "src/access/policy.js",
-      "bytes": 2963
+      "bytes": 3000
     },
     {
       "path": "src/access/session.js",
-      "bytes": 3586
+      "bytes": 3628
     },
     {
       "path": "src/cursors.js",
-      "bytes": 2747
+      "bytes": 2786
+    },
+    {
+      "path": "src/editor/actor-clip-tools.js",
+      "bytes": 6458
     },
     {
       "path": "src/editor/connections-tools.js",
-      "bytes": 11943
+      "bytes": 12197
+    },
+    {
+      "path": "src/editor/conversation-tools.js",
+      "bytes": 18300
     },
     {
       "path": "src/editor/dev-text-pencils.js",
-      "bytes": 5019
+      "bytes": 5079
+    },
+    {
+      "path": "src/editor/dialogue-graph-fields.js",
+      "bytes": 8884
     },
     {
       "path": "src/editor/document-tools.js",
-      "bytes": 16088
+      "bytes": 16342
+    },
+    {
+      "path": "src/editor/draft-tools.js",
+      "bytes": 8797
     },
     {
       "path": "src/editor/editor.js",
-      "bytes": 50214
+      "bytes": 53346
     },
     {
       "path": "src/editor/entrance-markers.js",
       "bytes": 3781
     },
     {
+      "path": "src/editor/expansion-d-fields.js",
+      "bytes": 3781
+    },
+    {
       "path": "src/editor/gizmos.js",
-      "bytes": 7082
+      "bytes": 7181
     },
     {
       "path": "src/editor/history.js",
-      "bytes": 633
+      "bytes": 642
     },
     {
       "path": "src/editor/import-dialog.js",
-      "bytes": 13435
+      "bytes": 13717
     },
     {
       "path": "src/editor/inline-texts.js",
@@ -1285,15 +1533,15 @@
     },
     {
       "path": "src/editor/interaction-tools.js",
-      "bytes": 21636
+      "bytes": 24098
     },
     {
       "path": "src/editor/item-tools.js",
-      "bytes": 19104
+      "bytes": 19359
     },
     {
       "path": "src/editor/object-state-fields.js",
-      "bytes": 5816
+      "bytes": 5884
     },
     {
       "path": "src/editor/open-close-fields.js",
@@ -1301,31 +1549,43 @@
     },
     {
       "path": "src/editor/project-tools.js",
-      "bytes": 8411
+      "bytes": 10095
+    },
+    {
+      "path": "src/editor/release-tools.js",
+      "bytes": 6063
     },
     {
       "path": "src/editor/resource-tools.js",
-      "bytes": 8426
+      "bytes": 8515
     },
     {
       "path": "src/editor/rule-fields.js",
-      "bytes": 7979
+      "bytes": 9342
+    },
+    {
+      "path": "src/editor/sequence-tools.js",
+      "bytes": 15187
     },
     {
       "path": "src/editor/sheet-analysis.js",
-      "bytes": 4479
+      "bytes": 4539
     },
     {
       "path": "src/editor/state-sheet-fields.js",
       "bytes": 3751
     },
     {
+      "path": "src/editor/temporal-tools.js",
+      "bytes": 17122
+    },
+    {
       "path": "src/editor/text-drafts.js",
-      "bytes": 949
+      "bytes": 957
     },
     {
       "path": "src/editor/text-history.js",
-      "bytes": 2982
+      "bytes": 3000
     },
     {
       "path": "src/editor/text-tools.js",
@@ -1337,55 +1597,87 @@
     },
     {
       "path": "src/editor/ui.js",
-      "bytes": 10829
+      "bytes": 10880
     },
     {
       "path": "src/editor/variable-tools.js",
-      "bytes": 14104
+      "bytes": 14359
+    },
+    {
+      "path": "src/game/audio-model.js",
+      "bytes": 3140
+    },
+    {
+      "path": "src/game/audio-runtime.js",
+      "bytes": 7125
     },
     {
       "path": "src/game/cloud-progress-model.js",
-      "bytes": 3000
+      "bytes": 3037
     },
     {
       "path": "src/game/cloud-progress-service.js",
-      "bytes": 12753
+      "bytes": 13909
     },
     {
       "path": "src/game/cloud-progress-transport.js",
-      "bytes": 1246
+      "bytes": 1264
+    },
+    {
+      "path": "src/game/conversation-runtime.js",
+      "bytes": 11936
+    },
+    {
+      "path": "src/game/conversations.js",
+      "bytes": 2896
+    },
+    {
+      "path": "src/game/dialogue-effects.js",
+      "bytes": 2238
+    },
+    {
+      "path": "src/game/dialogue-graph.js",
+      "bytes": 4337
+    },
+    {
+      "path": "src/game/dialogue-topics.js",
+      "bytes": 3937
     },
     {
       "path": "src/game/document-art.js",
-      "bytes": 791
+      "bytes": 801
     },
     {
       "path": "src/game/document-fields.js",
-      "bytes": 945
+      "bytes": 952
     },
     {
       "path": "src/game/document-layout.js",
-      "bytes": 640
+      "bytes": 648
     },
     {
       "path": "src/game/document-model.js",
-      "bytes": 4120
+      "bytes": 4160
     },
     {
       "path": "src/game/document-pagination.js",
-      "bytes": 1686
+      "bytes": 1708
     },
     {
       "path": "src/game/document-progress.js",
-      "bytes": 1582
+      "bytes": 1599
     },
     {
       "path": "src/game/document-reader.js",
-      "bytes": 13758
+      "bytes": 13822
     },
     {
       "path": "src/game/door-rules.js",
       "bytes": 1991
+    },
+    {
+      "path": "src/game/expansion-d-templates.js",
+      "bytes": 3670
     },
     {
       "path": "src/game/hotspot-hint-targets.js",
@@ -1393,19 +1685,19 @@
     },
     {
       "path": "src/game/hotspot-hints.js",
-      "bytes": 4866
+      "bytes": 4972
     },
     {
       "path": "src/game/interaction-runtime.js",
-      "bytes": 6784
+      "bytes": 7681
     },
     {
       "path": "src/game/interactions.js",
-      "bytes": 6548
+      "bytes": 8488
     },
     {
       "path": "src/game/item-icons.js",
-      "bytes": 1471
+      "bytes": 1484
     },
     {
       "path": "src/game/item-model.js",
@@ -1413,15 +1705,19 @@
     },
     {
       "path": "src/game/item-presets.js",
-      "bytes": 1070
+      "bytes": 1088
     },
     {
       "path": "src/game/item-runtime.js",
-      "bytes": 3764
+      "bytes": 3857
     },
     {
       "path": "src/game/items.js",
       "bytes": 760
+    },
+    {
+      "path": "src/game/npc-exit.js",
+      "bytes": 1804
     },
     {
       "path": "src/game/object-states.js",
@@ -1433,83 +1729,139 @@
     },
     {
       "path": "src/game/pickups.js",
-      "bytes": 2396
+      "bytes": 2679
     },
     {
       "path": "src/game/progress-ui.js",
-      "bytes": 8174
+      "bytes": 8355
     },
     {
       "path": "src/game/progress.js",
-      "bytes": 4037
+      "bytes": 5129
     },
     {
       "path": "src/game/responses.js",
-      "bytes": 401
+      "bytes": 408
     },
     {
       "path": "src/game/restore-progress.js",
-      "bytes": 2751
+      "bytes": 3548
     },
     {
       "path": "src/game/rule-logic.js",
-      "bytes": 6859
+      "bytes": 8723
     },
     {
       "path": "src/game/scene-links.js",
-      "bytes": 2347
+      "bytes": 2374
     },
     {
       "path": "src/game/scene-travel.js",
-      "bytes": 6664
+      "bytes": 7388
+    },
+    {
+      "path": "src/game/sequence-model.js",
+      "bytes": 4970
+    },
+    {
+      "path": "src/game/sequence-runtime.js",
+      "bytes": 8074
+    },
+    {
+      "path": "src/game/sequence-state.js",
+      "bytes": 2132
     },
     {
       "path": "src/game/speech.js",
-      "bytes": 2195
+      "bytes": 2428
+    },
+    {
+      "path": "src/game/temporal-model.js",
+      "bytes": 3565
+    },
+    {
+      "path": "src/game/temporal-runtime.js",
+      "bytes": 8367
+    },
+    {
+      "path": "src/game/temporal-state.js",
+      "bytes": 4625
     },
     {
       "path": "src/game/variables.js",
-      "bytes": 4949
+      "bytes": 5015
     },
     {
       "path": "src/game/verbs.js",
-      "bytes": 573
+      "bytes": 583
     },
     {
       "path": "src/layout.js",
-      "bytes": 3442
+      "bytes": 3495
+    },
+    {
+      "path": "src/project/draft-model.js",
+      "bytes": 6082
+    },
+    {
+      "path": "src/project/draft-transport.js",
+      "bytes": 7152
+    },
+    {
+      "path": "src/project/draft-workspace.js",
+      "bytes": 16087
     },
     {
       "path": "src/project/ids.js",
-      "bytes": 137
+      "bytes": 138
     },
     {
       "path": "src/project/locations.js",
-      "bytes": 1894
+      "bytes": 2118
     },
     {
       "path": "src/project/model.js",
-      "bytes": 3524
+      "bytes": 3898
+    },
+    {
+      "path": "src/project/release-model.js",
+      "bytes": 8172
+    },
+    {
+      "path": "src/project/release-publisher.js",
+      "bytes": 5109
+    },
+    {
+      "path": "src/project/release-runtime.js",
+      "bytes": 10619
+    },
+    {
+      "path": "src/project/release-transport.js",
+      "bytes": 3348
     },
     {
       "path": "src/project/resource-fetch.js",
-      "bytes": 2018
+      "bytes": 2041
     },
     {
       "path": "src/project/resource-package.js",
-      "bytes": 3790
+      "bytes": 3838
     },
     {
       "path": "src/project/resource-source.js",
-      "bytes": 2708
+      "bytes": 2747
     },
     {
       "path": "src/project/resource-zip.js",
-      "bytes": 1982
+      "bytes": 1999
     },
     {
       "path": "src/project/resources.js",
-      "bytes": 2816
+      "bytes": 2849
+    },
+    {
+      "path": "src/scene/actor-clips.js",
+      "bytes": 1525
     },
     {
       "path": "src/scene/animations.js",
@@ -1517,23 +1869,27 @@
     },
     {
       "path": "src/scene/assets.js",
-      "bytes": 6448
+      "bytes": 6575
     },
     {
       "path": "src/scene/catalog.js",
-      "bytes": 3154
+      "bytes": 3633
+    },
+    {
+      "path": "src/scene/chroma-source.js",
+      "bytes": 761
     },
     {
       "path": "src/scene/complete-animation.js",
-      "bytes": 4553
+      "bytes": 4617
     },
     {
       "path": "src/scene/effects.js",
-      "bytes": 3131
+      "bytes": 3167
     },
     {
       "path": "src/scene/hotspots.js",
-      "bytes": 1320
+      "bytes": 1344
     },
     {
       "path": "src/scene/idle.js",
@@ -1541,7 +1897,7 @@
     },
     {
       "path": "src/scene/light-math.js",
-      "bytes": 3527
+      "bytes": 3589
     },
     {
       "path": "src/scene/lighting.js",
@@ -1549,11 +1905,23 @@
     },
     {
       "path": "src/scene/media.js",
-      "bytes": 1794
+      "bytes": 1812
     },
     {
       "path": "src/scene/model.js",
-      "bytes": 14783
+      "bytes": 15927
+    },
+    {
+      "path": "src/scene/npc-americo-asset.js",
+      "bytes": 969
+    },
+    {
+      "path": "src/scene/npc-canillita-asset.js",
+      "bytes": 930
+    },
+    {
+      "path": "src/scene/npcs.js",
+      "bytes": 1914
     },
     {
       "path": "src/scene/office-sign.js",
@@ -1561,31 +1929,31 @@
     },
     {
       "path": "src/scene/palette.js",
-      "bytes": 2508
+      "bytes": 2553
     },
     {
       "path": "src/scene/paper-geometry.js",
-      "bytes": 2731
+      "bytes": 2884
     },
     {
       "path": "src/scene/prop-baker.js",
-      "bytes": 5071
+      "bytes": 5306
     },
     {
       "path": "src/scene/prop-state-model.js",
-      "bytes": 854
+      "bytes": 1205
     },
     {
       "path": "src/scene/props.js",
-      "bytes": 8148
+      "bytes": 9706
     },
     {
       "path": "src/scene/quad.js",
-      "bytes": 2169
+      "bytes": 2200
     },
     {
       "path": "src/scene/renderer.js",
-      "bytes": 7438
+      "bytes": 8364
     },
     {
       "path": "src/scene/sheet-states.js",
@@ -1593,15 +1961,19 @@
     },
     {
       "path": "src/scene/sprite-mask.js",
-      "bytes": 694
+      "bytes": 705
     },
     {
       "path": "src/scene/state-prop-baker.js",
       "bytes": 4617
     },
     {
+      "path": "src/scene/telephone-baker.js",
+      "bytes": 4552
+    },
+    {
       "path": "src/scene/tv-math.js",
-      "bytes": 2411
+      "bytes": 2464
     },
     {
       "path": "src/scene/tv.js",
@@ -1609,79 +1981,99 @@
     },
     {
       "path": "src/scene/weather.js",
-      "bytes": 1801
+      "bytes": 1829
     },
     {
       "path": "src/storage/cloud-text-cache.js",
-      "bytes": 728
+      "bytes": 807
     },
     {
       "path": "src/storage/database.js",
-      "bytes": 1782
+      "bytes": 2336
     },
     {
       "path": "src/storage/documents.js",
-      "bytes": 2102
+      "bytes": 2174
+    },
+    {
+      "path": "src/storage/draft-workspace.js",
+      "bytes": 2379
     },
     {
       "path": "src/storage/items.js",
-      "bytes": 2435
+      "bytes": 2507
     },
     {
       "path": "src/storage/player-progress.js",
-      "bytes": 1819
+      "bytes": 1860
     },
     {
       "path": "src/storage/progress.js",
-      "bytes": 517
+      "bytes": 589
     },
     {
       "path": "src/storage/projects.js",
-      "bytes": 4820
+      "bytes": 5110
+    },
+    {
+      "path": "src/storage/published-content.js",
+      "bytes": 1790
     },
     {
       "path": "src/storage/resource-publication.js",
-      "bytes": 2758
+      "bytes": 2895
     },
     {
       "path": "src/storage/scenes.js",
-      "bytes": 4713
+      "bytes": 4881
     },
     {
       "path": "src/storage/texts.js",
-      "bytes": 1693
+      "bytes": 1824
     },
     {
       "path": "src/storage/variables.js",
-      "bytes": 2109
+      "bytes": 2181
     },
     {
       "path": "src/text/auth-seed.js",
-      "bytes": 3493
+      "bytes": 3541
     },
     {
       "path": "src/text/bindings.js",
-      "bytes": 1552
+      "bytes": 1577
+    },
+    {
+      "path": "src/text/branches-seed.js",
+      "bytes": 4238
     },
     {
       "path": "src/text/catalog.js",
-      "bytes": 9827
+      "bytes": 9857
     },
     {
       "path": "src/text/cloud-model.js",
-      "bytes": 1739
+      "bytes": 1758
     },
     {
       "path": "src/text/cloud-seed.js",
-      "bytes": 2328
+      "bytes": 2355
     },
     {
       "path": "src/text/cloud-service.js",
-      "bytes": 5751
+      "bytes": 5801
     },
     {
       "path": "src/text/cloud-transport.js",
-      "bytes": 1810
+      "bytes": 1835
+    },
+    {
+      "path": "src/text/content-seed.js",
+      "bytes": 3595
+    },
+    {
+      "path": "src/text/conversations-seed.js",
+      "bytes": 5892
     },
     {
       "path": "src/text/dev-seed.js",
@@ -1696,16 +2088,32 @@
       "bytes": 4135
     },
     {
+      "path": "src/text/drafts-seed.js",
+      "bytes": 5151
+    },
+    {
       "path": "src/text/expansion-a-seed.js",
-      "bytes": 2566
+      "bytes": 2581
     },
     {
       "path": "src/text/expansion-b-seed.js",
       "bytes": 2816
     },
     {
+      "path": "src/text/expansion-c-seed.js",
+      "bytes": 2655
+    },
+    {
+      "path": "src/text/expansion-d-seed.js",
+      "bytes": 2139
+    },
+    {
+      "path": "src/text/expansion-e-seed.js",
+      "bytes": 830
+    },
+    {
       "path": "src/text/hotspot-hints-seed.js",
-      "bytes": 219
+      "bytes": 223
     },
     {
       "path": "src/text/interactions-seed.js",
@@ -1713,27 +2121,27 @@
     },
     {
       "path": "src/text/item-texts.js",
-      "bytes": 643
+      "bytes": 648
     },
     {
       "path": "src/text/items-seed.js",
-      "bytes": 5409
+      "bytes": 5492
     },
     {
       "path": "src/text/paper-art-seed.js",
-      "bytes": 246
+      "bytes": 250
     },
     {
       "path": "src/text/paper-readers-seed.js",
-      "bytes": 3325
+      "bytes": 3349
     },
     {
       "path": "src/text/player-progress-seed.js",
-      "bytes": 5031
+      "bytes": 5082
     },
     {
       "path": "src/text/resources-seed.js",
-      "bytes": 3045
+      "bytes": 3079
     },
     {
       "path": "src/text/rules-seed.js",
@@ -1741,11 +2149,23 @@
     },
     {
       "path": "src/text/scene-texts.js",
-      "bytes": 2220
+      "bytes": 3794
     },
     {
       "path": "src/text/seed.js",
-      "bytes": 11137
+      "bytes": 11907
+    },
+    {
+      "path": "src/text/sequences-seed.js",
+      "bytes": 5022
+    },
+    {
+      "path": "src/text/temporal-seed.js",
+      "bytes": 6483
+    },
+    {
+      "path": "src/text/topics-seed.js",
+      "bytes": 2482
     },
     {
       "path": "src/text/travel-seed.js",
@@ -1753,19 +2173,19 @@
     },
     {
       "path": "src/text/variable-texts.js",
-      "bytes": 504
+      "bytes": 509
     },
     {
       "path": "src/text/variables-seed.js",
-      "bytes": 4455
+      "bytes": 4516
     },
     {
       "path": "state.js",
-      "bytes": 6110
+      "bytes": 6842
     },
     {
       "path": "styles.css",
-      "bytes": 41167
+      "bytes": 61500
     },
     {
       "path": "vendor/PHASER-LICENSE.txt",
@@ -1796,5 +2216,5 @@
       "bytes": 1181917
     }
   ],
-  "contentBytes": 51719177
+  "contentBytes": 57162612
 }

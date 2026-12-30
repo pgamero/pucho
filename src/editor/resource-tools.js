@@ -48,7 +48,7 @@ export class ResourceTools{
     $('resource-verify').onclick=()=>void run(async()=>{verified=null;const bytes=await verifyResourcePackage(plan,options);liveGuard();verified=bytes;status('dev.resources.checked');});
     $('resource-backup').onclick=()=>void run(async()=>{const project=await portableProject(await editor.scene.travel.snapshot(),options);liveGuard();download(new Blob([JSON.stringify(project,null,2)],{type:'application/json'}),`${projectId}.pucho-project.json`);status('dev.resources.backedUp');});
     $('resource-link').onclick=()=>void run(async()=>{
-      if(!verified)throw textError('error.resources.notVerified');
+      editor.requireAccess();if(!verified)throw textError('error.resources.notVerified');
       // Recheck at confirmation; a stale successful check must not activate a
       // package whose upload was subsequently replaced or removed.
       verified=null;const bytes=await verifyResourcePackage(plan,options);liveGuard();

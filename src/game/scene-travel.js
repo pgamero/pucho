@@ -1,3 +1,6 @@
+import {normalizeDialogueProgress,reconcileDialogueProgress} from './dialogue-topics.js';
+import {normalizeSequenceProgress,reconcileSequenceProgress} from './sequence-state.js';
+import {normalizeTemporalProgress} from './temporal-state.js';
 import {activeProjectId,projectContent,projectSnapshot,projectInfo} from '../storage/projects.js';
 import {saveScenes} from '../storage/scenes.js';
 import {entranceAt,walkableEntrance} from './scene-links.js';
@@ -28,7 +31,7 @@ export class SceneTravel {
   cancel(){if(this.installing)return;this.serial=(this.serial||0)+1;if(this.pending){if(this.pending.trace?.outcome==='loading')this.pending.trace.outcome='cancelled';this.pending=null;this.scene.isBusy=false;this.loading?.remove();this.loading=null;}}
   valid(token,cfg,project){return this.pending?.token===token&&this.serial===token&&this.scene.cfg===cfg&&activeProjectId()===project&&!this.scene.devMode;}
   async run(action,{plan,valid,trace}={}){
-    if(this.pending)return false;
+    if(this.pending||(this.scene.sequence?.active||this.scene.conversation?.active))return false;
     const s=this.scene,cfg=s.cfg,projectId=activeProjectId(),token=(this.serial||0)+1;this.serial=token;this.pending={token,trace};s.isBusy=true;
     const status=document.createElement('div');status.id='scene-travel-status';status.setAttribute('role','status');status.setAttribute('aria-live','polite');document.getElementById('phaser-container').append(status);this.loading=status;bindText(status,'ui.travel.loading',{name:action.sceneId});
     try{
@@ -43,20 +46,20 @@ export class SceneTravel {
       if(!this.valid(token,cfg,projectId))return false;
       if(info.revision!==project.revision)throw textError('error.travel.changed');
       if(valid&&!valid()){if(trace)trace.outcome='changed';return false;}
-      const next=plan?plan():{inventory:gameState.inventory,collected:gameState.collected,variables:s.variables.snapshot(),objectProgress:gameState.objectProgress,code:'ok'};
+      const next=plan?plan():{inventory:gameState.inventory,collected:gameState.collected,variables:s.variables.snapshot(),objectProgress:gameState.objectProgress,temporalProgress:gameState.temporalProgress,code:'ok'};
       if(next.code!=='ok'){if(trace)trace.outcome=next.code;s.itemRuntime.message(next.code);return false;}
       const variables=new VariableState(project.variables,next.variables),inventory=restoreInventory(next.inventory,s.keyIcon,project.items),old=captureProgress(s,gameState,projectId),oldVariables=s.variables,oldItems=s.itemRuntime.definitions,oldDocuments=s.documentReader.definitions;
       const editor=s.editor,oldEditor={dirty:editor.dirty,selected:editor.selected,past:[...editor.history.past],future:[...editor.history.future]},checkpoint=editor.projectTools.checkpoint;
       this.installing=true;
       try{
-        gameState.inventory=inventory;gameState.collected=next.collected;gameState.objectProgress=next.objectProgress;s.variables=variables;
+        if(next.temporalProgress)gameState.temporalProgress=next.temporalProgress;gameState.inventory=inventory;gameState.collected=next.collected;gameState.objectProgress=next.objectProgress;s.variables=variables;
         await s.applyConfig(destination,false,project.items,project.documents,project.variables,{install,position});
-        resetVerb();renderInventory(()=>s);document.getElementById('chapter-end').hidden=true;gameState.flags.salioDespacho=false;
+        s.temporal?.configure(project.scenes);resetVerb();renderInventory(()=>s);document.getElementById('chapter-end').hidden=true;gameState.flags.salioDespacho=false;
         editor.history.clear();editor.selected=null;editor.dirty=this.working.get(destination.id)?.dirty||false;editor.projectTools.checkpoint=null;editor.render();
         this.working.set(destination.id,{cfg:s.snapshot(),dirty:editor.dirty});if(trace)trace.outcome='executed';s.interactionRuntime.lastTrace=trace;
-        s.renderer.televisions.update(s.time.now);editor.refreshScenes().catch(error=>editor.status(errorRef(error),true));return true;
+        s.renderer.televisions.update(s.time.now);s.audio?.emit(next.soundCues,cfg);editor.refreshScenes().catch(error=>editor.status(errorRef(error),true));return true;
       }catch(error){
-        s.variables=oldVariables;gameState.flags=old.flags;gameState.inventory=restoreInventory(old.inventory,s.keyIcon,oldItems);gameState.collected=old.collected;gameState.objectProgress=old.objectProgress;gameState.documentProgress=old.documentProgress;
+        gameState.dialogueProgress=normalizeDialogueProgress(old.dialogueProgress);gameState.sequenceProgress=normalizeSequenceProgress(old.sequenceProgress);gameState.temporalProgress=normalizeTemporalProgress(old.temporalProgress);s.variables=oldVariables;gameState.flags=old.flags;gameState.inventory=restoreInventory(old.inventory,s.keyIcon,oldItems);gameState.collected=old.collected;gameState.objectProgress=old.objectProgress;gameState.documentProgress=old.documentProgress;
         await s.applyConfig(cfg,false,oldItems,oldDocuments,oldVariables.declarations(),{install:rollback,position:old.position});
         editor.dirty=oldEditor.dirty;editor.selected=oldEditor.selected;editor.history.past=oldEditor.past;editor.history.future=oldEditor.future;editor.projectTools.checkpoint=checkpoint;resetVerb();renderInventory(()=>s);editor.render();throw error;
       }finally{this.installing=false;}

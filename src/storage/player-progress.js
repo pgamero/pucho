@@ -14,7 +14,7 @@ function cleanRow(row,scope){
   if(progress.projectId!==scope.project||!Number.isSafeInteger(row.localRevision)||row.localRevision<1||!Number.isSafeInteger(row.baseRevision)||row.baseRevision<0||!/^[a-f0-9]{64}$/.test(row.fingerprint))throw textError('error.playerProgress.invalid');
   return {...row,progress};
 }
-export async function readPlayerSave(scope){return cleanRow(await readRecord('progress',playerSaveKey(scope)),scope);}
+export async function readPlayerSave(scope){return cleanRow(await readRecord('progress',playerSaveKey(scope),'main'),scope);}
 export async function writePlayerSave(scope,input,expectedRevision,guard=()=>{}){
   const progress=normalizeProgress(input.progress),key=playerSaveKey(scope);
   return transaction(['progress'],'readwrite',(tx,result,fail)=>{
@@ -23,5 +23,5 @@ export async function writePlayerSave(scope,input,expectedRevision,guard=()=>{})
       if((previous?.localRevision||0)!==expectedRevision)throw textError('error.playerProgress.localConflict');
       const row=cleanRow({...input,key,progress,localRevision:expectedRevision+1,updatedAt:Date.now()},scope);store.put(row);result(row);
     }catch(error){fail(error);}};
-  });
+  },'main');
 }

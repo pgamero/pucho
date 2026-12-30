@@ -30,7 +30,7 @@ export class ItemTools {
   }
   async load(){const schema=await readItemDefinitions(this.project);await prepareItemIcons(schema);this.install(schema);}
   async open(source=null){
-    if(this.dialog||!this.editor.scene.devMode)return;this.project=activeProjectId();this.source=source;await this.load();this.assertContext();
+    if(this.dialog||!this.editor.scene.devMode)return;this.project=activeProjectId();this.source=source;await this.load();this.assertContext();if(!this.editor.scene.devMode||this.editor.drafts?.leaving)return;
     this.abort=new AbortController();const binding=source&&pickupFor(this.editor.scene.cfg,source.kind,source.id);this.selected=source?(binding?.itemId||null):gameState.selectedItem?.id||this.schema.entries[0]?.id;
     const dialog=document.createElement('dialog');this.dialog=dialog;dialog.id='items-dialog';dialog.className='items-dialog';dialog.setAttribute('aria-labelledby','items-title');
     dialog.innerHTML=`<header><h2 id="items-title" data-text-id="dev.items.title"></h2><div class="dev-inline"><button id="item-new" data-text-id="dev.items.new"></button><button id="items-close" data-text-id="dev.items.close"></button></div></header><p class="dev-hint" data-text-id="dev.items.catalogHint"></p><p id="item-source" hidden></p>
@@ -52,12 +52,13 @@ export class ItemTools {
   }
   $(id){return this.dialog.querySelector(`#${id}`);}
   on(node,event,fn){node.addEventListener(event,fn,{signal:this.abort.signal});}
-  status(value,error=false){setText(this.$('items-status'),value);this.$('items-status').classList.toggle('error',error);}
+  status(value,error=false){if(!this.dialog)return;setText(this.$('items-status'),value);this.$('items-status').classList.toggle('error',error);}
   async run(action){
-    if(this.busy||this.editor.busy)return;this.busy=this.editor.busy=true;this.dialog.setAttribute('aria-busy','true');
+    if(this.editor.drafts?.leaving||this.editor.drafts?.busy||!this.dialog)return;const end=this.editor.beginOperation();
+    if(this.busy||this.editor.busy){end();return;}this.busy=this.editor.busy=true;this.dialog.setAttribute('aria-busy','true');
     const controls=[...this.dialog.querySelectorAll('button,input,select,textarea')].map(node=>[node,node.disabled]);for(const[node]of controls)node.disabled=true;
-    try{this.assertContext();await action();}catch(error){this.status(errorRef(error),true);}
-    finally{for(const[node,disabled]of controls)if(node.isConnected)node.disabled=disabled;if(this.dialog){this.$('item-test-give').disabled=this.$('item-test-take').disabled=!this.selected;this.dialog.removeAttribute('aria-busy');}this.busy=this.editor.busy=false;}
+    try{this.editor.requireAccess();this.assertContext();await action();}catch(error){this.status(errorRef(error),true);}
+    finally{end();for(const[node,disabled]of controls)if(node.isConnected)node.disabled=disabled;if(this.dialog){this.$('item-test-give').disabled=this.$('item-test-take').disabled=!this.selected;this.dialog?.removeAttribute('aria-busy');}this.busy=this.editor.busy=false;}
   }
   renderCount(){setText(this.$('items-test-count'),ref('dev.items.testCount',{count:gameState.inventory.length,max:INVENTORY_CAPACITY}));}
   renderList(){

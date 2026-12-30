@@ -22,7 +22,8 @@ export function normalizeProject(input){
   if(input.resources&&input.resources.version!==1)throw textError('error.resource.invalid');
   if(new TextEncoder().encode(JSON.stringify(input)).byteLength>MAX_PROJECT_BYTES)throw textError('error.project.size');
   const texts=normalizeTextCatalog(input.texts),scenes=input.scenes.map(scene=>applySceneTextValues(normalizeScene(scene),texts)),ids=new Set(scenes.map(s=>s.id));
-  validateSceneLinks(scenes);
+  if(scenes.reduce((n,s)=>n+(s.sequences?.entries.length||0),0)>512||scenes.reduce((n,s)=>n+(s.sequences?.entries.reduce((m,q)=>m+q.steps.length,0)||0),0)>4096)throw textError('error.sequences.definition');
+  validateSceneLinks(scenes);if(scenes.reduce((n,s)=>n+(s.events?.timers.length||0),0)>512||scenes.reduce((n,s)=>n+(s.events?.entries.length||0),0)>1024)throw textError('error.temporal.project');
   if(ids.size!==scenes.length)throw textError('error.project.scenes');
   if(!ids.has(input.entrySceneId))throw textError('error.project.entry');
   const revision=Number.isSafeInteger(input.revision)&&input.revision>0?input.revision:1;

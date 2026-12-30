@@ -1,5 +1,16 @@
+import {mountExpansionD} from './expansion-d-fields.js';
+import {prepareTelephone,duplicateAttachments} from '../game/expansion-d-templates.js';
+import {SequenceTools} from './sequence-tools.js';
+import {TemporalTools} from './temporal-tools.js';
 import {accessSession} from '../access/session.js';
 import {ResourceTools} from './resource-tools.js';
+import {DraftWorkspace} from '../project/draft-workspace.js';
+import {DraftTools} from './draft-tools.js';
+import {ReleasePublisher} from '../project/release-publisher.js';
+import {ReleaseTools} from './release-tools.js';
+import {ConversationTools} from './conversation-tools.js';
+import {ActorClipTools} from './actor-clip-tools.js';
+import {instantiateNpc,npcThumbnail} from '../scene/npcs.js';
 import {portableProject} from '../project/resource-package.js';
 import {cloudTexts} from '../text/cloud-service.js';
 import {clearTextPreview} from '../text/catalog.js';
@@ -37,6 +48,7 @@ import { BEHAVIOR_RESPONSES } from '../game/responses.js';
 import { sceneTextId } from '../text/scene-texts.js';
 import { saveProjectText } from '../storage/texts.js';
 import { activeProjectId } from '../storage/projects.js';
+import {storageScope} from '../storage/database.js';
 import { weatherQuad, setWeatherQuad, quadBounds, pointInQuad } from '../scene/quad.js';
 
 const HELP = [
@@ -52,23 +64,28 @@ const clampY = n => Math.max(0, Math.min(661, Math.round(n)));
 export class SceneEditor {
   constructor(scene) {
     this.scene = scene; this.layer = 1; this.tool = 'select'; this.selected = scene.cfg.hotspots[0]?.id || null;
-    this.history = new History(); this.dirty = false; this.busy = false;
+    this.history = new History(); this.dirty = false; this.busy = false;this.operations=new Set();
     this.abort = new AbortController();
     this.graphics = scene.add.graphics().setDepth(8000);
     this.gizmos=new SceneGizmos(this);this.entranceMarkers=new EntranceMarkers(this);
     mountEditor($('dev-panel'));this.projectTools=new ProjectTools(this);this.connectionsTools=new ConnectionsTools(this);this.textTools=new TextTools(this);this.inlineTexts=new InlineTexts(this);this.devTextPencils=new DevTextPencils(this);this.variableTools=new VariableTools(this);this.interactionTools=new InteractionTools(this);this.itemTools=new ItemTools(this);this.documentTools=new DocumentTools(this); this.bind(); this.render(); this.refreshScenes();
     this.resourceTools=new ResourceTools(this);
+    this.drafts=new DraftWorkspace(scene);this.draftTools=new DraftTools(this,this.drafts);this.drafts.start();
+    this.publisher=new ReleasePublisher(this);this.releaseTools=new ReleaseTools(this,this.publisher);
+    this.sequenceTools=new SequenceTools(this);this.temporalTools=new TemporalTools(this);this.conversationTools=new ConversationTools(this);this.actorClipTools=new ActorClipTools(this);
     this.textButton($('scene-name'),sceneTextId(scene.cfg.id,'scene',null,'name'),false);
     this.offAccess=accessSession.subscribe(state=>{if(!state.canDevelop&&this.scene.devMode)this.revokeAccess();});
   }
   on(target, event, handler) { target.addEventListener(event, handler, { signal: this.abort.signal }); }
   status(text, error = false) { setText($('editor-status'),text); $('editor-status').classList.toggle('error', error); }
+  beginOperation(){let done;const operation=new Promise(resolve=>done=resolve);this.operations.add(operation);return()=>{this.operations.delete(operation);done();};}
   async run(action) {
-    if(!accessSession.snapshot().canDevelop)return;
+    if(this.scene.contentInstalling||!accessSession.snapshot().canDevelop||this.drafts?.leaving||this.drafts?.busy)return;
     if (this.busy) return;
+    const end=this.beginOperation();
     this.busy = true; $('dev-panel').setAttribute('aria-busy', 'true');
     try { await action(); } catch (error) { this.status(errorRef(error), true); }
-    finally { this.busy = false; $('dev-panel').removeAttribute('aria-busy'); }
+    finally { end();this.busy = false; $('dev-panel').removeAttribute('aria-busy'); }
   }
   async commit(change) {
     this.requireAccess();const generation=accessSession.generation;
@@ -80,12 +97,15 @@ export class SceneEditor {
   changed() { this.dirty = true; this.status(ref("dev.editor.cambios_sin_guardar")); this.updateHistory(); }
   updateHistory() { $('undo').disabled = !this.history.past.length; $('redo').disabled = !this.history.future.length; }
   toggle(force) {
-    if (this.busy) return;
+    if (document.getElementById('content-start-status')||this.scene.contentInstalling||this.busy||(this.drafts?.busy&&!this.drafts?.leaving)) return;
     this.inlineTexts?.disable();
     const next=force??!this.scene.devMode;
-    if(next&&!accessSession.snapshot().canDevelop)return;
+    if(next&&(!accessSession.snapshot().canDevelop||this.drafts?.leaving))return;
+    if(this.scene.audio){this.scene.audio.stop();this.scene.audio.devMode=next;}
     if(!next)this.devTextPencils.disable();
+    if(next)this.scene.sequence?.cancel();
     if(next&&!this.scene.devMode)this.scene.speech.suspend();
+    if(next)this.scene.conversation?.cancel();
     if(next&&!this.scene.devMode){this.projectTools.capture();this.scene.playerProgress?.pauseForDevelopment();}
     this.scene.statePreview=null;this.scene.devMode = next;
     this.scene.stopMovement(); this.scene.dialogText.setVisible(false);
@@ -101,12 +121,13 @@ export class SceneEditor {
     requestAnimationFrame(() => this.scene.scale.refresh());
     if(!this.scene.devMode)this.scene.speech.resume();
   }
-  requireAccess(){if(!accessSession.snapshot().canDevelop)throw textError('error.auth.developer');}
+  requireAccess(allowPublished=false){if(!accessSession.snapshot().canDevelop||this.drafts?.leaving)throw textError('error.auth.developer');if(this.scene.contentInstalling||this.drafts?.busy)throw textError('error.drafts.busy');if(!allowPublished&&storageScope().startsWith('public:')&&!this.drafts?.active)throw textError('error.content.readOnly');}
+  refreshPublishedView(){this.releaseTools?.refresh();}
   revokeAccess(){
     const point=this.projectTools.checkpoint?.sceneId===this.scene.cfg.id?this.projectTools.checkpoint.position:null;
     this.inlineTexts.disable();this.devTextPencils.disable();clearTextPreview();this.scene.documentReader.close({silent:true});
     for(const dialog of document.querySelectorAll('dialog[open]:not(#account-dialog)')){dialog.dispatchEvent(new Event('cancel',{cancelable:true}));if(dialog.open)dialog.close();}
-    for(const tool of[this.resourceTools,this.textTools,this.connectionsTools,this.documentTools,this.itemTools,this.interactionTools,this.variableTools])tool.destroy();
+    for(const tool of[this.sequenceTools,this.temporalTools,this.conversationTools,this.actorClipTools,this.releaseTools,this.draftTools,this.resourceTools,this.textTools,this.connectionsTools,this.documentTools,this.itemTools,this.interactionTools,this.variableTools])tool.destroy();
     this.busy=false;this.toggle(false);if(point&&this.scene.walkGrid[Math.floor(point.y/32)]?.[Math.floor(point.x/32)]===1){this.scene.pucho.setPosition(point.x,point.y).setFlipX(!point.faceRight);this.scene.updatePuchoScale();}
   }
   bind() {
@@ -141,7 +162,7 @@ export class SceneEditor {
       if (!this.editable()) return;
       const template = this.templates().find(t => t.id === $('catalog-item').value); if (!template) return;
       const id = uid('entity');
-      await this.commit(cfg => { const states=propStateDefinitions(template.propId);cfg.entities.push({ ...template,...(states?{states}:{}), resolution:$('catalog-detail-auto').checked?0:DETAIL_LEVELS[Number($('catalog-resolution').value)], id, x: 576, y: template.y || 550, layer: this.layer }); });
+      await this.commit(cfg => { const states=propStateDefinitions(template.propId),npc=instantiateNpc(cfg,template.npcId,id,uid);cfg.entities.push({ ...template,...(states?{states}:{}),...npc, resolution:$('catalog-detail-auto').checked?0:DETAIL_LEVELS[Number($('catalog-resolution').value)], id, x: 576, y: template.y || 550, layer: this.layer });if(template.propId==='telephone')prepareTelephone(cfg,id,uid); });
       this.selected = id; this.render();
     }));
     this.on($('hotspot-add'), 'click', () => this.run(async () => {
@@ -178,7 +199,7 @@ export class SceneEditor {
     this.on(window, 'blur', () => this.pointerUp());
   }
   editable() {
-    if(!accessSession.snapshot().canDevelop)return false;
+    if(this.scene.contentInstalling||storageScope().startsWith('public:')||!accessSession.snapshot().canDevelop||this.drafts?.busy||this.drafts?.leaving)return false;
     const l = this.scene.cfg.layers[this.layer];
     if (l.locked || !l.visible) { this.status(ref("dev.editor.activa_la_visibilidad_y_desbloquea_la_capa_para_editarla"), true); return false; }
     return true;
@@ -192,10 +213,11 @@ export class SceneEditor {
   }
   async save() {
     this.requireAccess();
+    if(this.drafts.active){await this.drafts.save({sceneIds:[this.scene.cfg.id]});this.status(ref('dev.drafts.saved'));return;}
     await this.scene.travel.saveWorking(); this.dirty = false; this.status(ref("dev.editor.escena_guardada_en_este_navegador")); await this.refreshScenes();
   }
   async editText(id,value){
-    this.requireAccess();
+    this.requireAccess(true);
     if(cloudTexts.isCloud()){this.textTools.open(id,document.activeElement,[],value);return;}
     const project=activeProjectId(),catalog=await saveProjectText(project,id,value,textEntry(id).revision);if(project!==activeProjectId())throw textError('error.cloudTexts.context');setTextCatalog(project,catalog);this.refreshTextContent();await this.refreshScenes();this.status(ref('dev.texts.saved'));
   }
@@ -211,7 +233,8 @@ export class SceneEditor {
     return button;
   }
   async refreshScenes() {
-    try { const list = await listScenes(); $('scene-list').replaceChildren(...list.map(s => textOption(hasText(sceneTextId(s.id,'scene',null,'name'))?ref(sceneTextId(s.id,'scene',null,'name')):s.name, s.id))); if (list.some(s => s.id === this.scene.cfg.id)) $('scene-list').value = this.scene.cfg.id; $('scene-load').disabled = !list.length;await this.projectTools.refresh(); }
+    const scope=storageScope(),project=activeProjectId();
+    try { const list = await listScenes(project,scope);if(scope!==storageScope()||project!==activeProjectId())return; $('scene-list').replaceChildren(...list.map(s => textOption(hasText(sceneTextId(s.id,'scene',null,'name'))?ref(sceneTextId(s.id,'scene',null,'name')):s.name, s.id))); if (list.some(s => s.id === this.scene.cfg.id)) $('scene-list').value = this.scene.cfg.id; $('scene-load').disabled = !list.length;await this.projectTools.refresh(); }
     catch (error) { this.status(errorRef(error), true); }
   }
   async replaceScene(cfg, dirty = true) {
@@ -258,7 +281,7 @@ export class SceneEditor {
       const t=this.templates().find(t=>t.id===option.value),button=document.createElement('button');button.type='button';button.className='catalog-tile';button.classList.toggle('selected',selected===t.id);button.setAttribute('aria-pressed',String(selected===t.id));setTextAttribute(button,'title',ref(t.labelRef));
       const thumb=document.createElement('span');thumb.className='catalog-thumb';
       const prop=propOf(t),textureKey=prop?`prop-${prop}`:t.assetId;
-      if(textureKey&&this.scene.textures.exists(textureKey)){
+      if(t.npcId){npcThumbnail(t.npcId,thumb);}else if(textureKey&&this.scene.textures.exists(textureKey)){
         const canvas=document.createElement('canvas');canvas.width=canvas.height=112;const ctx=canvas.getContext('2d');ctx.imageSmoothingEnabled=false;
         const texture=this.scene.textures.get(textureKey),frame=texture.get(prop?1:t.assetId==='pucho'?0:'__BASE');const scale=Math.min(100/frame.cutWidth,104/frame.cutHeight);
         ctx.drawImage(frame.source.image,frame.cutX,frame.cutY,frame.cutWidth,frame.cutHeight,(112-frame.cutWidth*scale)/2,(112-frame.cutHeight*scale)/2,frame.cutWidth*scale,frame.cutHeight*scale);thumb.append(canvas);
@@ -270,6 +293,8 @@ export class SceneEditor {
     $('catalog-add').disabled=!$('catalog-item').options.length;
   }
   render() {
+    this.refreshPublishedView();
+    this.draftTools?.render();
     const cfg = this.scene.cfg, layer = cfg.layers[this.layer];
     $('scene-name').value = cfg.name;
     $('scene-name').dataset.valueTextId=sceneTextId(cfg.id,'scene',null,'name');
@@ -327,6 +352,7 @@ export class SceneEditor {
     if (!pucho) add(ref("dev.editor.nombre"), 'label', { maxLength: 160,wide:true });
     add(ref("dev.editor.x"), 'x', { min: 0, max: 1151 }); add(pucho ? ref("dev.editor.y_de_los_pies") : ref("dev.editor.y"), 'y', { min: 0, max: 661 });
     if(hs||e)this.interactionTools.mount(root,hs?'hotspot':'entity',hs||e);
+    this.actorClipTools?.mount(root,e,asset);
     if(hs||e)this.itemTools.mount(root,hs?'hotspot':'entity',hs||e);
     if (hs) {
       group=fieldGroup(root,ref("dev.editor.area_de_interaccion"));
@@ -352,6 +378,7 @@ export class SceneEditor {
       for(const [key,label,min,max]of [['minPause',ref("dev.editor.pausa_minima_s"),3,90],['maxPause',ref("dev.editor.pausa_maxima_s"),3,120],['replaceAfter',ref("dev.editor.cambiar_cigarrillo_s"),30,600]])field(idleGroup,label,cfg.puchoIdle[key],v=>this.run(()=>this.editable()&&this.commit(c=>{c.puchoIdle[key]=v;})),{min,max,step:1});
     }
     if (e) {
+      mountExpansionD(this,root,e);
       group=fieldGroup(root,ref("dev.editor.tamano_y_orientacion"));
       add(ref("dev.editor.escala"), 'scale', { min: 0.05, max: 8, step: 0.05 });
       if(prop||asset?.views>1)add(ref("dev.editor.vista_3d_grados"), 'rotation', { min: 0, max: 330, step: prop?30:360/asset.views });
@@ -405,7 +432,7 @@ export class SceneEditor {
     if (action === 'delete') await this.commit(c => { removeObjectInteractions(c,key==='hotspots'?'hotspot':'entity',selected.id);c[key] = c[key].filter(o => o.id !== selected.id); });
     else {
       const id = uid(key === 'hotspots' ? 'hotspot' : 'entity');
-      await this.commit(c => { const copy = { ...selected, id, label: selected.label + ref("dev.editor.copia"), x: clampX(selected.x + 24), y: clampY(selected.y + 24) }; if (['key', 'door'].includes(copy.behavior)) { copy.behavior = 'inspect'; copy.type = 'zone'; } c[key].push(copy);duplicateObjectInteractions(c,key==='hotspots'?'hotspot':'entity',selected.id,id,()=>uid('line')); });
+      await this.commit(c => { const copy = { ...selected, id, label: selected.label + ref("dev.editor.copia"), x: clampX(selected.x + 24), y: clampY(selected.y + 24) }; if (['key', 'door'].includes(copy.behavior)) { copy.behavior = 'inspect'; copy.type = 'zone'; } c[key].push(copy);duplicateObjectInteractions(c,key==='hotspots'?'hotspot':'entity',selected.id,id,()=>uid('line'));if(key==='entities')duplicateAttachments(c,selected.id,id,uid); });
       this.selected = id;
     }
     this.render();
@@ -497,7 +524,7 @@ export class SceneEditor {
     this.gizmos.draw(g);
     if (this.layer === 2) g.lineStyle(1, 0x70f0e1, 0.6).lineBetween(0, cfg.perspective.farY, 1152, cfg.perspective.farY).lineBetween(0, cfg.perspective.nearY, 1152, cfg.perspective.nearY);
   }
-  destroy() { this.offAccess?.();this.resourceTools.destroy();this.entranceMarkers.destroy();this.connectionsTools.destroy();this.documentTools.destroy();this.itemTools.destroy();this.interactionTools.destroy();this.variableTools.destroy();this.devTextPencils.destroy();this.inlineTexts.destroy();this.textTools.destroy();this.abort.abort(); this.graphics.destroy(); }
+  destroy() { this.sequenceTools.destroy();this.temporalTools.destroy();this.conversationTools.destroy();this.actorClipTools.destroy();this.offAccess?.();this.publisher.stop();this.releaseTools.dispose();this.drafts.stop();this.draftTools.dispose();this.resourceTools.destroy();this.entranceMarkers.destroy();this.connectionsTools.destroy();this.documentTools.destroy();this.itemTools.destroy();this.interactionTools.destroy();this.variableTools.destroy();this.devTextPencils.destroy();this.inlineTexts.destroy();this.textTools.destroy();this.abort.abort(); this.graphics.destroy(); }
 }
 import { gameState, updateActionBar } from '../../state.js';
 function gameHoverClear() { gameState.hoveredTarget = '';gameState.hoveredTextId=''; updateActionBar(); }

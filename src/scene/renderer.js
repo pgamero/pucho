@@ -10,6 +10,7 @@ import { TelevisionScreens } from './tv.js';
 import { lightModulation } from './light-math.js';
 import { lightQuad, pointInQuad } from './quad.js';
 import { assetVariant } from './assets.js';
+import {actorClip} from './actor-clips.js';
 
 export class SceneRenderer {
   constructor(scene) { this.scene=scene;this.objects=new Map();this.backgrounds=[];this.effects=[];this.weather=new SceneWeather(scene);this.lighting=new SceneLighting(scene);this.televisions=new TelevisionScreens(scene);this.officeSign=scene.officeSign=new OfficeSign(scene); }
@@ -38,13 +39,16 @@ export class SceneRenderer {
     if(scale!=null)obj.setScale(e.flipX?-scale:scale,scale);
     obj.setPosition(e.x,e.y).setAngle(['light',...PARTICLE_KINDS].includes(e.kind)?e.rotation:0).setAlpha(e.opacity).setDepth(entityDepth(e)).setVisible(e.visible&&cfg.layers[e.layer].visible&&(this.scene.devMode||!this.scene.itemRuntime?.isCollected('entity',e.id)));
     if(!prop&&(e.kind==='actor'||e.kind==='image')){
-      if(e.assetId==='pucho'){if(e.animated)obj.play('idle',true);else{obj.anims.stop();obj.setTexture('pucho',0);}}
+      const sequenceClip=e.kind==='actor'&&this.scene.sequence?.active&&this.scene.sequence.row.actorId===e.id?this.scene.sequence.clip:null;
+      const talking=sequenceClip==='talk'||e.kind==='actor'&&this.scene.conversation?.active&&this.scene.conversation.speaker?.kind==='actor'&&this.scene.conversation.speaker.id===e.id;
+      const moving=sequenceClip==='walk'||e.kind==='actor'&&this.scene.conversation?.motion?.actorId===e.id;
+      if(e.assetId==='pucho'){if(e.animated||talking||moving||sequenceClip)obj.play(sequenceClip==='handoff'?'reach_mid':sequenceClip|| (moving?'walk':talking?'talk':'idle'),true);else{obj.anims.stop();obj.setTexture('pucho',0);}}
       else if(asset){
         const variant=assetVariant(this.scene,asset,e,scale);if(obj.texture.key!==variant.key){obj.anims.stop();obj.setTexture(variant.key,asset.kind==='sheet'?0:'__BASE');}
         obj.setScale((e.flipX?-1:1)*scale*variant.sx,scale*variant.sy);
         if(asset.kind==='sheet'){
-        const {key,start}=sheetPlayback(this.scene,asset,variant.key,e);
-        if(e.animated&&this.scene.anims.exists(key))obj.play(key,true);else{obj.anims.stop();obj.setFrame(start);}
+        const {key,start}=e.kind==='actor'&&(actorClip(this.scene,asset,variant.key,e,talking,sequenceClip||(moving?'walk':null)))||sheetPlayback(this.scene,asset,variant.key,e);
+        if((e.animated||talking||moving||sequenceClip)&&this.scene.anims.exists(key))obj.play(key,true);else{obj.anims.stop();obj.setFrame(start);}
         }
       }
     }
@@ -80,10 +84,11 @@ export class SceneRenderer {
       if(prop){
         this.syncProp(e,obj,prop,e.scale*(e.perspective?perspectiveScale(this.scene.cfg,e.y):1),time);
         if(e.animated){
-          if(prop==='telephone'){const ringing=time%(12000/e.animationSpeed)<1100;obj.x=e.x+(ringing?Math.sin(time*.07)*1.5:0);}
+          if(prop==='telephone'&&e.propState===undefined){const ringing=time%(12000/e.animationSpeed)<1100;obj.x=e.x+(ringing?Math.sin(time*.07)*1.5:0);}
           else if(prop==='lamp'||prop==='radio')obj.setTint(Phaser.Display.Color.GetColor(255,248+Math.round(Math.sin(time*.003*e.animationSpeed)*7),231+Math.round(Math.sin(time*.003*e.animationSpeed)*20)));
           else if(prop==='plant')obj.x=e.x+Math.sin(time*.001*e.animationSpeed)*.5;
         }
+        if(['lamp','floor_lamp','ceiling_lamp'].includes(prop)&&e.states?.entries.some(s=>s.visual.powered!==undefined))obj.setTint(e.powered?0xffedbd:0x898b90);
         continue;
       }
       if(e.kind==='light'){

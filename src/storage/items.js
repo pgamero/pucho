@@ -1,15 +1,15 @@
 import {normalizeDocumentDefinitions,validateDocumentReferences} from '../game/document-model.js';
 import {projectInfo,ensureProjects} from './projects.js';
-import {transaction} from './database.js';
+import {transaction,storageScope} from './database.js';
 import {normalizeItemDefinitions} from '../game/item-model.js';
 import {validateSceneItems} from '../game/pickups.js';
 import {normalizeScene} from '../scene/model.js';
 import {applyItemTextValues} from '../text/item-texts.js';
 import {textError} from '../text/catalog.js';
 
-export async function readItemDefinitions(projectId){const info=await projectInfo(projectId);if(!info)throw textError('error.project.invalid');return applyItemTextValues(normalizeItemDefinitions(info.items),info.texts);}
-export async function saveItemDefinitions(projectId,input,expectedRevision){
-  const candidate=normalizeItemDefinitions(input);await ensureProjects();
+export async function readItemDefinitions(projectId,scope=storageScope()){const info=await projectInfo(projectId,scope);if(!info)throw textError('error.project.invalid');return applyItemTextValues(normalizeItemDefinitions(info.items),info.texts);}
+export async function saveItemDefinitions(projectId,input,expectedRevision,scope=storageScope()){
+  const candidate=normalizeItemDefinitions(input);await ensureProjects(scope);
   return transaction(['projects','projectScenes','progress'],'readwrite',(tx,result,fail)=>{
     let info,scenes,slot;const done=()=>{if(info===undefined||scenes===undefined||slot===undefined)return;try{
       if(!info)throw textError('error.project.invalid');const previous=normalizeItemDefinitions(info.items);
@@ -23,5 +23,5 @@ export async function saveItemDefinitions(projectId,input,expectedRevision){
     const a=tx.objectStore('projects').get(projectId);a.onsuccess=()=>{info=a.result||null;done();};
     const b=tx.objectStore('projectScenes').index('projectId').getAll(projectId);b.onsuccess=()=>{scenes=b.result;done();};
     const c=tx.objectStore('progress').get(`${projectId}/local`);c.onsuccess=()=>{slot=c.result||null;done();};
-  });
+  },scope);
 }

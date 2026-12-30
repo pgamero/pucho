@@ -1,0 +1,16 @@
+{
+  "format": "pucho.resources",
+  "version": 1,
+  "projectId": "pucho",
+  "entries": [
+    {
+      "id": "don-americo-v1",
+      "kind": "sheet",
+      "version": 1,
+      "path": "assets/imported/a1892740dc922360521455089207943a08816e4e56ad9128ad0624bebf3b8f9b.png",
+      "sha256": "a1892740dc922360521455089207943a08816e4e56ad9128ad0624bebf3b8f9b",
+      "bytes": 107549,
+      "mime": "image/png"
+    }
+  ]
+}

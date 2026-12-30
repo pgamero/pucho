@@ -3,8 +3,12 @@ import {validId} from '../project/ids.js';
 import {validVariableId,validVariableValue,VariableState} from './variables.js';
 import {inventoryTransition} from './item-model.js';
 import {currentObjectState,setObjectState,stateObject} from './object-states.js';
+import {controlTimer} from './temporal-state.js';
+import {normalizeSound,stateSoundCues} from './audio-model.js';
+import {sequenceEffects} from './sequence-model.js';
 
 export const ruleActions=rule=>[rule.action||{type:'say'},...(rule.effects||[])];
+export const authoredRules=cfg=>[...cfg.interactions.targets.flatMap(t=>t.rules),...(cfg.conversations?.entries||[]).flatMap(c=>c.graph?.nodes.flatMap(n=>n.choices)||[]),...(cfg.events?.entries||[]),...(cfg.sequences?.entries||[]).map(row=>({effects:sequenceEffects(row)}))];
 const scalar=value=>validVariableValue(typeof value,value);
 export function normalizeConditions(input){
   if(input===undefined)return undefined;
@@ -23,8 +27,12 @@ export function normalizeConditions(input){
   })};
 }
 export function normalizeRuleAction(action,effect=false){
-  if(!action||!['say','giveItem','removeItem','collect','openDocument','unsealDocument','setVariable','setState','finishChapter','changeScene'].includes(action.type)||(effect&&!['giveItem','removeItem','setVariable','setState'].includes(action.type)))throw textError('error.interactions.rule');
+  if(!action||!['say','giveItem','removeItem','collect','openDocument','unsealDocument','setVariable','setState','finishChapter','changeScene','startConversation','startSequence','startTimer','cancelTimer','playSound'].includes(action.type)||(effect&&!['giveItem','removeItem','setVariable','setState','startTimer','cancelTimer','playSound'].includes(action.type)))throw textError('error.interactions.rule');
   const type=action.type;
+  if(type==='startSequence'){if(!validId(action.sequenceId))throw textError('error.sequences.reference');return {type,sequenceId:action.sequenceId};}
+  if(type==='playSound')return normalizeSound(action);
+  if(['startTimer','cancelTimer'].includes(type)){if(!validId(action.timerId)||type==='startTimer'&&typeof action.restart!=='boolean')throw textError('error.temporal.reference');return {type,timerId:action.timerId,...(type==='startTimer'?{restart:action.restart}:{})};}
+  if(type==='startConversation'){if(!validId(action.conversationId))throw textError('error.conversations.reference');return {type,conversationId:action.conversationId};}
   if(type==='changeScene'){if(!validId(action.sceneId)||!validId(action.entranceId))throw textError('error.travel.action');return {type,sceneId:action.sceneId,entranceId:action.entranceId};}
   if(['giveItem','removeItem'].includes(type)){if(!validId(action.itemId))throw textError('error.interactions.rule');return {type,itemId:action.itemId};}
   if(['openDocument','unsealDocument'].includes(type)){if(!validId(action.documentId))throw textError('error.interactions.rule');return {type,documentId:action.documentId};}
@@ -33,8 +41,10 @@ export function normalizeRuleAction(action,effect=false){
   return {type};
 }
 export function validateRuleReferences(cfg,definitions){
-  for(const target of cfg.interactions.targets)for(const rule of target.rules){
+  for(const rule of authoredRules(cfg)){
     for(const row of [...(rule.conditions?.entries||[]),...ruleActions(rule)]){
+      if(row.type==='startSequence'&&!cfg.sequences?.entries.some(q=>q.id===row.sequenceId))throw textError('error.sequences.reference');
+      if(['startTimer','cancelTimer'].includes(row.type)&&!cfg.events?.timers.some(t=>t.id===row.timerId))throw textError('error.temporal.reference');
       if(row.type==='variable'||row.type==='setVariable'){
         const definition=definitions.entries.find(v=>v.id===row.variableId);
         if(!definition||(definition.scope==='scene'&&definition.sceneId!==cfg.id)||!validVariableValue(definition.type,row.value)||(row.operation==='add'&&definition.type!=='number')||(['gt','gte','lt','lte'].includes(row.operator)&&definition.type!=='number'))throw textError('error.rules.variable');
@@ -63,6 +73,7 @@ export function selectRule(target,intent,context){
 // Plan on copies first. A missing cost/full inventory/overflow never leaves half a reward.
 export function planRule(rule,context){
   let inventory=context.inventory.map(row=>({id:row.id,quantity:1})),collected=context.collected,objectProgress=context.objectProgress;
+  let temporalProgress=context.temporalProgress;
   const variables=new VariableState(context.variables.declarations(),context.variables.snapshot());
   for(const action of ruleActions(rule)){
     if(['giveItem','removeItem','collect'].includes(action.type)){
@@ -73,6 +84,8 @@ export function planRule(rule,context){
     }
     if(action.type==='setVariable')variables.set(action.variableId,action.operation==='add'?variables.get(action.variableId,context.cfg.id)+action.value:action.value,context.cfg.id);
     if(action.type==='setState')objectProgress=setObjectState(context.cfg,objectProgress,action.kind,action.objectId,action.stateId);
+    if(['startTimer','cancelTimer'].includes(action.type))temporalProgress=controlTimer(temporalProgress,context.cfg,action);
   }
-  return {code:'ok',inventory,collected,objectProgress,variables:variables.snapshot()};
+  const soundCues=[...ruleActions(rule).filter(a=>a.type==='playSound'),...stateSoundCues(context.cfg,context.objectProgress,objectProgress)];
+  return {code:'ok',inventory,collected,objectProgress,variables:variables.snapshot(),...(temporalProgress?{temporalProgress}:{}),...(soundCues.length?{soundCues}:{})};
 }

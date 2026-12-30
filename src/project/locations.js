@@ -10,7 +10,10 @@ export const BASE_RESOURCES=Object.freeze({
   'paper-envelope-open':{kind:'image',path:'assets/paper/envelope-open-v1.png'},
   'paper-newspaper':{kind:'image',path:'assets/paper/newspaper-v1.png'},
   'office-sign-patch':{kind:'image',path:'assets/paper/office-glass-v1.png'},
-  'props-manifest':{kind:'json',path:'assets/props-vga/atlas.json'}
+  'props-manifest':{kind:'json',path:'assets/props-vga/atlas.json'},
+  'phone-bell':{kind:'audio',path:'assets/audio/telephone-ring-v1.wav'},
+  'door-knocks':{kind:'audio',path:'assets/audio/door-knocks-v1.wav'},
+  'handset-pickup':{kind:'audio',path:'assets/audio/handset-pickup-v1.wav'}
 });
 export function publishedPath(value){
   if(typeof value!=='string')throw textError('error.resource.path');

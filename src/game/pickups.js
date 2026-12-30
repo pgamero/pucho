@@ -1,4 +1,4 @@
-import {ruleActions} from './rule-logic.js';
+import {ruleActions,authoredRules} from './rule-logic.js';
 import {validId} from '../project/ids.js';
 import {textError} from '../text/catalog.js';
 import {interactiveEntity,interactionTarget} from './interactions.js';
@@ -15,6 +15,7 @@ export function normalizePickups(input,cfg){
 }
 export function validateSceneItems(cfg,definitions){
   const ids=new Set(definitions.entries.map(row=>row.id));
+  for(const rule of authoredRules(cfg))for(const row of [...(rule.conditions?.entries||[]),...ruleActions(rule)])if(['inventory','selectedItem','giveItem','removeItem'].includes(row.type)&&!ids.has(row.itemId))throw textError('error.items.reference',{id:row.itemId});
   for(const pickup of cfg.pickups.entries)if(!ids.has(pickup.itemId))throw textError('error.items.reference',{id:pickup.itemId});
   for(const target of cfg.interactions.targets)for(const rule of target.rules){
     for(const condition of rule.conditions?.entries||[])if(['inventory','selectedItem'].includes(condition.type)&&!ids.has(condition.itemId))throw textError('error.items.reference',{id:condition.itemId});

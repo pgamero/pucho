@@ -9,6 +9,11 @@ import { PROP_IDS } from './props.js';
 import { validQuad, quadBounds } from './quad.js';
 import {normalizeInteractions} from '../game/interactions.js';
 import {normalizePickups} from '../game/pickups.js';
+import {normalizeConversations} from '../game/conversations.js';
+import {normalizeActorClips} from './actor-clips.js';
+import {normalizeTemporalDefinitions,validateTemporalReferences} from '../game/temporal-model.js';
+import {normalizeAudio,normalizeLightActivation} from '../game/audio-model.js';
+import {normalizeSequences} from '../game/sequence-model.js';
 export const WIDTH = 1152, HEIGHT = 662, SCHEMA_VERSION = 2;
 export const clone = value => Array.isArray(value) ? value.map(clone) : value && typeof value === 'object' ? Object.fromEntries(Object.entries(value).map(([k, v]) => [k, clone(v)])) : value;
 export const uid = prefix => `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 9)}`;
@@ -79,6 +84,7 @@ export function normalizeScene(input) {
     assetIds.add(a.id);
     cfg.assets.push({ id: a.id, label: str(a.label, text("dev.model.imagen")), ...source, kind: choice(a.kind, ['image', 'sheet'], 'image'), frameWidth: Math.round(num(a.frameWidth, 160, 1, 4096)), frameHeight: Math.round(num(a.frameHeight, 180, 1, 4096)), start: Math.round(num(a.start, 0, 0, 4095)), end: Math.round(num(a.end, 0, 0, 4095)), fps: num(a.fps, 6, 1, 30),views:choice(a.views,[1,4,8,12],1),anchor:choice(a.anchor,['feet','center'],'feet') });
   }
+  for(let i=0;i<assets.length;i++)if(assets[i].animations!==undefined)cfg.assets[i].animations=normalizeActorClips(assets[i].animations,cfg.assets[i]);
   for (const l of cfg.layers) if (l.assetId && !assetIds.has(l.assetId)) throw textError("error.model.una_capa_referencia_una_imagen_ausente");
   if(input.media!=null&&(!Array.isArray(input.media)||input.media.length>12))throw textError("error.model.maximo_doce_archivos_multimedia_por_escena");
   const mediaIds=new Set();let mediaSize=0;
@@ -109,7 +115,7 @@ export function normalizeScene(input) {
       ,lightStyle:choice(e.lightStyle,['cone','halo','shaft','neon'], 'cone'),radius:num(e.radius,100,10,500),pulse:boolean(e.pulse,false),spread:num(e.spread,80,5,600)
     });
   }
-  for(let i=0;i<cfg.entities.length;i++){const e=cfg.entities[i],value=input.entities[i].propState;if(e.kind==='prop'&&PROP_STATES[e.propId])e.propState=normalizePropState(e.propId,value??'closed');else if(value!==undefined)throw textError('error.propState.reference');}
+  for(let i=0;i<cfg.entities.length;i++){const e=cfg.entities[i],value=input.entities[i].propState;if(e.kind==='prop'&&PROP_STATES[e.propId]&&(e.propId!=='telephone'||value!==undefined))e.propState=normalizePropState(e.propId,value??'closed');else if(value!==undefined)throw textError('error.propState.reference');}
   if (!Array.isArray(input.hotspots) || input.hotspots.length > 128) throw textError("error.model.maximo_128_hotspots_por_escena");
   const hotspotIds = new Set();
   for (const h of input.hotspots) {
@@ -123,11 +129,17 @@ export function normalizeScene(input) {
 
   if(input.artVersion!==2)cfg.hotspots.filter(h=>h.behavior==='key').forEach(h=>{h.scale*=16/48;});
   for(const key of ['entities','hotspots'])for(let i=0;i<cfg[key].length;i++){const states=normalizeObjectStates(input[key]?.[i]?.states,cfg[key][i],cfg);if(states)cfg[key][i].states=states;}
+  for(let i=0;i<cfg.entities.length;i++){const activation=normalizeLightActivation(input.entities[i].activation,cfg.entities[i],cfg);if(activation)cfg.entities[i].activation=activation;}
+  if(input.audio!==undefined)cfg.audio=normalizeAudio(input.audio,cfg);
   cfg.entrances=normalizeEntrances(input.entrances);
+  if(input.sequences!==undefined)cfg.sequences=normalizeSequences(input.sequences,cfg);
+  if(input.conversations!==undefined)cfg.conversations=normalizeConversations(input.conversations,cfg);
   cfg.interactions=normalizeInteractions(input.interactions,cfg);
   cfg.pickups=normalizePickups(input.pickups,cfg);
   migrateDoorRules(cfg,input);
   cfg.interactions=normalizeInteractions(cfg.interactions,cfg);
+  if(input.events!==undefined)cfg.events=normalizeTemporalDefinitions(input.events,cfg);
+  validateTemporalReferences(cfg);
   return cfg;
 }
 export function buildWalkGrid(cfg) {

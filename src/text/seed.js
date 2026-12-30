@@ -1,4 +1,14 @@
+import {EXPANSION_D_TEXTS} from './expansion-d-seed.js';
+import {TOPICS_TEXTS} from './topics-seed.js';
+import {EXPANSION_E_TEXTS} from './expansion-e-seed.js';
+import {SEQUENCES_TEXTS} from './sequences-seed.js';
 import {RESOURCES_TEXTS} from './resources-seed.js';
+import {EXPANSION_C_TEXTS} from './expansion-c-seed.js';
+import {BRANCHES_TEXTS} from './branches-seed.js';
+import {TEMPORAL_TEXTS} from './temporal-seed.js';
+import {DRAFTS_TEXTS} from './drafts-seed.js';
+import {CONTENT_TEXTS} from './content-seed.js';
+import {CONVERSATIONS_TEXTS} from './conversations-seed.js';
 import {PLAYER_PROGRESS_TEXTS} from './player-progress-seed.js';
 import {CLOUD_TEXTS} from './cloud-seed.js';
 import {AUTH_TEXTS} from './auth-seed.js';
@@ -15,7 +25,17 @@ import {INTERACTIONS_TEXT_SEED} from './interactions-seed.js';
 import {ITEMS_TEXT_SEED} from './items-seed.js';
 // Shared defaults. Coverage is tracked in TEXTOS-COBERTURA.md.
 export const TEXT_SEED = Object.freeze({
+  ...TOPICS_TEXTS,
+  ...EXPANSION_E_TEXTS,
+  ...SEQUENCES_TEXTS,
+  ...EXPANSION_D_TEXTS,
   ...RESOURCES_TEXTS,
+  ...EXPANSION_C_TEXTS,
+  ...BRANCHES_TEXTS,
+  ...TEMPORAL_TEXTS,
+  ...DRAFTS_TEXTS,
+  ...CONTENT_TEXTS,
+  ...CONVERSATIONS_TEXTS,
   ...PLAYER_PROGRESS_TEXTS,
   ...CLOUD_TEXTS,
   ...AUTH_TEXTS,

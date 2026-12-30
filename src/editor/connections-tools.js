@@ -14,7 +14,7 @@ export class ConnectionsTools {
   assertContext(){if(this.project!==activeProjectId()||!this.editor.scene.devMode||!this.cfg())throw textError('error.travel.context');}
   async refresh(){this.scenes=await this.editor.scene.travel.sceneConfigs();}
   async open({sceneId,onClose}={}){
-    if(this.dialog||!this.editor.scene.devMode)return;this.project=activeProjectId();await this.refresh();this.sceneId=sceneId||this.editor.scene.cfg.id;if(!this.scenes.some(row=>row.id===this.sceneId))this.sceneId=this.editor.scene.cfg.id;
+    if(this.dialog||!this.editor.scene.devMode)return;this.project=activeProjectId();await this.refresh();if(!this.editor.scene.devMode||this.editor.drafts?.leaving)return;this.sceneId=sceneId||this.editor.scene.cfg.id;if(!this.scenes.some(row=>row.id===this.sceneId))this.sceneId=this.editor.scene.cfg.id;
     this.selected=this.cfg().entrances.entries[0]?.id||null;this.onClose=onClose;this.nested=!!document.querySelector('dialog[open]');this.abort=new AbortController();
     const dialog=document.createElement('dialog');this.dialog=dialog;dialog.id='connections-dialog';dialog.className='interaction-dialog connections-dialog';dialog.setAttribute('aria-labelledby','connections-title');
     dialog.innerHTML=`<header><h2 id="connections-title" data-text-id="dev.travel.title"></h2><button id="connections-close" data-text-id="dev.travel.close"></button></header><p class="dev-hint" data-text-id="dev.travel.hint"></p><div class="interaction-body"><div class="interaction-scroll"><label><span data-text-id="dev.travel.destination"></span><select id="entrance-scene"></select></label><section><h3 data-text-id="dev.travel.entrances"></h3><nav id="entrance-list"></nav><button id="entrance-new" data-text-id="dev.travel.new"></button></section><section id="entrance-form"></section></div><div class="interaction-scroll"><h3 data-text-id="dev.travel.map"></h3><p id="connections-count"></p><div id="connection-list"></div></div></div><footer><p id="connections-status" role="status" aria-live="polite"></p><button id="connections-save" class="primary" data-text-id="dev.travel.saveAll"></button></footer>`;
@@ -29,10 +29,11 @@ export class ConnectionsTools {
   }
   $(id){return this.dialog.querySelector(`#${id}`);}
   on(node,event,fn){node.addEventListener(event,fn,{signal:this.abort.signal});}
-  status(value,error=false){setText(this.$('connections-status'),value);this.$('connections-status').classList.toggle('error',error);}
+  status(value,error=false){if(!this.dialog)return;setText(this.$('connections-status'),value);this.$('connections-status').classList.toggle('error',error);}
   async run(action){
-    if(this.busy||this.editor.busy)return;this.busy=this.editor.busy=true;const controls=[...this.dialog.querySelectorAll('button,input,select')].map(node=>[node,node.disabled]);for(const[node]of controls)node.disabled=true;this.dialog.setAttribute('aria-busy','true');
-    try{this.assertContext();await action();}catch(error){this.status(errorRef(error),true);}finally{for(const[node,disabled]of controls)if(node.isConnected)node.disabled=disabled;this.dialog?.removeAttribute('aria-busy');this.busy=this.editor.busy=false;}
+    if(this.editor.drafts?.leaving||this.editor.drafts?.busy||!this.dialog)return;const end=this.editor.beginOperation();
+    if(this.busy||this.editor.busy){end();return;}this.busy=this.editor.busy=true;const controls=[...this.dialog.querySelectorAll('button,input,select')].map(node=>[node,node.disabled]);for(const[node]of controls)node.disabled=true;this.dialog.setAttribute('aria-busy','true');
+    try{this.editor.requireAccess();this.assertContext();await action();}catch(error){this.status(errorRef(error),true);}finally{end();for(const[node,disabled]of controls)if(node.isConnected)node.disabled=disabled;this.dialog?.removeAttribute('aria-busy');this.busy=this.editor.busy=false;}
   }
   field(root,id,label,type,value){const wrap=document.createElement('label');wrap.append(bindText(document.createElement('span'),label));const input=document.createElement('input');input.id=id;input.type=type;if(type==='checkbox')input.checked=value;else input.value=value??'';wrap.append(input);root.append(wrap);return input;}
   button(root,id,label,action){const button=bindText(document.createElement('button'),label);button.id=id;button.type='button';this.on(button,'click',()=>this.run(action));root.append(button);return button;}

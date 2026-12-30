@@ -7,6 +7,7 @@ import {AccountUI} from './src/access/account-ui.js';
 import {cloudTexts} from './src/text/cloud-service.js';
 import {CloudProgress} from './src/game/cloud-progress-service.js';
 import {ProgressUI} from './src/game/progress-ui.js';
+import {ReleaseRuntime} from './src/project/release-runtime.js';
 import { initUI } from './state.js';
 import { DespachoScene } from './despacho.js';
 import { loadInitialScene } from './src/storage/scenes.js';
@@ -29,8 +30,8 @@ async function boot() {
   if(configurationError)accessSession.deny(configurationError);
   if (!window.Phaser) throw textError('error.boot.phaser');
   const { cfg, notes } = await loadInitialScene();
-  let variables,items,documents;
-  try{const project=await projectSnapshot(cfg);variables=project.variables;items=project.items;documents=project.documents;await prepareItemIcons(items);setTextCatalog(activeProjectId(),project.texts);registerSceneTexts(project.scenes);registerVariableTexts(variables);registerItemTexts(items);registerDocumentTexts(documents);}
+  let variables,items,documents,scenes;
+  try{const project=await projectSnapshot(cfg);scenes=project.scenes;variables=project.variables;items=project.items;documents=project.documents;await prepareItemIcons(items);setTextCatalog(activeProjectId(),project.texts);registerSceneTexts(project.scenes);registerVariableTexts(variables);registerItemTexts(items);registerDocumentTexts(documents);}
   catch{setTextCatalog(activeProjectId());notes.push(text('error.text.cache'));}
   if(!await prepareVerbCursors())notes.push(text('error.ui.icons'));
   const game = new Phaser.Game({
@@ -38,12 +39,13 @@ async function boot() {
     parent: 'phaser-container', width: 1152, height: 662, pixelArt: true, backgroundColor: '#101310',
     scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH, expandParent: false },
     input: { activePointers: 2, windowEvents: true }, render: { antialias: false },
-    scene: [], callbacks: { postBoot: game => { game.scene.add('DespachoScene', DespachoScene, true, { cfg,variables,items,documents }); } }
+    scene: [], callbacks: { postBoot: game => { game.scene.add('DespachoScene', DespachoScene, true, { cfg,variables,items,documents,scenes }); } }
   });
   initUI(() => game.scene.getScene('DespachoScene'));
   const account=new AccountUI(accessSession,()=>game.scene.getScene('DespachoScene'));
   const progress=new CloudProgress(()=>game.scene.getScene('DespachoScene')),progressUI=new ProgressUI(progress);progress.start();
-  game.events.once('destroy',()=>{progress.stop();progressUI.destroy();cloudTexts.stop();account.destroy();accessSession.stop();});
+  const content=new ReleaseRuntime(()=>game.scene.getScene('DespachoScene'));content.start();
+  game.events.once('destroy',()=>{content.stop();progress.stop();progressUI.destroy();cloudTexts.stop();account.destroy();accessSession.stop();});
   installLayout(game);
   window.addEventListener('pucho-ready', () => { if (notes.length) game.scene.getScene('DespachoScene').editor.status(notes.join(' ')); }, { once: true });
   // Read-only access point for local diagnostics and the browser test harness.

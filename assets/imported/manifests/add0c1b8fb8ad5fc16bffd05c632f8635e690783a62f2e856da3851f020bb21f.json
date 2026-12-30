@@ -1,0 +1,16 @@
+{
+  "format": "pucho.resources",
+  "version": 1,
+  "projectId": "pucho",
+  "entries": [
+    {
+      "id": "canillita-v1",
+      "kind": "sheet",
+      "version": 1,
+      "path": "assets/imported/d68c99fe4ea46becc0e694b783b69e23711313b1b33f0f6542e78c98b58be377.png",
+      "sha256": "d68c99fe4ea46becc0e694b783b69e23711313b1b33f0f6542e78c98b58be377",
+      "bytes": 99212,
+      "mime": "image/png"
+    }
+  ]
+}

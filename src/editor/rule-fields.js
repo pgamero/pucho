@@ -1,3 +1,4 @@
+import {SOUNDS} from '../game/audio-model.js';
 import {bindText} from '../text/catalog.js';
 import {ref,textOption} from '../text/bindings.js';
 import {itemTextId} from '../game/item-model.js';
@@ -5,7 +6,7 @@ import {variableTextId} from '../text/variable-texts.js';
 import {stateTextId} from '../game/object-states.js';
 import {sceneTextId} from '../text/scene-texts.js';
 
-export const actionLabel=type=>['setVariable','setState','finishChapter','changeScene'].includes(type)?`dev.rules.action.${type}`:type==='unsealDocument'?'dev.documents.unsealAction':type==='openDocument'?'dev.documents.action':`dev.items.action.${type}`;
+export const actionLabel=type=>type==='startSequence'?'dev.sequences.action':type==='startConversation'?'dev.conversations.action':['setVariable','setState','finishChapter','changeScene','startTimer','cancelTimer','playSound'].includes(type)?`dev.rules.action.${type}`:type==='unsealDocument'?'dev.documents.unsealAction':type==='openDocument'?'dev.documents.action':`dev.items.action.${type}`;
 
 // Bounded form controls only: rule content is data, never executable expressions.
 export class RuleFields {
@@ -24,6 +25,8 @@ export class RuleFields {
   readTyped(node,row){return row?.type==='boolean'?node.value==='true':row?.type==='number'?node.valueAsNumber:node.value;}
   fields(root,row,changed,action=false){
     const type=row.type;
+    if(type==='playSound'){const sound=this.select(root,'dev.audio.sound',Object.entries(SOUNDS).map(([id,s])=>[id,s.labelRef]),row.soundId),volume=this.number(root,'dev.audio.volume',row.volume??.8);volume.min=0;volume.max=1;volume.step='.05';this.button(root,'dev.audio.preview',()=>this.scene.audio.preview({soundId:sound.value,volume:volume.valueAsNumber}));this.button(root,'dev.audio.stop',()=>this.scene.audio.stop());return ()=>({type,soundId:sound.value,volume:volume.valueAsNumber});}
+    if(['startTimer','cancelTimer','playSound'].includes(type)){const timers=this.scene.cfg.events?.timers||[];if(!timers.length)root.append(bindText(document.createElement('p'),'dev.temporal.noTimers'));const timer=this.select(root,'dev.temporal.timer',timers.map(t=>[t.id,ref(`scene.${this.scene.cfg.id}.timer.${t.id}.label`)]),row.timerId),restart=type==='startTimer'?this.select(root,'dev.temporal.restart',[['false','dev.variables.value.false'],['true','dev.variables.value.true']],String(row.restart??false)):null;return ()=>({type,timerId:timer.value,...(restart?{restart:restart.value==='true'}:{})});}
     if(['inventory','selectedItem','giveItem','removeItem'].includes(type)){
       const item=this.select(root,'dev.items.action.item',this.scene.itemRuntime.definitions.entries.map(item=>[item.id,ref(itemTextId(item.id,'name'))]),row.itemId);
       const present=!action?this.select(root,'dev.rules.value',[['true','dev.rules.present'],['false','dev.rules.absent']],String(row.present??true)):null;
@@ -50,8 +53,8 @@ export class RuleFields {
     return ()=>({type,kind,objectId:id,stateId:state.value,...(is?{is:is.value==='true'}:{})});
   }
   button(root,label,fn){const node=bindText(document.createElement('button'),label);node.type='button';this.tools.on(node,'click',fn);root.append(node);return node;}
-  rows(root,rows,actions=false,onRows){
-    const readers=[];const types=actions?['setVariable','setState','removeItem','giveItem']:['inventory','selectedItem','variable','state'];
+  rows(root,rows,actions=false,onRows,allowedTypes){
+    const readers=[];const types=allowedTypes||(actions?['setVariable','setState','removeItem','giveItem','startTimer','cancelTimer','playSound']:['inventory','selectedItem','variable','state']);
     const redraw=next=>{rows=next;paint();};
     const paint=()=>{root.replaceChildren();readers.length=0;
       rows.forEach((row,index)=>{

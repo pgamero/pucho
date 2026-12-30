@@ -1,0 +1,16 @@
+{
+  "format": "pucho.resources",
+  "version": 1,
+  "projectId": "pucho",
+  "entries": [
+    {
+      "id": "note-icon-existing-v1",
+      "kind": "image",
+      "version": 1,
+      "path": "assets/imported/b7272864e53f89aefe4584bcdac706abf0e834dab74e2d40047c61b901d170fd.png",
+      "sha256": "b7272864e53f89aefe4584bcdac706abf0e834dab74e2d40047c61b901d170fd",
+      "bytes": 11150,
+      "mime": "image/png"
+    }
+  ]
+}

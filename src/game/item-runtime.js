@@ -25,6 +25,7 @@ export class ItemRuntime {
     if(lineId){s.speech.sayRef(lineId,{},speaker||{kind:'pucho'});return;}
   }
   perform(type,itemId,{kind,id,lineId,speaker,silent=false}={}){
+    if((this.scene.sequence?.active||this.scene.conversation?.active))return 'unavailable';
     const s=this.scene,binding=kind&&pickupFor(s.cfg,kind,id);if(type==='collect'&&(!binding?.enabled||binding.itemId!==itemId)){if(!silent)this.message('unavailable');return 'unavailable';}
     const planned=this.plan(type,itemId,kind,id);
     if(planned.code!=='ok'){if(!silent)this.message(planned.code);return planned.code;}

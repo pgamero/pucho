@@ -18,7 +18,7 @@ export class HotspotHints {
     this.observer=new MutationObserver(()=>{if(!this.allowed())this.update();});this.observer.observe(document.body,{subtree:true,attributes:true,attributeFilter:['hidden','open','class'],childList:true});
     this.update();
   }
-  allowed(){return !this.scene.devMode&&!this.scene.readingDocument&&!this.scene.editor?.busy&&!document.hidden&&!editable(document.activeElement)&&document.getElementById('chapter-end').hidden&&!document.querySelector('dialog[open]');}
+  allowed(){return !(this.scene.sequence?.active||this.scene.conversation?.active)&&!this.scene.devMode&&!this.scene.readingDocument&&!this.scene.editor?.busy&&!document.hidden&&!editable(document.activeElement)&&document.getElementById('chapter-end').hidden&&!document.querySelector('dialog[open]');}
   reset(){this.controls.clear();this.pinned=false;this.sync(false);}
   sync(active){
     if(this.active===active)return;this.active=active;this.root.toggleAttribute('hidden',!active);this.button.setAttribute('aria-pressed',String(active));const id=active?'ui.hotspots.hide':'ui.hotspots.show';bindTextAttribute(this.button,'aria-label',id);bindTextAttribute(this.button,'title',id);

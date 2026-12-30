@@ -18,7 +18,7 @@ export function mountObjectStates(tools,root){
     const controls={};
     for(const key of ['visible','animated','powered']){
       if(tools.kind==='hotspot'&&key!=='visible')continue;
-      if(key==='powered'&&object.propId!=='television')continue;
+      if(key==='powered'&&object.kind!=='lamp'&&!['television','lamp','floor_lamp','ceiling_lamp'].includes(object.propId))continue;
       if(key==='animated'&&object.kind==='light')continue;
       controls[key]=fields.select(root,`dev.rules.${key}`,[['inherit','dev.rules.inherit'],['true','dev.rules.present'],['false','dev.rules.absent']],row.visual[key]===undefined?'inherit':String(row.visual[key]));
     }

@@ -18,10 +18,10 @@ export class Speech {
     s.talkTimer=s.time.delayedCall(duration,()=>{s.dialogText.setVisible(false);if(!s.isBusy&&!s.waypoints.length)s.pucho.play('idle',true);});
   }
   refresh(){if(this.scene.dialogText.visible)this.paint();}
-  suspend(){this.wasVisible=this.scene.dialogText.visible;this.remaining=Math.max(0,(this.endsAt||0)-this.scene.time.now);this.scene.talkTimer?.remove();}
-  resume(){this.previewing=false;this.shown=this.last;if(this.wasVisible&&this.remaining>0){this.paint();this.schedule(this.remaining);}else this.scene.dialogText.setVisible(false);this.wasVisible=false;}
+  suspend(){this.suspended=true;this.suspendedLine=this.last;this.wasVisible=this.scene.dialogText.visible;this.remaining=Math.max(0,(this.endsAt||0)-this.scene.time.now);this.scene.talkTimer?.remove();}
+  resume(){if(!this.suspended)return;this.suspended=false;if(this.last!==this.suspendedLine){this.wasVisible=false;return;}this.previewing=false;this.shown=this.last;if(this.wasVisible&&this.remaining>0){this.paint();this.schedule(this.remaining);}else this.scene.dialogText.setVisible(false);this.wasVisible=false;}
   previewLast(){this.previewing=true;this.shown=this.last||{id:'dialogue.key.look',parameters:{}};this.paint();return this.shown.id;}
   hidePreview(){this.previewing=false;this.scene.dialogText.setVisible(false);}
-  reset(){this.last=this.shown=null;this.wasVisible=this.previewing=false;this.remaining=0;this.scene.talkTimer?.remove();this.scene.dialogText.setVisible(false);}
+  reset(){this.suspended=false;this.suspendedLine=null;this.last=this.shown=null;this.wasVisible=this.previewing=false;this.remaining=0;this.scene.talkTimer?.remove();this.scene.dialogText.setVisible(false);}
   destroy(){this.unsubscribe();}
 }
