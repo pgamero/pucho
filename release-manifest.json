@@ -1,7 +1,7 @@
 {
   "format": "pucho.pages",
   "version": 1,
-  "appVersion": "0.32.0",
+  "appVersion": "0.33.0",
   "files": [
     {
       "path": "assets/audio/door-knocks-v1.wav",
@@ -1441,7 +1441,7 @@
     },
     {
       "path": "index.html",
-      "bytes": 3242
+      "bytes": 3366
     },
     {
       "path": "main.js",
@@ -1457,7 +1457,7 @@
     },
     {
       "path": "src/access/account-ui.js",
-      "bytes": 5954
+      "bytes": 5981
     },
     {
       "path": "src/access/firebase-adapter.js",
@@ -1609,7 +1609,7 @@
     },
     {
       "path": "src/game/audio-runtime.js",
-      "bytes": 7125
+      "bytes": 7188
     },
     {
       "path": "src/game/cloud-progress-model.js",
@@ -1685,7 +1685,7 @@
     },
     {
       "path": "src/game/hotspot-hints.js",
-      "bytes": 4972
+      "bytes": 5037
     },
     {
       "path": "src/game/interaction-runtime.js",
@@ -1733,7 +1733,7 @@
     },
     {
       "path": "src/game/progress-ui.js",
-      "bytes": 8355
+      "bytes": 8382
     },
     {
       "path": "src/game/progress.js",
@@ -1797,7 +1797,7 @@
     },
     {
       "path": "src/layout.js",
-      "bytes": 3495
+      "bytes": 4108
     },
     {
       "path": "src/project/draft-model.js",
@@ -2036,6 +2036,10 @@
       "bytes": 2181
     },
     {
+      "path": "src/system-controls.js",
+      "bytes": 513
+    },
+    {
       "path": "src/text/auth-seed.js",
       "bytes": 3541
     },
@@ -2153,7 +2157,7 @@
     },
     {
       "path": "src/text/seed.js",
-      "bytes": 11907
+      "bytes": 11956
     },
     {
       "path": "src/text/sequences-seed.js",
@@ -2185,7 +2189,7 @@
     },
     {
       "path": "styles.css",
-      "bytes": 61500
+      "bytes": 63410
     },
     {
       "path": "vendor/PHASER-LICENSE.txt",
@@ -2216,5 +2220,5 @@
       "bytes": 1181917
     }
   ],
-  "contentBytes": 57162612
+  "contentBytes": 57166003
 }

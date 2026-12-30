@@ -13,10 +13,10 @@
 </head>
 <body>
   <main id="game-layout">
+    <div id="game-surface">
     <div id="game-wrapper">
       <div id="phaser-container" data-text-aria-label="ui.scene.help">
         <p id="boot-status" role="status" data-text-id="ui.boot.preparing"></p>
-        <button id="dev-toggle-btn" hidden disabled aria-controls="dev-panel" aria-expanded="false" data-text-title="ui.dev.open"><span data-text-id="ui.dev.label"></span> <kbd data-text-id="ui.dev.shortcut"></kbd></button>
       </div>
       <div id="action-bar" role="status" aria-live="polite"></div>
       <div id="scumm-ui">
@@ -30,6 +30,10 @@
           <button class="inv-slot"></button><button class="inv-slot"></button><button class="inv-slot"></button><button class="inv-slot"></button>
         </div><div id="inventory-pages" hidden><button id="inventory-prev" data-text-id="ui.inventory.previous"></button><output id="inventory-page"></output><button id="inventory-next" data-text-id="ui.inventory.next"></button></div></div>
       </div>
+    </div>
+    <nav id="system-controls" data-text-aria-label="ui.system.controls">
+      <button id="dev-toggle-btn" hidden disabled aria-controls="dev-panel" aria-expanded="false" data-text-title="ui.dev.open"><span data-text-id="ui.dev.label"></span><kbd data-text-id="ui.dev.shortcut"></kbd></button>
+    </nav>
     </div>
     <aside id="dev-panel" hidden data-text-aria-label="ui.dev.panel"></aside>
   </main>

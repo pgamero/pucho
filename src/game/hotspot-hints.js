@@ -1,5 +1,6 @@
 import {hotspotHintTargets} from './hotspot-hint-targets.js';
 import {bindTextAttribute} from '../text/catalog.js';
+import {mountSystemControl} from '../system-controls.js';
 
 const SVG='http://www.w3.org/2000/svg';
 const icon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7V3h4m10 0h4v4M3 17v4h4m10 0h4v-4M4 12s3-5 8-5 8 5 8 5-3 5-8 5-8-5-8-5Z"/><circle cx="12" cy="12" r="2.4"/></svg>';
@@ -8,7 +9,7 @@ export class HotspotHints {
   constructor(scene){
     this.scene=scene;this.controls=new Set();this.pinned=false;this.markers=new Map();this.abort=new AbortController();
     const stage=document.getElementById('phaser-container');this.root=document.createElementNS(SVG,'svg');this.root.id='hotspot-hints';this.root.setAttribute('aria-hidden','true');this.root.setAttribute('hidden','');stage.append(this.root);
-    this.button=document.createElement('button');this.button.id='hotspot-hints-toggle';this.button.type='button';this.button.innerHTML=icon;this.button.setAttribute('aria-controls',this.root.id);this.button.setAttribute('aria-keyshortcuts','Control');this.button.setAttribute('aria-pressed','false');bindTextAttribute(this.button,'aria-label','ui.hotspots.show');bindTextAttribute(this.button,'title','ui.hotspots.show');stage.append(this.button);
+    this.button=document.createElement('button');this.button.id='hotspot-hints-toggle';this.button.type='button';this.button.innerHTML=icon;this.button.setAttribute('aria-controls',this.root.id);this.button.setAttribute('aria-keyshortcuts','Control');this.button.setAttribute('aria-pressed','false');bindTextAttribute(this.button,'aria-label','ui.hotspots.show');bindTextAttribute(this.button,'title','ui.hotspots.show');mountSystemControl(this.button);
     const on=(node,event,fn)=>node.addEventListener(event,fn,{signal:this.abort.signal});
     on(this.button,'click',event=>{event.preventDefault();event.stopPropagation();if(!this.allowed())return;this.pinned=!this.pinned;this.update();});
     for(const type of ['pointerdown','mousedown','touchstart'])on(this.button,type,event=>event.stopPropagation());

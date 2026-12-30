@@ -1,12 +1,13 @@
 import {bindText,refreshTextBindings} from '../text/catalog.js';
 import {ref,setText,setTextAttribute} from '../text/bindings.js';
 import {authErrorId} from './policy.js';
+import {mountSystemControl} from '../system-controls.js';
 
 const ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg>';
 export class AccountUI {
   constructor(session,getScene){
     this.session=session;this.getScene=getScene;this.button=document.createElement('button');this.button.id='account-open';this.button.type='button';this.button.innerHTML=ICON;
-    setTextAttribute(this.button,'aria-label',ref('ui.account.open'));setTextAttribute(this.button,'title',ref('ui.account.open'));document.getElementById('phaser-container').append(this.button);this.button.addEventListener('click',()=>this.open());
+    setTextAttribute(this.button,'aria-label',ref('ui.account.open'));setTextAttribute(this.button,'title',ref('ui.account.open'));mountSystemControl(this.button);this.button.addEventListener('click',()=>this.open());
     this.off=session.subscribe(()=>this.render());this.offline=()=>session.offline();this.online=()=>{void session.refresh().catch(()=>{});};window.addEventListener('offline',this.offline);window.addEventListener('online',this.online);
   }
   open(){

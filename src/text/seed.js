@@ -25,6 +25,7 @@ import {INTERACTIONS_TEXT_SEED} from './interactions-seed.js';
 import {ITEMS_TEXT_SEED} from './items-seed.js';
 // Shared defaults. Coverage is tracked in TEXTOS-COBERTURA.md.
 export const TEXT_SEED = Object.freeze({
+  'ui.system.controls':'Controles del sistema',
   ...TOPICS_TEXTS,
   ...EXPANSION_E_TEXTS,
   ...SEQUENCES_TEXTS,

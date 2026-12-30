@@ -1,11 +1,12 @@
 import {bindText,bindTextAttribute,refreshTextBindings} from '../text/catalog.js';
 import {sceneTextId} from '../text/scene-texts.js';
 import {ref} from '../text/bindings.js';
+import {mountSystemControl} from '../system-controls.js';
 
 const ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h13l4 4v14H3V3h1m3 0v7h10V3M7 21v-7h10v7"/></svg>';
 export class ProgressUI{
   constructor(controller){
-    this.controller=controller;this.button=document.createElement('button');this.button.id='player-save-open';this.button.type='button';this.button.innerHTML=ICON;bindTextAttribute(this.button,'aria-label','ui.playerProgress.open');bindTextAttribute(this.button,'title','ui.playerProgress.open');document.getElementById('phaser-container').append(this.button);this.button.onclick=()=>void this.open();
+    this.controller=controller;this.button=document.createElement('button');this.button.id='player-save-open';this.button.type='button';this.button.innerHTML=ICON;bindTextAttribute(this.button,'aria-label','ui.playerProgress.open');bindTextAttribute(this.button,'title','ui.playerProgress.open');mountSystemControl(this.button);this.button.onclick=()=>void this.open();
     this.endButton=bindText(document.createElement('button'),'ui.playerProgress.open');this.endButton.id='player-save-end';this.endButton.onclick=()=>void this.open();document.getElementById('replay-btn').before(this.endButton);
     this.off=controller.subscribe(state=>{this.button.dataset.saveStatus=state.status;if(this.dialog&&(this.owner!==state.uid+':'+state.project))this.dialog.close();this.render();});
   }

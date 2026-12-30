@@ -1,7 +1,10 @@
+import {mobileSystemControls} from './system-controls.js';
 // One bounded viewport. Only the editor's own columns may scroll.
 export function installLayout(game) {
   const layout = document.getElementById('game-layout');
   const wrapper = document.getElementById('game-wrapper');
+  const surface = document.getElementById('game-surface');
+  const inputMode=matchMedia('(pointer:coarse)');
   let frame;
   function fit() {
     cancelAnimationFrame(frame);
@@ -16,8 +19,10 @@ export function installLayout(game) {
       const panelHeight = stacked ? Math.round(height * (width < 600 ? .59 : .56)) : height;
       layout.style.setProperty('--editor-width', `${panelWidth}px`);
       layout.style.setProperty('--editor-height', `${panelHeight}px`);
-      const availableW = Math.max(80, width - panelWidth - (panelWidth ? 8 : 0));
-      const availableH = Math.max(60, height - (stacked ? panelHeight + 8 : 0));
+      const mobile=mobileSystemControls(width),railSize=44,railGap=6;
+      surface.classList.toggle('system-controls-top',mobile);
+      const availableW = Math.max(80, width - panelWidth - (panelWidth ? 8 : 0) - (mobile?0:railSize+railGap));
+      const availableH = Math.max(60, height - (stacked ? panelHeight + 8 : 0) - (mobile?railSize+railGap:0));
       const side = !editing && availableH <= 520 && availableW / availableH > 1.4;
       const controlsVisible = !editing || !stacked;
       wrapper.classList.toggle('side-controls', side);
@@ -37,6 +42,8 @@ export function installLayout(game) {
       }
       wrapper.style.width = `${Math.max(1, w)}px`;
       wrapper.style.height = `${Math.max(1, h)}px`;
+      surface.style.width=`${Math.max(1,w)+(mobile?0:railSize+railGap)}px`;
+      surface.style.height=`${Math.max(1,h)+(mobile?railSize+railGap:0)}px`;
       wrapper.style.setProperty('--stage-height', `${stageH}px`);
       wrapper.style.setProperty('--controls-height', `${controlsH}px`);
       wrapper.style.setProperty('--action-height', `${actionH}px`);
@@ -48,6 +55,7 @@ export function installLayout(game) {
   const observer = new ResizeObserver(fit); observer.observe(layout);
   const mutations = new MutationObserver(fit); mutations.observe(document.body, { attributes: true, attributeFilter: ['class'] });
   window.visualViewport?.addEventListener('resize', fit);
+  inputMode.addEventListener?.('change',fit);
   window.addEventListener('resize', fit); fit();
-  game.events.once('destroy', () => { observer.disconnect(); mutations.disconnect(); window.removeEventListener('resize', fit); window.visualViewport?.removeEventListener('resize', fit); cancelAnimationFrame(frame); });
+  game.events.once('destroy', () => { observer.disconnect(); mutations.disconnect(); window.removeEventListener('resize', fit); window.visualViewport?.removeEventListener('resize', fit); inputMode.removeEventListener?.('change',fit);cancelAnimationFrame(frame); });
 }

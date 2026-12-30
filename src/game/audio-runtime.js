@@ -2,6 +2,9 @@ import {SOUNDS} from './audio-model.js';
 import {currentObjectState} from './object-states.js';
 import {gameState} from '../../state.js';
 import {bindText,bindTextAttribute} from '../text/catalog.js';
+import {mountSystemControl} from '../system-controls.js';
+
+const SPEAKER='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4Z"/><g class="audio-waves"><path d="M16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></g><path class="audio-muted" d="m16 9 5 6m0-6-5 6"/></svg>';
 
 // Audio is presentation only: a failed decode/autoplay never rolls back a puzzle.
 export class AudioRuntime{
@@ -13,13 +16,11 @@ export class AudioRuntime{
     window.addEventListener('blur',()=>{this.focused=false;this.stop();},{signal});window.addEventListener('focus',()=>{this.focused=true;},{signal});
     document.addEventListener('visibilitychange',()=>{if(document.hidden)this.stop();},{signal});
     for(const event of ['pointerdown','keydown'])document.addEventListener(event,()=>this.unlock(),{signal,capture:true});
-    const button=document.createElement('button');button.id='audio-toggle';button.type='button';this.button=button;
-    const host=document.querySelector('.game-toolbar')||document.getElementById('hotspot-hints-toggle')?.parentElement||document.querySelector('.game-shell');
-    // Attach to the existing stage, never create content below the game.
+    const button=document.createElement('button');button.id='audio-toggle';button.type='button';button.innerHTML=SPEAKER;this.button=button;
     const status=document.createElement('span');this.status=status;status.id='audio-status';status.className='audio-status';status.hidden=true;status.setAttribute('role','status');button.setAttribute('aria-describedby',status.id);
-    (host||scene.game.canvas.parentElement).append(button,status);button.addEventListener('click',()=>this.setMuted(!this.muted),{signal});this.refreshButton();
+    mountSystemControl(button);document.getElementById('game-surface').append(status);button.addEventListener('click',()=>this.setMuted(!this.muted),{signal});this.refreshButton();
   }
-  refreshButton(){const id=this.muted?'ui.audio.unmute':'ui.audio.mute';bindTextAttribute(this.button,'aria-label',id);bindTextAttribute(this.button,'title',id);bindText(this.button,'ui.audio.label');this.button.setAttribute('aria-pressed',String(this.muted));}
+  refreshButton(){const id=this.muted?'ui.audio.unmute':'ui.audio.mute';bindTextAttribute(this.button,'aria-label',id);bindTextAttribute(this.button,'title',id);this.button.setAttribute('aria-pressed',String(this.muted));}
   setMuted(value){this.muted=value;try{localStorage.setItem('pucho.audio.muted',String(value));}catch{}this.stop();this.refreshButton();}
   unlock(){
     if(this.dead)return;

@@ -15,6 +15,12 @@ input[type=color] { height:33px; padding:2px; }
 input[type=file] { width:100%; margin-top:5px; font-size:10px; }
 #game-layout { width:100%; height:100%; height:100dvh; padding:max(4px,env(safe-area-inset-top)) max(4px,env(safe-area-inset-right)) max(4px,env(safe-area-inset-bottom)) max(4px,env(safe-area-inset-left)); display:grid; grid-template-columns:minmax(0,1fr); place-items:center; gap:0; min-height:0; overflow:hidden; }
 body.editing #game-layout { grid-template-columns:minmax(0,1fr) var(--editor-width,650px); gap:8px; }
+#game-surface{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 44px;grid-template-rows:minmax(0,1fr);gap:6px;min-width:0;min-height:0;align-items:start}
+#game-surface>#game-wrapper{grid-column:1;grid-row:1}
+#system-controls{grid-column:2;grid-row:1;display:flex;flex-direction:column;gap:6px;align-items:flex-start;width:44px;position:relative}
+#game-surface.system-controls-top{grid-template-columns:minmax(0,1fr);grid-template-rows:44px minmax(0,1fr)}
+#game-surface.system-controls-top>#game-wrapper{grid-column:1;grid-row:2}
+#game-surface.system-controls-top>#system-controls{grid-column:1;grid-row:1;flex-direction:row;width:100%;height:44px}
 #game-wrapper { display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:var(--stage-height,60vh) var(--action-height,28px) var(--controls-height,140px); background:#080b09; overflow:hidden; min-height:0; min-width:0; user-select:none; }
 #phaser-container { width:100%; height:var(--stage-height,60vh); position:relative; overflow:hidden; background:#080b09; min-width:0; }
 #phaser-container canvas { display:block; image-rendering:pixelated; touch-action:none; cursor:var(--game-cursor,crosshair)!important; }
@@ -329,3 +335,13 @@ body.draft-guarded #game-layout{visibility:hidden}#draft-return-status{position:
 @media(max-width:650px),(max-height:450px){#sequences-dialog{padding:8px}#sequences-dialog[open]{gap:7px}#sequences-dialog .sequences-body{display:flex;flex-direction:column;overflow:auto;overscroll-behavior:contain;gap:8px}#sequences-dialog .sequences-scroll{overflow:visible;flex:none}#sequences-dialog .sequences-scroll+section{border-left:0;border-top:1px solid var(--line);padding:10px 0 0}#sequences-dialog h2{font-size:15px}#sequences-dialog p{font-size:12px}#sequences-dialog button{font-size:11px;min-height:30px;padding:6px}#sequence-caption{padding:6px;gap:4px}#sequence-caption button{font-size:11px;padding:5px 7px;min-height:28px}}@media(max-width:450px){#sequences-dialog .dev-grid-2{grid-template-columns:1fr}}
 
 #conversation-choices button.topic-completed{color:#afb4aa;background:#202720;border-color:#465044}#conversation-choices button.topic-completed:disabled{opacity:.72;cursor:default}#conversation-choices button.topic-completed:not(:disabled):hover{color:#d4d9ce;background:#2b352b}#conversation-topic{border-color:#71815e}#conversation-topic p{font-size:12px;color:var(--muted)}
+/* System controls belong to the shell, outside the canvas and verb panel. */
+#system-controls>button{position:static;inset:auto;z-index:auto;flex:0 0 44px;display:grid;place-items:center;width:44px;height:44px;min-height:44px;max-width:none;padding:10px;background:#101a13ed;color:#d3c69c;border:1px solid #65745c;border-radius:6px;touch-action:manipulation;box-shadow:none;opacity:1}
+#system-controls>button:hover{background:#2e3d2c;border-color:#b2ba86}
+#system-controls>button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#system-controls>#dev-toggle-btn{display:flex;flex-direction:column;justify-content:center;gap:1px;padding:3px;font:600 10px ui-monospace,monospace}
+#system-controls>#dev-toggle-btn kbd{font:9px ui-monospace,monospace;margin:0}
+#audio-toggle .audio-muted{display:none}#audio-toggle[aria-pressed=true] .audio-waves{display:none}#audio-toggle[aria-pressed=true] .audio-muted{display:block}
+#system-controls>#audio-toggle[aria-pressed=true]{color:#9aa89b;background:#18201b}
+#game-surface>.audio-status{top:0;left:auto;right:50px;max-width:min(260px,85%);z-index:5}
+#game-surface.system-controls-top>.audio-status{top:48px;left:0;right:auto}
