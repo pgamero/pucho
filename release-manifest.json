@@ -1,7 +1,7 @@
 {
   "format": "pucho.pages",
   "version": 1,
-  "appVersion": "0.40.0",
+  "appVersion": "0.41.0",
   "files": [
     {
       "path": "assets/audio/door-knocks-v1.wav",
@@ -48,6 +48,10 @@
       "bytes": 4376
     },
     {
+      "path": "assets/imported/49cb71d3b7a0698df020c9ef13e594005abaeb127c0debcc72616d70d184e8f6.jpg",
+      "bytes": 729057
+    },
+    {
       "path": "assets/imported/a1892740dc922360521455089207943a08816e4e56ad9128ad0624bebf3b8f9b.png",
       "bytes": 107549
     },
@@ -60,12 +64,24 @@
       "bytes": 99212
     },
     {
+      "path": "assets/imported/df26ca3200abed438d50eb98fe659b033d57c24705bf13dffaf4abc0c6011d00.png",
+      "bytes": 1592598
+    },
+    {
+      "path": "assets/imported/e5149caafa912398517035b2b3bb94295975dccaf1fdcf0dd189ab76f93a1a31.jpg",
+      "bytes": 723051
+    },
+    {
       "path": "assets/imported/manifests/6a1cda2ae763df3ab313c99c2c54f679f591a28b19b5f973405660065a3da1a2.json",
       "bytes": 388
     },
     {
       "path": "assets/imported/manifests/6e4744c0f0d211d12bc4d653098b0c231947442b823eafd8aa1ef86945232591.json",
       "bytes": 419
+    },
+    {
+      "path": "assets/imported/manifests/76470b6b3c3ef8cee2010d83191aef16fd781300479393be92c985053baf09b9.json",
+      "bytes": 390
     },
     {
       "path": "assets/imported/manifests/add0c1b8fb8ad5fc16bffd05c632f8635e690783a62f2e856da3851f020bb21f.json",
@@ -76,8 +92,16 @@
       "bytes": 413
     },
     {
+      "path": "assets/imported/manifests/d35079c08f899ddcc6365f4cc9875c0500d8a9622615a7b6eda3afdf0ac1b934.json",
+      "bytes": 390
+    },
+    {
+      "path": "assets/imported/manifests/f10be3a14224d5dced65e2688f57cff3ef518252c95454488efa5a4fccfc5241.json",
+      "bytes": 390
+    },
+    {
       "path": "assets/imported/studio-index.json",
-      "bytes": 400
+      "bytes": 1441
     },
     {
       "path": "assets/paper/envelope-back-v1.png",
@@ -3325,7 +3349,7 @@
     },
     {
       "path": "src/editor/editor.js",
-      "bytes": 58392
+      "bytes": 59295
     },
     {
       "path": "src/editor/entrance-markers.js",
@@ -3457,7 +3481,7 @@
     },
     {
       "path": "src/game/cloud-progress-model.js",
-      "bytes": 3222
+      "bytes": 3283
     },
     {
       "path": "src/game/cloud-progress-service.js",
@@ -3697,7 +3721,7 @@
     },
     {
       "path": "src/project/release-model.js",
-      "bytes": 9215
+      "bytes": 9306
     },
     {
       "path": "src/project/release-publisher.js",
@@ -3825,7 +3849,7 @@
     },
     {
       "path": "src/scene/model.js",
-      "bytes": 17912
+      "bytes": 18150
     },
     {
       "path": "src/scene/npc-americo-asset.js",
@@ -3901,7 +3925,11 @@
     },
     {
       "path": "src/scene/tv.js",
-      "bytes": 12391
+      "bytes": 12839
+    },
+    {
+      "path": "src/scene/video-link.js",
+      "bytes": 1547
     },
     {
       "path": "src/scene/weather.js",
@@ -4105,7 +4133,7 @@
     },
     {
       "path": "src/text/seed.js",
-      "bytes": 12603
+      "bytes": 12682
     },
     {
       "path": "src/text/sequences-seed.js",
@@ -4140,6 +4168,10 @@
       "bytes": 4516
     },
     {
+      "path": "src/text/video-links-seed.js",
+      "bytes": 1056
+    },
+    {
       "path": "src/text/workspace-seed.js",
       "bytes": 3949
     },
@@ -4149,7 +4181,7 @@
     },
     {
       "path": "styles.css",
-      "bytes": 68393
+      "bytes": 68629
     },
     {
       "path": "vendor/PHASER-LICENSE.txt",
@@ -4180,5 +4212,5 @@
       "bytes": 1181917
     }
   ],
-  "contentBytes": 85885324
+  "contentBytes": 88936900
 }

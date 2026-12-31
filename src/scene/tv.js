@@ -4,7 +4,8 @@ import {isScreen,isBanner,displayFit,SIGN_TEXTS} from './display-model.js';
 import {sceneText,sceneTextId} from '../text/scene-texts.js';
 import { quadHomography, cssMatrix, youtubeEmbed, youtubeId } from './tv-math.js';
 import { paintSpriteMask } from './sprite-mask.js';
-import {bindTextAttribute} from '../text/catalog.js';
+import {bindTextAttribute,bindText} from '../text/catalog.js';
+import {videoLink} from './video-link.js';
 
 export class TelevisionScreens {
   constructor(scene) {
@@ -15,11 +16,11 @@ export class TelevisionScreens {
     window.addEventListener('pointerdown', () => this.resume(), { signal: this.abort.signal });
     document.addEventListener('visibilitychange',()=>{if(document.hidden){for(const entry of this.entries.values())this.pause(entry);}else this.resume();},{signal:this.abort.signal});
   }
-  pause(entry){entry.video?.pause();entry.iframe?.contentWindow?.postMessage(JSON.stringify({event:'command',func:'pauseVideo',args:[]}),'https://www.youtube-nocookie.com');}
+  pause(entry){entry.video?.pause();if(entry.iframe&&!entry.suspended){entry.suspended=true;entry.iframe.src='about:blank';}}
   resume(id) {
-    for (const [key, entry] of this.entries) if ((!id || id === key)&&!entry.outer.hidden) {
+    for (const [key, entry] of this.entries) if ((!id || id === key)&&!entry.outer.hidden&&!document.hidden) {
       entry.video?.play().catch(() => {});
-      if (entry.iframe) entry.iframe.contentWindow?.postMessage(JSON.stringify({ event: 'command', func: 'playVideo', args: [] }), 'https://www.youtube-nocookie.com');
+      if(entry.iframe&&entry.suspended){entry.suspended=false;entry.iframe.src=entry.iframeURL;}
     }
   }
   create(entity, signature) {
@@ -33,15 +34,16 @@ export class TelevisionScreens {
     entry.mediaSource=media?.src;
     const data=media?.publication?this.scene.assets.mediaBytes.get(media.id):null;
     const source=data?(entry.blobURL=URL.createObjectURL(new Blob([data],{type:media.type}))):media?.src;
-    if (entity.tvSource === 'file' && media) {
-      if (media.type.startsWith('video/')) {
-        const video = document.createElement('video'); video.src = source; video.muted = true; video.loop = true; video.autoplay = true; video.playsInline = true; video.preload = 'auto';
+    const link=entity.tvSource==='link'?videoLink(entity.tvUrl,location.origin):entity.tvSource==='youtube'&&youtubeId(entity.tvYoutube)?{kind:'youtube',url:youtubeEmbed(youtubeId(entity.tvYoutube),location.origin)}:null;
+    if (entity.tvSource === 'file' && media||link?.kind==='video') {
+      if (link?.kind==='video'||media.type.startsWith('video/')) {
+        const video = document.createElement('video'); video.src = link?.url||source; video.muted = true; video.loop = true; video.autoplay = true; video.playsInline = true; video.preload = 'metadata';
         video.setAttribute('playsinline', ''); video.setAttribute('muted', ''); bindTextAttribute(video,'aria-label',isBanner(entity)?'ui.display.content':'ui.tv.content');
-        plane.append(video); entry.video = video; video.play().catch(() => {});
+        const error=bindText(document.createElement('div'),'ui.videoLink.failed');error.className='screen-video-error';error.hidden=true;error.setAttribute('role','status');video.addEventListener('error',()=>{error.hidden=false;});plane.append(video,error);entry.error=error;entry.video = video; video.play().catch(() => {});
       } else { const image = document.createElement('img'); image.src = source; image.alt = ''; plane.append(image); entry.image = image; }
-    } else if (entity.tvSource === 'youtube' && youtubeId(entity.tvYoutube)) {
-      const iframe = document.createElement('iframe'); iframe.src = youtubeEmbed(youtubeId(entity.tvYoutube), location.origin);
-      iframe.width = '512'; iframe.height = '384'; bindTextAttribute(iframe,'title',isBanner(entity)?'ui.display.video':'ui.tv.video'); iframe.allow = 'autoplay; encrypted-media; picture-in-picture'; iframe.referrerPolicy = 'strict-origin-when-cross-origin'; iframe.loading = 'lazy';if(isBanner(entity))iframe.style.pointerEvents='none';
+    } else if (link) {
+      const iframe = document.createElement('iframe'); entry.iframeURL=link.url;iframe.src=link.url;
+      iframe.width = '512'; iframe.height = '288'; bindTextAttribute(iframe,'title',isBanner(entity)?'ui.display.video':'ui.tv.video'); iframe.allow = 'autoplay; encrypted-media; picture-in-picture';iframe.setAttribute('sandbox','allow-scripts allow-same-origin');iframe.referrerPolicy = 'strict-origin-when-cross-origin'; iframe.loading = 'eager';iframe.style.pointerEvents='none';
       plane.append(iframe); entry.iframe = iframe;
     } else {
       const canvas = document.createElement('canvas'); canvas.width = 96; canvas.height = 72; plane.append(canvas); entry.canvas = canvas;
@@ -57,7 +59,7 @@ export class TelevisionScreens {
       const prop=propOf(e),meta=PROPS[prop],sign=!!SIGN_TEXTS[prop],picture=isPicture(e),quad=(object?.propInfo||s.propFrames.get(prop)).screenQuads[directionIndex(e.rotation)];
       let entry = this.entries.get(e.id);
       const media=s.cfg.media.find(m=>m.id===e.tvMediaId);
-      const signature = JSON.stringify([s.cfg.id,prop,e.tvSource,e.tvMediaId,e.tvYoutube,e.pictureAssetId,e.mediaFit]);
+      const signature = JSON.stringify([s.cfg.id,prop,e.tvSource,e.tvMediaId,e.tvYoutube,e.tvUrl,e.pictureAssetId,e.mediaFit]);
       if (document.hidden||!sign&&!picture&&!e.powered || !object?.visible || !quad) { if (entry) { if(!entry.outer.hidden)this.pause(entry);entry.outer.hidden = true; } continue; }
       if (!entry || entry.signature !== signature||entry.mediaSource!==media?.src||picture&&entry.pictureSource!==s.cfg.assets.find(a=>a.id===e.pictureAssetId)?.src) { if (entry) this.remove(e.id); entry = this.create(e, signature); this.entries.set(e.id, entry); }
       const wasHidden = entry.outer.hidden; entry.outer.hidden = false; if (wasHidden)this.resume(e.id);
@@ -66,7 +68,7 @@ export class TelevisionScreens {
       const points = world.map(p => ({ x: canvas.left - parent.left + p.x * canvas.width / 1152, y: canvas.top - parent.top + p.y * canvas.height / 662 }));
       const aspect=sign?1:meta.screenAspect*(isBanner(e)||picture?(e.displayWidth||meta.height*meta.screenAspect)/(meta.height*meta.screenAspect)/((e.displayHeight||meta.height)/meta.height):1),width=512,height=512/aspect;
       entry.plane.style.width=width+'px';entry.plane.style.height=height+'px';
-      const h = quadHomography(points,width,height); if (!h) { entry.outer.hidden = true; continue; }
+      const h = quadHomography(points,width,height); if (!h) { this.pause(entry);entry.outer.hidden = true; continue; }
       entry.plane.style.transform = cssMatrix(h); entry.plane.style.opacity = String(e.opacity);
       entry.outer.style.zIndex = String(Math.round(object.depth));
       if(entry.picture){const layout=aspect+'/'+displayFit(e);if(entry.pictureLayout!==layout){const im=entry.pictureImage,c=entry.image;c.width=Math.max(4,Math.round(Math.min(256,256*aspect)));c.height=Math.max(4,Math.round(Math.min(256,256/aspect)));const g=c.getContext('2d');g.imageSmoothingEnabled=false;if(im){const fit=displayFit(e),scale=(fit==='cover'?Math.max:Math.min)(c.width/im.width,c.height/im.height),w=fit==='stretch'?c.width:im.width*scale,h=fit==='stretch'?c.height:im.height*scale;g.drawImage(im,(c.width-w)/2,(c.height-h)/2,w,h);}entry.pictureLayout=layout;}}else if(entry.sign){const label=sceneText(s.cfg,'entity',e.id,'signText'),key=label+'/'+this.fontEpoch;if(entry.lastText!==key){this.drawSign(entry.canvas,label,prop);entry.lastText=key;}}
@@ -114,6 +116,6 @@ export class TelevisionScreens {
     }
     const url = `url("${canvas.toDataURL()}")`; entry.outer.style.maskImage = url; entry.outer.style.webkitMaskImage = url;
   }
-  remove(id) { const entry = this.entries.get(id); if (!entry) return; entry.video?.pause(); if (entry.video) { entry.video.removeAttribute('src'); entry.video.load(); }if(entry.blobURL)URL.revokeObjectURL(entry.blobURL); entry.outer.remove(); this.entries.delete(id); }
+  remove(id) { const entry = this.entries.get(id); if (!entry) return; this.pause(entry); if (entry.video) { entry.video.removeAttribute('src'); entry.video.load(); }if(entry.blobURL)URL.revokeObjectURL(entry.blobURL); entry.outer.remove(); this.entries.delete(id); }
   destroy() { this.abort.abort(); for (const id of this.entries.keys()) this.remove(id); this.root.remove(); }
 }

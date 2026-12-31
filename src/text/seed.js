@@ -1,3 +1,4 @@
+import {VIDEO_LINK_TEXTS} from './video-links-seed.js';
 import {EXPANSION_I_TEXTS} from './expansion-i-seed.js';
 import {EXPANSION_H_TEXTS} from './expansion-h-seed.js';
 import {EXPANSION_D_TEXTS} from './expansion-d-seed.js';
@@ -225,4 +226,5 @@ export const TEXT_SEED = Object.freeze({
   ...EXPANSION_H_TEXTS,
   ...EXPANSION_I_TEXTS,
   ...EDITOR_COPY_DEFAULTS,
+  ...VIDEO_LINK_TEXTS,
 });

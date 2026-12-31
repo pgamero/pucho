@@ -41,7 +41,8 @@ import { mountEditor, field, fieldGroup } from './ui.js';
 import { findGridPath } from '../../pathfinding.js';
 import { PROPS, propOf, DETAIL_LEVELS } from '../scene/props.js';
 import { importTelevisionMedia } from '../scene/media.js';
-import { youtubeId } from '../scene/tv-math.js';
+import {videoLink} from '../scene/video-link.js';
+import {youtubeId} from '../scene/tv-math.js';
 import { importSheetDialog } from './import-dialog.js';
 import { hotspotQuad, hotspotContains, resizeHotspot } from '../scene/hotspots.js';
 import { SceneGizmos } from './gizmos.js';
@@ -421,7 +422,7 @@ export class SceneEditor {
       if(prop==='code_keypad'){const group=fieldGroup(root,ref('dev.keypads.title')),button=bindText(document.createElement('button'),'dev.keypads.configure');button.id='keypad-configure';button.type='button';button.disabled=e.locked;button.onclick=()=>this.keypadTools.open(e.id);group.append(button);}
       if(isPicture(e)){mountPictureFields(this,root,e);const dimensions=fieldGroup(root,ref('dev.display.dimensions'));for(const key of['displayWidth','displayHeight'])field(dimensions,ref(key==='displayWidth'?'dev.display.width':'dev.display.height'),e[key]||(key==='displayWidth'?PROPS[prop].height*PROPS[prop].screenAspect:PROPS[prop].height),v=>this.run(()=>this.editable()&&!e.locked&&this.commit(c=>{c.entities.find(o=>o.id===e.id)[key]=v;})),{min:8,max:1000,step:1});}
       if(isScreen(e)){
-        group=fieldGroup(root,ref(isBanner(e)?'dev.display.title':"dev.editor.pantalla_del_televisor"));add(ref("dev.editor.encendido"),'powered');add(ref("dev.editor.senal"),'tvSource',{choices:[['test-pattern',ref("dev.editor.carta_de_ajuste")],['static',ref("dev.editor.ruido_sin_senal")],['file',ref("dev.editor.archivo_local")],['youtube',ref('dev.provider.youtube')]]});
+        group=fieldGroup(root,ref(isBanner(e)?'dev.display.title':"dev.editor.pantalla_del_televisor"));add(ref("dev.editor.encendido"),'powered');add(ref("dev.editor.senal"),'tvSource',{choices:[['test-pattern',ref("dev.editor.carta_de_ajuste")],['static',ref("dev.editor.ruido_sin_senal")],['file',ref("dev.editor.archivo_local")],['link',ref('dev.videoLink.source')],...(e.tvSource==='youtube'?[['youtube',ref('dev.provider.youtube')]]:[])]});
         const patch=values=>this.run(()=>this.editable()&&!e.locked&&this.commit(c=>Object.assign(c.entities.find(o=>o.id===e.id),values)));
         field(group,ref('dev.display.fit'),displayFit(e),mediaFit=>patch({mediaFit}),{wide:true,choices:[['contain',ref('dev.display.contain')],['cover',ref('dev.display.cover')],['stretch',ref('dev.display.stretch')]]});
         if(isBanner(e)){field(group,ref('dev.display.width'),e.displayWidth||PROPS[prop].height*PROPS[prop].screenAspect,displayWidth=>patch({displayWidth}),{min:16,max:1000});field(group,ref('dev.display.height'),e.displayHeight||PROPS[prop].height,displayHeight=>patch({displayHeight}),{min:16,max:660});}
@@ -431,9 +432,15 @@ export class SceneEditor {
           const label=document.createElement('label');label.className='file-button field-wide';setText(label,ref("dev.editor.cargar_webp_animado_mp4"));const input=document.createElement('input');input.type='file';input.accept=MEDIA_TYPES.join(',');label.append(input);group.append(label);
           input.addEventListener('change',()=>{const file=input.files[0];input.value='';if(file)this.run(async()=>{if(!this.editable()||e.locked)return;const media=await importTelevisionMedia(file);await this.commit(c=>{c.media.push(media);const tv=c.entities.find(o=>o.id===e.id);tv.tvMediaId=media.id;tv.tvSource='file';tv.powered=true;});await this.studio.remember(this.scene.cfg.media.find(m=>m.id===media.id),'media');});});
         }
-        if(e.tvSource==='youtube')field(group,ref("dev.editor.enlace_o_id_de_youtube"),e.tvYoutube,v=>this.run(()=>{if(!this.editable()||e.locked)return;if(v&&!youtubeId(v))throw textError("error.editor.el_enlace_de_youtube_no_es_valido");return this.commit(c=>{c.entities.find(o=>o.id===e.id).tvYoutube=v;});}),{wide:true,maxLength:400});
+        if(e.tvSource==='youtube')field(group,ref('dev.editor.enlace_o_id_de_youtube'),e.tvYoutube,v=>this.run(()=>{if(!this.editable()||e.locked)return;if(v&&!youtubeId(v))throw textError('error.editor.el_enlace_de_youtube_no_es_valido');return this.commit(c=>{c.entities.find(o=>o.id===e.id).tvYoutube=v;});}),{wide:true,maxLength:400});
+        if(e.tvSource==='link'){
+          const value=e.tvUrl||'',link=videoLink(value,location.origin);
+          const input=field(group,ref('dev.videoLink.url'),value,v=>this.run(()=>{if(!this.editable()||e.locked)return;if(v.trim()&&!videoLink(v,location.origin))throw textError('error.videoLink.invalid');return this.commit(c=>{Object.assign(c.entities.find(o=>o.id===e.id),{tvSource:'link',tvUrl:v.trim()});});}),{wide:true,maxLength:2048});input.id='screen-video-url';
+          const labels={youtube:'dev.videoLink.youtube',videas:'dev.videoLink.videas',video:'dev.videoLink.video',embed:'dev.videoLink.embed'};
+          const detected=document.createElement('p');detected.className='dev-hint field-wide';detected.setAttribute('role','status');setText(detected,ref(link?labels[link.kind]:'dev.videoLink.empty'));group.append(detected);
+        }
         const play=document.createElement('button');play.className='field-wide';setText(play,ref("dev.editor.reanudar_reproduccion"));play.addEventListener('click',()=>this.scene.renderer.televisions.resume(e.id));group.append(play);
-        const note=document.createElement('p');note.className='dev-hint field-wide';setText(note,ref("dev.editor.los_archivos_viajan_en_el_json_youtube_requiere_internet_y_que_el_video_permit"));group.append(note);
+        const note=document.createElement('p');note.className='dev-hint field-wide';setText(note,ref('dev.videoLink.hint'));group.append(note);
         const formats=document.createElement('p');formats.className='dev-hint field-wide';setText(formats,ref('dev.display.hint'));group.append(formats);
       }
       if(SIGN_TEXTS[prop]){group=fieldGroup(root,ref('dev.sign.title'));const id=sceneTextId(cfg.id,'entity',e.id,'signText'),input=field(group,ref('dev.sign.content'),sceneText(cfg,'entity',e.id,'signText'),v=>this.run(()=>this.editable()&&!e.locked&&this.editText(id,v)),{wide:true,maxLength:32});this.textButton(input,id);}

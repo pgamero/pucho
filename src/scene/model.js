@@ -1,3 +1,4 @@
+import {videoLink} from './video-link.js';
 import {normalizeKeypads} from '../game/keypad-model.js';
 import {isPicture,validatePictureReferences} from './picture-model.js';
 import {normalizeResourceSource} from '../project/resource-source.js';
@@ -113,7 +114,7 @@ export function normalizeScene(input) {
       id: e.id, label: str(e.label, text("dev.model.objeto")), kind: e.kind, assetId, layer: e.layer===0?0:Math.round(num(e.layer, e.kind === 'actor' ? 2 : 3, 2, 3)),
       propId:choice(e.propId,PROP_IDS,'fan'),animated:boolean(e.animated,true),animationSpeed:num(e.animationSpeed,1,.1,4),
       quad:e.quad?clone(e.quad):null, resolution:Math.round(num(e.resolution,0,0,256)),
-      powered:boolean(e.powered,false),tvSource:choice(e.tvSource,['test-pattern','static','file','youtube'],'test-pattern'),tvMediaId:typeof e.tvMediaId==='string'&&mediaIds.has(e.tvMediaId)?e.tvMediaId:null,tvYoutube:str(e.tvYoutube,'',400),
+      powered:boolean(e.powered,false),tvSource:choice(e.tvSource,['test-pattern','static','file','youtube','link'],'test-pattern'),tvMediaId:typeof e.tvMediaId==='string'&&mediaIds.has(e.tvMediaId)?e.tvMediaId:null,tvYoutube:str(e.tvYoutube,'',400),
       x: num(e.x, WIDTH / 2, 0, WIDTH - 1), y: num(e.y, 540, 0, HEIGHT - 1), scale: num(e.scale, 1, 0.05, 8), rotation: num(e.rotation, 0, -360, 360), flipX: boolean(e.flipX, false),
       opacity: num(e.opacity, 1, 0, 1), visible: boolean(e.visible, true), locked: boolean(e.locked, false), depthMode: choice(e.depthMode, ['y', 'front', 'back'], e.kind === 'actor' ? 'y' : 'front'), perspective: boolean(e.perspective, e.kind === 'actor'),
       color: /^#[0-9a-f]{6}$/i.test(e.color) ? e.color : '#ffe1a0', length: num(e.length, 260, 16, 900), startWidth: num(e.startWidth, 12, 0, 500), endWidth: num(e.endWidth, 200, 1, 900),
@@ -124,6 +125,7 @@ export function normalizeScene(input) {
   }
   for(let i=0;i<cfg.entities.length;i++){
     const row=cfg.entities[i],source=input.entities[i];
+    if(source.tvUrl!==undefined){if(typeof source.tvUrl!=='string'||source.tvUrl.trim()&&!videoLink(source.tvUrl))throw textError('error.videoLink.invalid');row.tvUrl=source.tvUrl.trim();}
     if(SIGN_TEXTS[row.propId]&&row.kind==='prop')row.signText=str(source.signText,text(SIGN_TEXTS[row.propId]),32);
     if(source.mediaFit!==undefined)row.mediaFit=choice(source.mediaFit,['contain','cover','stretch'],'contain');
     if(isBanner(row)){
