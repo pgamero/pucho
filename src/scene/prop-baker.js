@@ -1,3 +1,5 @@
+import {bakeMechanism} from './mechanism-baker.js';
+import {bakeBookProp} from './book-prop-baker.js';
 import {bakeStateProp} from './state-prop-baker.js';
 import {bakeTelephone} from './telephone-baker.js';
 import { quantizePalette } from './palette.js';
@@ -34,6 +36,8 @@ export function screenCorners(points) {
 }
 
 export function bakeProp(scene,id,meta,resolution=128) {
+  if(meta.native?.type==='mechanism')return bakeMechanism(scene,id,meta,resolution);
+  if(meta.native?.type==='books')return bakeBookProp(scene,id,meta,resolution);
   if(meta.native)return bakeStreetProp(scene,id,meta,resolution);
   if(id==='telephone')return bakeTelephone(scene,id,meta,resolution);
   if(meta.discreteStates)return bakeStateProp(scene,id,meta,resolution);

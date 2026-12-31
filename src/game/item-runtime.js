@@ -12,13 +12,13 @@ export class ItemRuntime {
   isCollected(kind,id){const binding=pickupFor(this.scene.cfg,kind,id);return !!binding&&gameState.collected.entries.some(row=>row.sceneId===this.scene.cfg.id&&row.kind===kind&&row.objectId===id&&row.itemId===binding.itemId);}
   syncVisibility(){const s=this.scene;for(const entity of s.cfg.entities)s.renderer?.sync(entity);}
   plan(type,itemId,kind,id){this.definition(itemId);return inventoryTransition({inventory:gameState.inventory.map(row=>({id:row.id,quantity:1})),collected:gameState.collected},{type,itemId,source:kind?{sceneId:this.scene.cfg.id,kind,objectId:id}:undefined});}
-  apply(next,reset=false){
+  apply(next,reset=false,deferCheckpoint=false){
     const selected=gameState.selectedItem?.id;
     gameState.inventory=restoreInventory(next.inventory,this.scene.keyIcon,this.definitions);gameState.collected=next.collected;
     // Compatibility flag for old saves/tests; collection and visibility use markers.
     if(next.collected.entries.some(row=>row.itemId==='llave_bronce'))gameState.flags.llaveAgarrada=true;
     gameState.hoveredTarget='';gameState.hoveredTextId='';gameState.selectedItem=gameState.inventory.find(row=>row.id===selected)||null;
-    if(reset||(selected&&!gameState.selectedItem))resetVerb();else updateActionBar();renderInventory(()=>this.scene);this.scene.setupHotspots();this.scene.editor?.projectTools.syncInventory();this.scene.playerProgress?.checkpoint();
+    if(reset||(selected&&!gameState.selectedItem))resetVerb();else updateActionBar();renderInventory(()=>this.scene);this.scene.setupHotspots();this.scene.editor?.projectTools.syncInventory();if(!deferCheckpoint)this.scene.playerProgress?.checkpoint();
   }
   message(code,lineId,speaker){
     const s=this.scene;if(code!=='ok'){s.sayRef(`dialogue.inventory.${code}`);return;}

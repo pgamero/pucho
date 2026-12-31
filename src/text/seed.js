@@ -1,4 +1,10 @@
+import {EXPANSION_I_TEXTS} from './expansion-i-seed.js';
+import {EXPANSION_H_TEXTS} from './expansion-h-seed.js';
 import {EXPANSION_D_TEXTS} from './expansion-d-seed.js';
+import {WORKSPACE_TEXTS} from './workspace-seed.js';
+import {TRANSITION_TEXTS} from './transitions-seed.js';
+import {EXPANSION_G_TEXTS} from './expansion-g-seed.js';
+import {EDITOR_COPY_DEFAULTS} from './editor-copy-updates.js';
 import {STUDIO_TEXTS} from './studio-seed.js';
 import {TOPICS_TEXTS} from './topics-seed.js';
 import {EXPANSION_E_TEXTS} from './expansion-e-seed.js';
@@ -212,5 +218,11 @@ export const TEXT_SEED = Object.freeze({
   'migration.scenes':'Se incorporaron las escenas guardadas al proyecto local. Los originales se conservan.',
   'migration.skipped':'Se conservaron sin migrar escenas dañadas del guardado anterior: {ids}.',
   'item.llave.name':'Llave de bronce',
-  'item.llave.description':'Una llave pesada de bronce. Dice «Santillán» grabado.'
+  'item.llave.description':'Una llave pesada de bronce. Dice «Santillán» grabado.',
+  ...WORKSPACE_TEXTS,
+  ...TRANSITION_TEXTS,
+  ...EXPANSION_G_TEXTS,
+  ...EXPANSION_H_TEXTS,
+  ...EXPANSION_I_TEXTS,
+  ...EDITOR_COPY_DEFAULTS,
 });

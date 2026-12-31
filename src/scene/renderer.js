@@ -1,6 +1,9 @@
+import {mechanismFrame} from './mechanism-motion.js';
+import {isPicture} from './picture-model.js';
 import {propFrameIndex} from './prop-state-model.js';
 import {sheetPlayback} from './sheet-states.js';
 import {OfficeSign} from './office-sign.js';
+import {BackgroundOpenings} from './background-objects.js';
 import { entityDepth, perspectiveScale, PARTICLE_KINDS } from './model.js';
 import { PROPS, propOf, directionIndex, detailLevel, propVariant } from './props.js';
 import { drawLight, drawParticles } from './effects.js';
@@ -15,10 +18,11 @@ import {isBanner,STREET_LAMP_IDS} from './display-model.js';
 
 export class SceneRenderer {
   constructor(scene) { this.scene=scene;this.objects=new Map();this.backgrounds=[];this.effects=[];this.weather=new SceneWeather(scene);this.lighting=new SceneLighting(scene);this.televisions=new TelevisionScreens(scene);this.officeSign=scene.officeSign=new OfficeSign(scene); }
-  clear() {this.backgrounds.forEach(o=>o.destroy());this.objects.forEach(o=>o.destroy());this.backgrounds=[];this.objects.clear();this.effects=[];}
+  clear() {this.backgrounds.forEach(o=>o.destroy());this.objects.forEach(o=>o.destroy());this.backgrounds=[];this.objects.clear();this.effects=[];this.openings?.clear();}
   rebuild() {
     this.clear();const s=this.scene,cfg=s.cfg;
-    for(const l of cfg.layers.slice(0,2))if(l.assetId)this.backgrounds.push(s.add.image(0,0,l.assetId).setOrigin(0).setDisplaySize(1152,662).setDepth(l.id*100).setVisible(l.visible));
+    this.openings??=new BackgroundOpenings(s);if(!cfg.layers[0].assetId&&cfg.layers[1].assetId&&cfg.layers[1].openings?.some(o=>o.enabled))this.backgrounds.push(s.add.image(0,0,cfg.layers[1].assetId).setOrigin(0).setDisplaySize(1152,662).setDepth(0).setVisible(cfg.layers[0].visible&&cfg.layers[1].visible));
+    for(const l of cfg.layers.slice(0,2))if(l.assetId)this.backgrounds.push(s.add.image(0,0,l.id===1?this.openings.texture(l):l.assetId).setOrigin(0).setDisplaySize(1152,662).setDepth(l.id*100).setVisible(l.visible));
     for(const e of cfg.entities){
       const prop=propOf(e);let obj;
       if(prop){obj=s.add.sprite(e.x,e.y,`prop-${prop}`,directionIndex(e.rotation)).setOrigin(.5,1);this.effects.push({e,obj,prop});}
@@ -55,12 +59,12 @@ export class SceneRenderer {
     }
   }
   syncProp(e,obj,prop,scale,time=this.scene.time.now){
-    const variant=propVariant(this.scene,prop,detailLevel(e,this.scene,prop)),view=directionIndex(e.rotation),index=propFrameIndex(variant.info,e,view,time);
+    const variant=propVariant(this.scene,prop,detailLevel(e,this.scene,prop)),view=directionIndex(e.rotation),index=variant.info.motionPoses?mechanismFrame(obj,variant.info,e,view,time,this.scene.devMode):propFrameIndex(variant.info,e,view,time);
     const frame=variant.info.frames[view],world=variant.info.worldFrames?.[view];
     const origin=variant.info.origins?.[view];obj.setOrigin(origin?.x??.5,origin?.y??1);obj.setTexture(variant.key,index);
     if(world)obj.setScale((e.flipX?-1:1)*scale*PROPS[prop].height*world.w/frame.w,scale*PROPS[prop].height*world.h/frame.h);
     else obj.setScale((e.flipX?-1:1)*scale*PROPS[prop].height/variant.info.maxHeight,scale*PROPS[prop].height/variant.info.maxHeight);
-    if(isBanner(e))obj.setScale(obj.scaleX*(e.displayWidth||PROPS[prop].height*PROPS[prop].screenAspect)/(PROPS[prop].height*PROPS[prop].screenAspect),obj.scaleY*(e.displayHeight||PROPS[prop].height)/PROPS[prop].height);
+    if(isBanner(e)||isPicture(e))obj.setScale(obj.scaleX*(e.displayWidth||PROPS[prop].height*PROPS[prop].screenAspect)/(PROPS[prop].height*PROPS[prop].screenAspect),obj.scaleY*(e.displayHeight||PROPS[prop].height)/PROPS[prop].height);
     obj.propInfo=variant.info;
   }
   bounds(e) {
@@ -74,6 +78,8 @@ export class SceneRenderer {
     const xs=points.map(p=>p.x),ys=points.map(p=>p.y);return new Phaser.Geom.Rectangle(Math.min(...xs),Math.min(...ys),Math.max(...xs)-Math.min(...xs),Math.max(...ys)-Math.min(...ys));
   }
   refreshGeometry(e){const effect=this.effects.find(effect=>effect.e.id===e.id);if(effect?.graphics&&e.kind==='light'){effect.graphics.clear();drawLight(effect.graphics,e);}this.sync(e);}
+  refreshInterior(){const layer=this.scene.cfg.layers[1],image=this.backgrounds.find(o=>o.depth===100);if(layer.assetId&&image)image.setTexture(this.openings.texture(layer)).setDisplaySize(1152,662);}
+  backgroundVisibleAt(x,y){return this.openings?.visibleAt(x,y)??true;}
   hitTest(e,x,y){if(e.kind==='light'&&['cone','shaft'].includes(e.lightStyle)){const m=this.objects.get(e.id).getWorldTransformMatrix(),q=lightQuad(e).map(p=>m.transformPoint(p.x,p.y));return pointInQuad(q,x,y);}return this.bounds(e)?.contains(x,y);}
   update(time,delta) {
     this.officeSign.update();

@@ -1,3 +1,5 @@
+import {isPicture,assertStillImage} from './picture-model.js';
+import {embeddedBytes} from '../project/resource-source.js';
 import {validateStateSheets} from './sheet-states.js';
 import {verifiedResourceBytes} from '../project/resource-fetch.js';
 import {textError} from '../text/catalog.js';
@@ -56,6 +58,7 @@ export class AssetLibrary {
     for(const level of [32,64,96,128,192,256]){const key=`detail-${id}-${level}`;if(this.scene.textures.exists(key))this.scene.textures.remove(key);for(let view=0;view<12;view++)this.scene.anims.remove(`asset-${key}-${view}`);}
   }
   async prepare(cfg,{retainSources=false}={}) {
+    for(const id of new Set(cfg.entities.filter(isPicture).map(e=>e.pictureAssetId).filter(Boolean))){const a=cfg.assets.find(a=>a.id===id);assertStillImage(a.publication?await verifiedResourceBytes(a):embeddedBytes(a.src).data);}
     const decoded = [],images=new Map();
     for (const a of cfg.assets) {
       const signature = JSON.stringify(a);

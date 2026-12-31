@@ -1,4 +1,12 @@
+import {appendStall,closeStallRow} from '../game/stall-layout.js';
+import {KeypadTools} from './keypad-tools.js';
+import {prepareMechanism} from '../game/mechanism-templates.js';
+import {mountPictureFields} from './picture-fields.js';
+import {isPicture} from '../scene/picture-model.js';
+import {BackgroundTools} from './background-tools.js';
+import {TransitionTools} from './transition-tools.js';
 import {StudioService} from '../project/studio-service.js';
+import {EditorWorkspace} from './workspace.js';
 import {isScreen,isBanner,displayFit,SIGN_TEXTS,MEDIA_TYPES} from '../scene/display-model.js';
 import {StudioTools,studioThumbnail} from './studio-tools.js';
 import {mountExpansionD} from './expansion-d-fields.js';
@@ -76,8 +84,9 @@ export class SceneEditor {
     this.drafts=new DraftWorkspace(scene);this.draftTools=new DraftTools(this,this.drafts);this.drafts.start();
     this.publisher=new ReleasePublisher(this);this.releaseTools=new ReleaseTools(this,this.publisher);
     this.sequenceTools=new SequenceTools(this);this.temporalTools=new TemporalTools(this);this.conversationTools=new ConversationTools(this);this.actorClipTools=new ActorClipTools(this);
-    this.studio=new StudioService(this);this.studioTools=new StudioTools(this);
+    this.studio=new StudioService(this);this.studioTools=new StudioTools(this);this.transitionTools=new TransitionTools(this);this.keypadTools=new KeypadTools(this);
     this.textButton($('scene-name'),sceneTextId(scene.cfg.id,'scene',null,'name'),false);
+    this.backgroundTools=new BackgroundTools(this);this.workspace=new EditorWorkspace(this);
     this.offAccess=accessSession.subscribe(state=>{if(!state.canDevelop&&this.scene.devMode)this.revokeAccess();});
   }
   on(target, event, handler) { target.addEventListener(event, handler, { signal: this.abort.signal }); }
@@ -101,7 +110,7 @@ export class SceneEditor {
   changed() { this.dirty = true; this.status(ref("dev.editor.cambios_sin_guardar")); this.updateHistory(); }
   updateHistory() { $('undo').disabled = !this.history.past.length; $('redo').disabled = !this.history.future.length; }
   toggle(force) {
-    if (document.getElementById('content-start-status')||this.scene.contentInstalling||this.busy||(this.drafts?.busy&&!this.drafts?.leaving)) return;
+    if (this.scene.travel?.installing||document.getElementById('content-start-status')||this.scene.contentInstalling||this.busy||(this.drafts?.busy&&!this.drafts?.leaving)) return;
     this.inlineTexts?.disable();
     const next=force??!this.scene.devMode;
     if(next&&(!accessSession.snapshot().canDevelop||this.drafts?.leaving))return;
@@ -131,7 +140,7 @@ export class SceneEditor {
     const point=this.projectTools.checkpoint?.sceneId===this.scene.cfg.id?this.projectTools.checkpoint.position:null;
     this.inlineTexts.disable();this.devTextPencils.disable();clearTextPreview();this.scene.documentReader.close({silent:true});
     for(const dialog of document.querySelectorAll('dialog[open]:not(#account-dialog)')){dialog.dispatchEvent(new Event('cancel',{cancelable:true}));if(dialog.open)dialog.close();}
-    for(const tool of[this.sequenceTools,this.temporalTools,this.conversationTools,this.actorClipTools,this.releaseTools,this.draftTools,this.resourceTools,this.textTools,this.connectionsTools,this.documentTools,this.itemTools,this.interactionTools,this.variableTools])tool.destroy();
+    for(const tool of[this.transitionTools,this.sequenceTools,this.temporalTools,this.conversationTools,this.actorClipTools,this.releaseTools,this.draftTools,this.resourceTools,this.textTools,this.connectionsTools,this.documentTools,this.itemTools,this.interactionTools,this.variableTools])tool.destroy();
     this.busy=false;this.toggle(false);if(point&&this.scene.walkGrid[Math.floor(point.y/32)]?.[Math.floor(point.x/32)]===1){this.scene.pucho.setPosition(point.x,point.y).setFlipX(!point.faceRight);this.scene.updatePuchoScale();}
   }
   bind() {
@@ -167,7 +176,7 @@ export class SceneEditor {
       const template = this.templates().find(t => t.id === $('catalog-item').value); if (!template) return;
       if(template.libraryId){await this.studio.place(template.libraryId);return;}
       const id = uid('entity');
-      await this.commit(cfg => { const states=propStateDefinitions(template.propId),npc=instantiateNpc(cfg,template.npcId,id,uid);cfg.entities.push({ ...template,...(states?{states}:{}),...npc, resolution:$('catalog-detail-auto').checked?0:DETAIL_LEVELS[Number($('catalog-resolution').value)], id, x: 576, y: template.y || 550, layer: this.layer });if(template.propId==='telephone')prepareTelephone(cfg,id,uid); });
+      await this.commit(cfg => { const states=propStateDefinitions(template.propId),npc=instantiateNpc(cfg,template.npcId,id,uid);cfg.entities.push({ ...template,...(states?{states}:{}),...npc, resolution:$('catalog-detail-auto').checked?0:DETAIL_LEVELS[Number($('catalog-resolution').value)], id, x: 576, y: template.y || 550, layer: this.layer });if(template.propId==='telephone')prepareTelephone(cfg,id,uid);prepareMechanism(cfg,id,uid); });
       this.selected = id; this.render();
     }));
     this.on($('hotspot-add'), 'click', () => this.run(async () => {
@@ -250,7 +259,7 @@ export class SceneEditor {
     await this.scene.assets.prepare(cfg);
     if (this.scene.travel.hasDirty()) await this.scene.travel.saveWorking();
     this.scene.travel.working.delete(cfg.id);
-    await this.scene.applyConfig(cfg, true);this.projectTools.checkpoint=null; this.history.clear(); this.dirty = dirty; this.selected = null;
+    await this.scene.applyConfig(cfg, true);this.projectTools.checkpoint=null; this.history.clear(); this.dirty = dirty; this.selected = null;this.tool='select';this.openingId=null;
     this.render(); await this.refreshScenes(); this.status(dirty ? ref("dev.editor.escena_lista_guardala_para_conservarla") : ref("dev.editor.escena_cargada"));
   }
   upload(event, background) {
@@ -262,15 +271,15 @@ export class SceneEditor {
       await this.commit(cfg => {
         cfg.assets.push(asset);
         if (background) cfg.layers[this.layer].assetId = asset.id;
-        else cfg.entities.push({ id, kind: this.layer === 2 ? 'actor' : 'image', label: asset.label, assetId: asset.id, resolution:$('catalog-detail-auto').checked?0:DETAIL_LEVELS[Number($('catalog-resolution').value)], layer: this.layer, x: 576, y: 550 });
+        else cfg.entities.push({ id, kind: this.layer === 2||this.layer===0&&this.backgroundKind==='actor' ? 'actor' : 'image', label: asset.label, assetId: asset.id, resolution:$('catalog-detail-auto').checked?0:DETAIL_LEVELS[Number($('catalog-resolution').value)], layer: this.layer, x: 576, y: 550 });
       });
-      const placed=this.scene.cfg.assets.find(a=>a.id===asset.id),entity=this.scene.cfg.entities.find(e=>e.id===id);await this.studio.remember(placed,background?'background':this.layer===2?'npc':asset.kind,entity||{});
+      const placed=this.scene.cfg.assets.find(a=>a.id===asset.id),entity=this.scene.cfg.entities.find(e=>e.id===id);await this.studio.remember(placed,background?'background':this.layer===2||this.layer===0&&this.backgroundKind==='actor'?'npc':asset.kind,entity||{});
       if (!background) this.selected = id;
       this.render();
     });
   }
   templates() {
-    return [...CATALOG.filter(t => this.layer === 2 ? t.kind === 'actor' : t.kind !== 'actor'),...(this.studio?.templates(this.layer)||[]), ...this.scene.cfg.assets.map(a => ({ id: a.id, category: 'Mis imágenes', label: a.label,labelRef:sceneTextId(this.scene.cfg.id,'asset',a.id,'label'), assetId: a.id, kind: this.layer === 2 ? 'actor' : 'image' }))];
+    return [...CATALOG.filter(t => this.layer === 2||this.layer===0&&this.backgroundKind==='actor' ? t.kind === 'actor' : t.kind !== 'actor'),...(this.studio?.templates(this.layer===0&&this.backgroundKind==='actor'?2:this.layer)||[]), ...this.scene.cfg.assets.map(a => ({ id: a.id, category: 'Mis imágenes', label: a.label,labelRef:sceneTextId(this.scene.cfg.id,'asset',a.id,'label'), assetId: a.id, kind: this.layer === 2 ? 'actor' : 'image' }))];
   }
   renderCatalog() {
     const templates = this.templates(), categories = ['Todas',...new Set(templates.map(t => t.category))], previous = $('catalog-category').value,selected=$('catalog-item').value;
@@ -317,7 +326,8 @@ export class SceneEditor {
     $('entity-list').replaceChildren(...options);
     if (!options.some(o => o.value === this.selected)) this.selected = options[0]?.value || null;
     $('entity-list').value = this.selected || '';
-    this.renderEnvironment();this.renderPerspective(); this.renderInspector(); this.updateHistory(); this.validate(); this.draw();
+    this.backgroundTools?.render();this.renderEnvironment();this.renderPerspective(); this.renderInspector(); this.updateHistory(); this.validate(); this.draw();
+    this.workspace?.sync();
   }
   renderEnvironment(){
     const cfg=this.scene.cfg,weather=$('weather-fields'),ambient=$('ambient-fields');weather.replaceChildren();ambient.replaceChildren();
@@ -353,10 +363,11 @@ export class SceneEditor {
       }), options);
       if(['label','description'].includes(key))this.textButton(input,sceneTextId(cfg.id,hs?'hotspot':'entity',(hs||e).id,key));
     };
-    if (!hs && !e && !pucho) return;
+    if (!hs && !e && !pucho) {this.workspace?.inspectorChanged();return;}
     group=fieldGroup(root,ref("dev.editor.identidad_y_posicion"));
     if (!pucho) add(ref("dev.editor.nombre"), 'label', { maxLength: 160,wide:true });
     add(ref("dev.editor.x"), 'x', { min: 0, max: 1151 }); add(pucho ? ref("dev.editor.y_de_los_pies") : ref("dev.editor.y"), 'y', { min: 0, max: 661 });
+    if(e)field(group,ref('dev.background.layer'),e.layer,v=>this.run(()=>this.editable()&&!e.locked&&this.commit(c=>{c.entities.find(o=>o.id===e.id).layer=Number(v);}).then(()=>{this.layer=Number(v);this.selected=e.id;this.render();})),{wide:true,choices:[...(['image','actor','prop'].includes(e.kind)?[[0,ref('dev.background.layer0')]]:[]),[2,ref('dev.background.layer2')],[3,ref('dev.background.layer3')]]});
     if(hs||e)this.interactionTools.mount(root,hs?'hotspot':'entity',hs||e);
     this.actorClipTools?.mount(root,e,asset);this.studioTools?.mount(root,e,asset);
     if(hs||e)this.itemTools.mount(root,hs?'hotspot':'entity',hs||e);
@@ -406,6 +417,9 @@ export class SceneEditor {
       if((prop&&prop!=='television'&&PROPS[prop].motion)||asset?.kind==='sheet'||PARTICLE_KINDS.includes(e.kind)){
         group=fieldGroup(root,ref("dev.editor.animacion"));add(['fan','ceiling_fan'].includes(prop)?ref("dev.editor.encendido"):ref("dev.editor.animado"),'animated');add(ref("dev.editor.velocidad"),'animationSpeed',{min:.1,max:4,step:.1});
       }
+      if(prop==='bath_stall'){const group=fieldGroup(root,ref('dev.stalls.title'));for(const [label,action,buttonId]of[['dev.stalls.next',appendStall,'stall-next'],['dev.stalls.end',closeStallRow,'stall-end']]){const b=bindText(document.createElement('button'),label);b.id=buttonId;b.type='button';b.disabled=e.locked;b.onclick=()=>void this.run(async()=>{if(!this.editable()||e.locked)return;const id=uid('entity');await this.commit(c=>action(c,e.id,id,uid));this.selected=id;this.render();});group.append(b);}group.append(bindText(document.createElement('p'),'dev.stalls.hint'));}
+      if(prop==='code_keypad'){const group=fieldGroup(root,ref('dev.keypads.title')),button=bindText(document.createElement('button'),'dev.keypads.configure');button.id='keypad-configure';button.type='button';button.disabled=e.locked;button.onclick=()=>this.keypadTools.open(e.id);group.append(button);}
+      if(isPicture(e)){mountPictureFields(this,root,e);const dimensions=fieldGroup(root,ref('dev.display.dimensions'));for(const key of['displayWidth','displayHeight'])field(dimensions,ref(key==='displayWidth'?'dev.display.width':'dev.display.height'),e[key]||(key==='displayWidth'?PROPS[prop].height*PROPS[prop].screenAspect:PROPS[prop].height),v=>this.run(()=>this.editable()&&!e.locked&&this.commit(c=>{c.entities.find(o=>o.id===e.id)[key]=v;})),{min:8,max:1000,step:1});}
       if(isScreen(e)){
         group=fieldGroup(root,ref(isBanner(e)?'dev.display.title':"dev.editor.pantalla_del_televisor"));add(ref("dev.editor.encendido"),'powered');add(ref("dev.editor.senal"),'tvSource',{choices:[['test-pattern',ref("dev.editor.carta_de_ajuste")],['static',ref("dev.editor.ruido_sin_senal")],['file',ref("dev.editor.archivo_local")],['youtube',ref('dev.provider.youtube')]]});
         const patch=values=>this.run(()=>this.editable()&&!e.locked&&this.commit(c=>Object.assign(c.entities.find(o=>o.id===e.id),values)));
@@ -436,6 +450,7 @@ export class SceneEditor {
       }
       if (PARTICLE_KINDS.includes(e.kind)) {group=fieldGroup(root,ref("dev.editor.emisor_de_particulas"));add(ref("dev.editor.color"),'color',{type:'color'});for (const [key, label, min, max] of [['rate', ref("dev.editor.particulas_s"), 1, 40], ['speed', ref("dev.editor.velocidad"), 1, 200], ['lifetime', ref("dev.editor.vida_s"), 0.5, 8],['spread',ref("dev.editor.ancho_emisor"),5,600]]) add(label, key, { min, max, step: key === 'lifetime' ? 0.5 : 1 });}
     }
+    this.workspace?.inspectorChanged();
   }
   async editSelected(action) {
     if (!this.editable()) return;
@@ -458,23 +473,24 @@ export class SceneEditor {
     if(selectedWalk&&Math.hypot(x-selectedWalk.walkX,y-selectedWalk.walkY)<16*this.gizmos.unit()){
       this.drag={type:'walk',obj:selectedWalk,pointerId:pointer.id};this.history.push(this.scene.snapshot());return;
     }
-    if((this.tool==='select'||this.layer===0)&&this.gizmos.begin(pointer)){this.draw();return;}
+    if((this.tool==='select'||this.tool==='opening_area'||this.layer===0)&&this.gizmos.begin(pointer)){this.draw();return;}
     if(this.layer===0&&this.tool==='weather_area'){
       this.history.push(this.scene.snapshot());this.drag={type:'weather_area',startX:x,startY:y,pointerId:pointer.id};cfg.layers[0].weather.coverage='window';cfg.layers[0].weather.area={x,y,w:8,h:8};this.changed();this.draw();return;
     }
+    if(this.tool==='opening_area')return;
     if (this.layer === 1 && this.tool !== 'select') { this.history.push(this.scene.snapshot()); this.drag = { type: 'paint', lastX: x, lastY: y, pointerId: pointer.id }; this.paint(x, y); return; }
     if (!this.drag && this.layer === 1) {
       const hit = [...cfg.hotspots].reverse().find(h => hotspotContains(h,x,y));
       if (hit) { this.selected = hit.id; this.drag = { type: 'hotspot', obj: hit, dx: x - hit.x, dy: y - hit.y }; }
     }
-    if (!this.drag && this.layer >= 2) {
+    if (!this.drag && (this.layer >= 2||this.layer===0)) {
       const candidates = cfg.entities.filter(e => e.layer === this.layer && e.visible && !e.locked).sort((a, b) => entityDepth(b) - entityDepth(a));
       const hit = candidates.find(e => this.scene.renderer.hitTest(e,x,y));
       const puchoHit = this.layer === 2 && this.scene.pucho.getBounds().contains(x, y);
       if (puchoHit && (!hit || this.scene.pucho.depth >= entityDepth(hit))) { this.selected = 'pucho'; this.drag = { type: 'pucho', dx: x - this.scene.pucho.x, dy: y - this.scene.pucho.y }; }
       else if (hit) { this.selected = hit.id; this.drag = { type: 'entity', obj: hit, dx: x - hit.x, dy: y - hit.y }; }
     }
-    if (this.drag) { this.drag.pointerId = pointer.id; this.history.push(this.scene.snapshot()); this.render(); }
+    if (this.drag) { this.workspace?.show('inspector');this.drag.pointerId = pointer.id; this.history.push(this.scene.snapshot()); this.render(); }
   }
   pointerMove(pointer) {
     if (!this.drag || !pointer.isDown || this.busy || pointer.id !== this.drag.pointerId) return;
@@ -536,7 +552,7 @@ export class SceneEditor {
     this.gizmos.draw(g);
     if (this.layer === 2) g.lineStyle(1, 0x70f0e1, 0.6).lineBetween(0, cfg.perspective.farY, 1152, cfg.perspective.farY).lineBetween(0, cfg.perspective.nearY, 1152, cfg.perspective.nearY);
   }
-  destroy() { this.studioTools.destroy();this.studio.destroy();this.sequenceTools.destroy();this.temporalTools.destroy();this.conversationTools.destroy();this.actorClipTools.destroy();this.offAccess?.();this.publisher.stop();this.releaseTools.dispose();this.drafts.stop();this.draftTools.dispose();this.resourceTools.destroy();this.entranceMarkers.destroy();this.connectionsTools.destroy();this.documentTools.destroy();this.itemTools.destroy();this.interactionTools.destroy();this.variableTools.destroy();this.devTextPencils.destroy();this.inlineTexts.destroy();this.textTools.destroy();this.abort.abort(); this.graphics.destroy(); }
+  destroy() { this.keypadTools.destroy();this.transitionTools.destroy();this.workspace?.destroy();this.studioTools.destroy();this.studio.destroy();this.sequenceTools.destroy();this.temporalTools.destroy();this.conversationTools.destroy();this.actorClipTools.destroy();this.offAccess?.();this.publisher.stop();this.releaseTools.dispose();this.drafts.stop();this.draftTools.dispose();this.resourceTools.destroy();this.entranceMarkers.destroy();this.connectionsTools.destroy();this.documentTools.destroy();this.itemTools.destroy();this.interactionTools.destroy();this.variableTools.destroy();this.devTextPencils.destroy();this.inlineTexts.destroy();this.textTools.destroy();this.abort.abort(); this.graphics.destroy(); }
 }
 import { gameState, updateActionBar } from '../../state.js';
 function gameHoverClear() { gameState.hoveredTarget = '';gameState.hoveredTextId=''; updateActionBar(); }

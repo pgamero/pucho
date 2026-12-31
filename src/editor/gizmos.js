@@ -9,7 +9,8 @@ export class SceneGizmos {
   target() {
     const ed = this.editor, s = ed.scene, cfg = s.cfg;
     if (cfg.layers[ed.layer].locked || !cfg.layers[ed.layer].visible) return null;
-    if (ed.layer === 0 && cfg.layers[0].weather.coverage === 'window') return { kind: 'weather', object: cfg.layers[0].weather.area, quad: weatherQuad(cfg.layers[0].weather.area), rotate: true };
+    if(ed.layer===1&&ed.tool==='opening_area'){const opening=cfg.layers[1].openings?.find(o=>o.id===ed.openingId);return opening?{kind:'opening',object:opening,quad:opening.points,rotate:false}:null;}
+    if (ed.layer === 0 && (ed.tool==='weather_area'||!ed.selected) && cfg.layers[0].weather.coverage === 'window') return { kind: 'weather', object: cfg.layers[0].weather.area, quad: weatherQuad(cfg.layers[0].weather.area), rotate: true };
     if (ed.layer === 1) {
       const h = cfg.hotspots.find(h => h.id === ed.selected);
       return h ? { kind: 'hotspot', object: h, quad: hotspotQuad(h), rotate: false } : null;
@@ -37,15 +38,16 @@ export class SceneGizmos {
     let action;
     if (near.distance < radius) action = 'corner';
     else if (target.rotate && Math.hypot(this.rotationHandle(target).x - p.x, this.rotationHandle(target).y - p.y) < radius) action = 'rotate';
-    else if (target.kind === 'weather' && ed.tool === 'select' && pointInQuad(target.quad, p.x, p.y)) action = 'move';
+    else if ((target.kind === 'opening'||target.kind === 'weather' && ed.tool === 'select') && pointInQuad(target.quad, p.x, p.y)) action = 'move';
     if (!action) return false;
-    const pivot = target.kind === 'weather' ? quadCenter(target.quad) : { x: target.object.x, y: target.object.y };
+    const pivot = ['weather','opening'].includes(target.kind) ? quadCenter(target.quad) : { x: target.object.x, y: target.object.y };
     ed.history.push(ed.scene.snapshot());
     ed.drag = { type: 'gizmo', pointerId: pointer.id, target, action, corner: near.i, original: clone(target.object), quad: clone(target.quad), start: p, pivot, startAngle: Math.atan2(p.y - pivot.y, p.x - pivot.x) };
     return true;
   }
   move(pointer) {
     const ed = this.editor, s = ed.scene, d = ed.drag, e = d.target.object, p = { x: pointer.x, y: pointer.y };
+    if(d.target.kind==='opening'){const q=clone(d.quad);if(d.action==='corner')q[d.corner]=p;else for(const v of q){v.x+=p.x-d.start.x;v.y+=p.y-d.start.y;}if(!validQuad(q)||q.some(p=>p.x<0||p.y<0||p.x>1152||p.y>662))return false;e.points=q;s.renderer.refreshInterior();return true;}
     if (d.action === 'corner') {
       if (d.target.kind === 'weather' || d.target.kind === 'light') {
         const q = d.target.kind === 'weather' ? clone(d.quad) : lightQuad(d.original).map(p => ({ ...p }));

@@ -30,6 +30,7 @@ export function normalizeInteractions(input,cfg){
       const identity=rule?.id||rule?.verb;
       if(!rule||!verbs.has(rule.verb)||seen.has(identity)||(rule.id!==undefined&&!validId(rule.id)))throw textError('error.interactions.rule');seen.add(identity);
       const action=normalizeRuleAction(rule.action||{type:'say'});
+      if(action.type==='openKeypad'&&(!cfg.keypads?.entries.some(k=>k.id===action.keypadId)||rule.lineId!=null||rule.effects?.length))throw textError('error.keypads.reference');
       if(action.type==='startSequence'&&(!cfg.sequences?.entries.some(q=>q.id===action.sequenceId)||rule.lineId!=null||rule.effects?.length))throw textError('error.sequences.reference');
       if(action.type==='startConversation'&&(!cfg.conversations?.entries.some(c=>c.id===action.conversationId)||rule.lineId!=null||rule.effects?.length))throw textError('error.conversations.action');
       if((['finishChapter','changeScene'].includes(action.type)&&rule.lineId!=null)||(action.type==='say'&&!lineIds.has(rule.lineId))||(rule.lineId!=null&&!lineIds.has(rule.lineId)))throw textError('error.interactions.rule');
@@ -59,6 +60,9 @@ export function removeObjectInteractions(cfg,kind,id){
   if(kind==='entity'&&cfg.events?.entries.some(e=>e.speaker?.kind==='actor'&&e.speaker.id===id))throw textError('error.rules.objectInUse');
   if(kind==='entity'&&cfg.conversations?.entries.some(c=>c.actors.includes(id)))throw textError('error.conversations.actorInUse');
   if([...(cfg.conversations?.entries||[]).flatMap(c=>c.graph?.nodes.flatMap(n=>n.choices)||[]),...(cfg.events?.entries||[])].some(r=>[...(r.conditions?.entries||[]),...(r.effects||[])].some(row=>['state','setState'].includes(row.type)&&row.kind===kind&&row.objectId===id)))throw textError('error.rules.objectInUse');
+  if(cfg.keypads?.entries.some(k=>k.id!==id&&k.effects.some(a=>a.type==='setState'&&a.kind===kind&&a.objectId===id)))throw textError('error.keypads.inUse');
+  if(cfg.interactions.targets.some(t=>(t.kind!==kind||t.objectId!==id)&&t.rules.some(r=>r.action?.type==='openKeypad'&&r.action.keypadId===id)))throw textError('error.keypads.inUse');
+  if(kind==='entity'&&cfg.keypads)cfg.keypads.entries=cfg.keypads.entries.filter(k=>k.id!==id);
   const targets=cfg.interactions.targets.filter(target=>target.kind!==kind||target.objectId!==id);
   if(kind==='entity'&&targets.some(target=>target.rules.some(rule=>rule.speaker.kind==='actor'&&rule.speaker.id===id)))throw textError('error.interactions.speakerInUse');
   if(targets.some(target=>target.rules.some(rule=>[...(rule.conditions?.entries||[]),...(rule.effects||[]),rule.action].some(row=>row&&['state','setState'].includes(row.type)&&row.kind===kind&&row.objectId===id))))throw textError('error.rules.objectInUse');
@@ -67,10 +71,12 @@ export function removeObjectInteractions(cfg,kind,id){
 }
 export function duplicateObjectInteractions(cfg,kind,oldId,newId,makeId){
   const conversations=new Map(),sequences=new Map();
+  const keypad=kind==='entity'&&cfg.keypads?.entries.find(k=>k.id===oldId);if(keypad)cfg.keypads.entries.push({...structuredClone(keypad),id:newId});
   const source=interactionTarget(cfg,kind,oldId);if(!source){const pickup=cfg.pickups?.entries.find(row=>row.kind===kind&&row.objectId===oldId);if(pickup)cfg.pickups.entries.push({...pickup,objectId:newId});return;}
   const copy={...source,objectId:newId,rules:source.rules.map(rule=>{
     const line=cfg.interactions.lines.find(line=>line.id===rule.lineId),lineId=line?makeId():null;if(line)cfg.interactions.lines.push({id:lineId,value:line.value});
     const deep=JSON.parse(JSON.stringify(rule));for(const row of [...(deep.conditions?.entries||[]),...(deep.effects||[]),deep.action])if(row&&['state','setState'].includes(row.type)&&row.kind===kind&&row.objectId===oldId)row.objectId=newId;
+    if(deep.action?.type==='openKeypad'&&deep.action.keypadId===oldId)deep.action.keypadId=newId;
     if(deep.action?.type==='startSequence'){const id=deep.action.sequenceId;if(!sequences.has(id))sequences.set(id,copySequence(cfg,id,makeId,kind==='entity'?{oldId,newId}:null).id);deep.action.sequenceId=sequences.get(id);}
     if(deep.action?.type==='startConversation'){const id=deep.action.conversationId;if(!conversations.has(id))conversations.set(id,copyConversation(cfg,id,makeId,kind==='entity'?{oldId,newId}:null).id);deep.action.conversationId=conversations.get(id);}
     return {...deep,lineId,speaker:rule.speaker.kind==='actor'&&kind==='entity'&&rule.speaker.id===oldId?{kind:'actor',id:newId}:{...rule.speaker}};

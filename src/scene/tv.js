@@ -1,3 +1,4 @@
+import {isPicture} from './picture-model.js';
 import { directionIndex, propOf,PROPS } from './props.js';
 import {isScreen,isBanner,displayFit,SIGN_TEXTS} from './display-model.js';
 import {sceneText,sceneTextId} from '../text/scene-texts.js';
@@ -25,7 +26,7 @@ export class TelevisionScreens {
     const outer = document.createElement('div'); outer.className = 'tv-screen-mask';
     const plane = document.createElement('div'); plane.className = 'tv-screen'; outer.append(plane);
     const entry = { outer, plane, signature, lastMask: -Infinity };outer.dataset.entityId=entity.id;
-    const prop=propOf(entity);entry.sign=!!SIGN_TEXTS[prop];
+    const prop=propOf(entity);entry.picture=isPicture(entity);if(entry.picture){const asset=this.scene.cfg.assets.find(a=>a.id===entity.pictureAssetId),im=asset?this.scene.textures.get(asset.id).getSourceImage():null,canvas=document.createElement('canvas');canvas.width=256;canvas.height=Math.max(1,Math.round(256/(PROPS[prop].screenAspect||1)));const g=canvas.getContext('2d');g.imageSmoothingEnabled=false;if(im)g.drawImage(im,0,0,canvas.width,canvas.height);canvas.style.width='100%';canvas.style.height='100%';canvas.style.objectFit=displayFit(entity);entry.image=canvas;entry.pictureSource=asset?.src;entry.pictureImage=im;plane.append(canvas);this.root.append(outer);return entry;}entry.sign=!!SIGN_TEXTS[prop];
     if(isBanner(entity))plane.style.clipPath=prop==='banner_circle'?'circle(50% at 50% 50%)':prop==='banner_triangle'?'polygon(50% 0,100% 100%,0 100%)':'none';
     if(entry.sign){plane.style.background='transparent';const canvas=document.createElement('canvas');canvas.width=canvas.height=64;canvas.setAttribute('role','img');entry.labelId=sceneTextId(this.scene.cfg.id,'entity',entity.id,'signText');bindTextAttribute(canvas,'aria-label',entry.labelId);plane.append(canvas);entry.canvas=canvas;this.root.append(outer);return entry;}
     const media = this.scene.cfg.media.find(m => m.id === entity.tvMediaId);
@@ -51,24 +52,24 @@ export class TelevisionScreens {
   update(time) {
     const s = this.scene, wanted = new Set();
     const canvas = s.game.canvas.getBoundingClientRect(), parent = this.root.parentElement.getBoundingClientRect();
-    for (const e of s.cfg.entities.map(e=>s.effectiveEntity(e)).filter(e => isScreen(e)||SIGN_TEXTS[propOf(e)])) {
+    for (const e of s.cfg.entities.map(e=>s.effectiveEntity(e)).filter(e => isScreen(e)||isPicture(e)||SIGN_TEXTS[propOf(e)])) {
       wanted.add(e.id); const object = s.renderer.objects.get(e.id);
-      const prop=propOf(e),meta=PROPS[prop],sign=!!SIGN_TEXTS[prop],quad=(object?.propInfo||s.propFrames.get(prop)).screenQuads[directionIndex(e.rotation)];
+      const prop=propOf(e),meta=PROPS[prop],sign=!!SIGN_TEXTS[prop],picture=isPicture(e),quad=(object?.propInfo||s.propFrames.get(prop)).screenQuads[directionIndex(e.rotation)];
       let entry = this.entries.get(e.id);
       const media=s.cfg.media.find(m=>m.id===e.tvMediaId);
-      const signature = JSON.stringify([s.cfg.id,prop,e.tvSource,e.tvMediaId,e.tvYoutube]);
-      if (document.hidden||!sign&&!e.powered || !object?.visible || !quad) { if (entry) { if(!entry.outer.hidden)this.pause(entry);entry.outer.hidden = true; } continue; }
-      if (!entry || entry.signature !== signature||entry.mediaSource!==media?.src) { if (entry) this.remove(e.id); entry = this.create(e, signature); this.entries.set(e.id, entry); }
+      const signature = JSON.stringify([s.cfg.id,prop,e.tvSource,e.tvMediaId,e.tvYoutube,e.pictureAssetId,e.mediaFit]);
+      if (document.hidden||!sign&&!picture&&!e.powered || !object?.visible || !quad) { if (entry) { if(!entry.outer.hidden)this.pause(entry);entry.outer.hidden = true; } continue; }
+      if (!entry || entry.signature !== signature||entry.mediaSource!==media?.src||picture&&entry.pictureSource!==s.cfg.assets.find(a=>a.id===e.pictureAssetId)?.src) { if (entry) this.remove(e.id); entry = this.create(e, signature); this.entries.set(e.id, entry); }
       const wasHidden = entry.outer.hidden; entry.outer.hidden = false; if (wasHidden)this.resume(e.id);
       const matrix = object.getWorldTransformMatrix();
       const world = quad.map(p => matrix.transformPoint(p.x - object.displayOriginX, p.y - object.displayOriginY));
       const points = world.map(p => ({ x: canvas.left - parent.left + p.x * canvas.width / 1152, y: canvas.top - parent.top + p.y * canvas.height / 662 }));
-      const aspect=sign?1:meta.screenAspect*(isBanner(e)?(e.displayWidth||meta.height*meta.screenAspect)/(meta.height*meta.screenAspect)/((e.displayHeight||meta.height)/meta.height):1),width=512,height=512/aspect;
+      const aspect=sign?1:meta.screenAspect*(isBanner(e)||picture?(e.displayWidth||meta.height*meta.screenAspect)/(meta.height*meta.screenAspect)/((e.displayHeight||meta.height)/meta.height):1),width=512,height=512/aspect;
       entry.plane.style.width=width+'px';entry.plane.style.height=height+'px';
       const h = quadHomography(points,width,height); if (!h) { entry.outer.hidden = true; continue; }
       entry.plane.style.transform = cssMatrix(h); entry.plane.style.opacity = String(e.opacity);
       entry.outer.style.zIndex = String(Math.round(object.depth));
-      if(entry.sign){const label=sceneText(s.cfg,'entity',e.id,'signText'),key=label+'/'+this.fontEpoch;if(entry.lastText!==key){this.drawSign(entry.canvas,label,prop);entry.lastText=key;}}
+      if(entry.picture){const layout=aspect+'/'+displayFit(e);if(entry.pictureLayout!==layout){const im=entry.pictureImage,c=entry.image;c.width=Math.max(4,Math.round(Math.min(256,256*aspect)));c.height=Math.max(4,Math.round(Math.min(256,256/aspect)));const g=c.getContext('2d');g.imageSmoothingEnabled=false;if(im){const fit=displayFit(e),scale=(fit==='cover'?Math.max:Math.min)(c.width/im.width,c.height/im.height),w=fit==='stretch'?c.width:im.width*scale,h=fit==='stretch'?c.height:im.height*scale;g.drawImage(im,(c.width-w)/2,(c.height-h)/2,w,h);}entry.pictureLayout=layout;}}else if(entry.sign){const label=sceneText(s.cfg,'entity',e.id,'signText'),key=label+'/'+this.fontEpoch;if(entry.lastText!==key){this.drawSign(entry.canvas,label,prop);entry.lastText=key;}}
       else if(entry.canvas){const ch=Math.min(192,Math.max(4,Math.round(96/aspect))),cw=Math.max(4,Math.round(ch*aspect));if(entry.canvas.width!==cw||entry.canvas.height!==ch){entry.canvas.width=cw;entry.canvas.height=ch;entry.lastSignal=null;}if(entry.lastSignal!==Math.floor(time/80)){this.drawSignal(entry.canvas,e.tvSource,time);entry.lastSignal=Math.floor(time/80);}}
       for(const media of [entry.video,entry.image])if(media)media.style.objectFit=displayFit(e)==='stretch'?'fill':displayFit(e);
       if(entry.iframe)this.fitIframe(entry.iframe,width,height,displayFit(e));
@@ -99,7 +100,7 @@ export class TelevisionScreens {
     }
   }
   occlusion(entry, television) {
-    const s = this.scene, objects = [s.pucho, ...s.renderer.objects.values(), ...s.hotspotObjects.values()];
+    const s = this.scene, objects = [s.pucho, ...s.renderer.objects.values(), ...s.hotspotObjects.values(),...s.renderer.backgrounds];
     const bounds = television.getBounds();
     const above = objects.filter(o => o !== television && o.visible && o.depth > television.depth && o.frame?.source?.image && Phaser.Geom.Intersects.RectangleToRectangle(bounds, o.getBounds()));
     const canvas = document.createElement('canvas'); canvas.width = 288; canvas.height = 166;
@@ -107,7 +108,7 @@ export class TelevisionScreens {
     if(s.textures.exists(key))paintSpriteMask(ctx,television,288,166,s.textures.get(key).get(television.frame.name));
     else{ctx.fillStyle='white';ctx.fillRect(0,0,288,166);}
     ctx.globalCompositeOperation = 'destination-out';
-    if(entry.sign&&s.renderer.lighting.image.visible)ctx.drawImage(s.renderer.lighting.texture.getSourceImage(),0,0,288,166);
+    if((entry.sign||entry.picture)&&s.renderer.lighting.image.visible)ctx.drawImage(s.renderer.lighting.texture.getSourceImage(),0,0,288,166);
     for (const object of above) {
       paintSpriteMask(ctx,object);
     }

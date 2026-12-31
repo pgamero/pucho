@@ -1,3 +1,4 @@
+import {KeypadRuntime} from './src/game/keypad-runtime.js';
 import {TemporalRuntime} from './src/game/temporal-runtime.js';
 import {SequenceRuntime} from './src/game/sequence-runtime.js';
 import {sequencePose} from './src/game/sequence-state.js';
@@ -68,6 +69,7 @@ export class DespachoScene extends Phaser.Scene {
     this.renderer = new SceneRenderer(this);
     this.interactionRuntime=new InteractionRuntime(this);
     this.conversation=new ConversationRuntime(this);
+    this.keypad=new KeypadRuntime(this);this.events.once('shutdown',()=>this.keypad.destroy());
     this.sequence=new SequenceRuntime(this);this.events.once('shutdown',()=>this.sequence.destroy());
     try {
       const install = await this.assets.prepare(this.cfg); install();
@@ -87,8 +89,8 @@ export class DespachoScene extends Phaser.Scene {
     this.input.on('pointermove', pointer => { if (this.devMode) this.editor.pointerMove(pointer); });
     this.input.on('pointerup', pointer => this.editor.pointerUp(pointer));
     this.input.on('pointerupoutside', pointer => this.editor.pointerUp(pointer));
-    this.game.events.on('blur', this.stopMovement, this);
-    this.events.once('shutdown', () => { this.temporal.destroy();this.conversation.destroy();this.travel.destroy();this.textSubscription();this.hotspotHints.destroy();this.documentReader.destroy();this.speech.destroy();this.editor.destroy();this.interactionRuntime.destroy(); this.idleController.destroy();this.renderer.destroy(); this.game.events.off('blur', this.stopMovement, this); });
+    this.onGameBlur=()=>{if(this.travel?.presentation.active)this.travel.presentation.pause();else this.stopMovement();};this.game.events.on('blur',this.onGameBlur);
+    this.events.once('shutdown', () => { this.temporal.destroy();this.conversation.destroy();this.travel.destroy();this.textSubscription();this.hotspotHints.destroy();this.documentReader.destroy();this.speech.destroy();this.editor.destroy();this.interactionRuntime.destroy(); this.idleController.destroy();this.renderer.destroy(); this.game.events.off('blur',this.onGameBlur); });
     document.getElementById('boot-status').hidden = true;
     window.dispatchEvent(new Event('pucho-ready'));
   }
@@ -112,7 +114,7 @@ export class DespachoScene extends Phaser.Scene {
     this.idleController.reset();this.editor?.entranceMarkers.update();this.playerProgress?.checkpoint();
   }
   stopMovement() {
-    this.sequence?.cancel();
+    this.keypad?.close();this.sequence?.cancel();
     this.conversation?.cancel();
     this.travel?.cancel();
     if(this.isBusy&&this.interactionRuntime?.lastTrace?.outcome==='chosen')this.interactionRuntime.lastTrace.outcome='cancelled';

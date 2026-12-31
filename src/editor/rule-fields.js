@@ -6,7 +6,7 @@ import {variableTextId} from '../text/variable-texts.js';
 import {stateTextId} from '../game/object-states.js';
 import {sceneTextId} from '../text/scene-texts.js';
 
-export const actionLabel=type=>type==='startSequence'?'dev.sequences.action':type==='startConversation'?'dev.conversations.action':['setVariable','setState','finishChapter','changeScene','startTimer','cancelTimer','playSound'].includes(type)?`dev.rules.action.${type}`:type==='unsealDocument'?'dev.documents.unsealAction':type==='openDocument'?'dev.documents.action':`dev.items.action.${type}`;
+export const actionLabel=type=>type==='openKeypad'?'dev.keypads.action':type==='startSequence'?'dev.sequences.action':type==='startConversation'?'dev.conversations.action':['setVariable','setState','finishChapter','changeScene','startTimer','cancelTimer','playSound'].includes(type)?`dev.rules.action.${type}`:type==='unsealDocument'?'dev.documents.unsealAction':type==='openDocument'?'dev.documents.action':`dev.items.action.${type}`;
 
 // Bounded form controls only: rule content is data, never executable expressions.
 export class RuleFields {

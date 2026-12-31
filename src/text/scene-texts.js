@@ -11,6 +11,9 @@ export function sceneTextFields(cfg){
   for(const [collection,kind,keys] of [['hotspots','hotspot',['label','description']],['entities','entity',['label','signText']],['assets','asset',['label']],['media','media',['label']]])
     for(const target of cfg[collection]||[])for(const field of keys)if(typeof target[field]==='string')fields.push({kind,objectId:target.id,field,target});
   for(const target of cfg.entrances?.entries||[])fields.push({kind:'entrance',objectId:target.id,field:'label',target});
+  for(const target of cfg.layers?.[1]?.openings||[])fields.push({kind:'opening',objectId:target.id,field:'label',target});
+  for(const target of cfg.keypads?.entries||[])for(const field of ['success','failure'])fields.push({kind:'keypad',objectId:target.id,field,target});
+  for(const target of cfg.transitions?.entries||[]){fields.push({kind:'transition',objectId:target.id,field:'label',target});if(target.mode==='card')fields.push({kind:'transition',objectId:target.id,field:'message',target});}
   for(const target of cfg.interactions?.lines||[])fields.push({kind:'line',objectId:target.id,field:'value',target});
   const rows=fields.map(row=>({...row,id:sceneTextId(cfg.id,row.kind,row.objectId,row.field)}));
   for(const target of cfg.conversations?.entries||[]){rows.push({kind:'conversation',objectId:target.id,field:'name',target,id:conversationTextId(cfg.id,target.id)});for(const line of target.lines)rows.push({kind:'conversationLine',objectId:target.id,field:'value',target:line,id:conversationTextId(cfg.id,target.id,'value',line.id)});}

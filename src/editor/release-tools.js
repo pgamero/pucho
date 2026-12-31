@@ -8,7 +8,7 @@ export class ReleaseTools{
   }
   refresh(){
     const readonly=storageScope().startsWith('public:')&&!this.editor.drafts.active;this.banner.hidden=!readonly;
-    document.querySelector('#dev-panel .dev-workspace').inert=readonly;document.querySelector('#dev-panel .layer-tabs').inert=readonly;
+    for(const el of document.querySelectorAll('#dev-panel .dev-library,#dev-panel .dev-properties'))el.inert=readonly;document.querySelector('#dev-panel .layer-tabs').inert=readonly;
     for(const id of ['save-scene','undo','redo','test-puzzle','scene-new','scene-duplicate','scene-base','import-scene','import-project','project-load']){const node=document.getElementById(id);if(node)node.disabled=readonly;}
   }
   open(){

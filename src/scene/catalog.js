@@ -23,6 +23,8 @@ export const CATALOG = [
 
 for(const template of CATALOG)Object.defineProperty(template,'label',{enumerable:true,get:()=>text(template.labelRef)});
 export const CATEGORY_REFS=Object.freeze({
+  'Baño':'dev.category.bathroom',
+  'Puertas':'dev.category.doors','Botones y palancas':'dev.category.controls',
   'Banners y pantallas':'dev.category.displays',
   'Señalización vial':'dev.category.traffic',
   'Biblioteca compartida':'dev.studio.category',
@@ -41,6 +43,7 @@ export const CATEGORY_REFS=Object.freeze({
   "Electrónica": "dev.category.electronica",
   "Objetos de caso": "dev.category.objetos_de_caso",
   "Documentos": "dev.category.documentos",
+  "Plantas":"dev.category.plantas", "Cocina":"dev.category.cocina", "Cuadros":"dev.category.cuadros", "Libros":"dev.category.libros",
   "Mesas": "dev.category.mesas",
   "Vasos y bebidas": "dev.category.vasos_y_bebidas",
   "NPC": "dev.category.npc",

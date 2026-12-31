@@ -15,6 +15,7 @@ export class InteractionRuntime {
     for(const target of s.cfg.interactions.targets){
       const pickup=pickupFor(s.cfg,target.kind,target.objectId);if(target.kind!=='entity'||(!target.rules.length&&!pickup?.enabled))continue;
       const zone=s.add.zone(0,0,1,1).setOrigin(0).setInteractive(new Phaser.Geom.Rectangle(0,0,1,1),Phaser.Geom.Rectangle.Contains);
+      zone.input.hitAreaCallback=(area,x,y)=>Phaser.Geom.Rectangle.Contains(area,x,y)&&(entities.get(target.objectId)?.layer!==0||s.renderer.backgroundVisibleAt(zone.x+x,zone.y+y));
       zone.on('pointerover',()=>{if(!s.devMode)this.hover(target.objectId);});
       zone.on('pointerout',()=>{gameState.hoveredTarget='';gameState.hoveredTextId='';updateActionBar();});
       zone.on('pointerdown',()=>{if(!s.devMode&&!s.readingDocument&&!s.isBusy)this.request(target.objectId,{verb:gameState.currentVerb,item:gameState.selectedItem?.id});});
@@ -50,6 +51,7 @@ export class InteractionRuntime {
     if(rule.lineId&&rule.speaker.kind==='actor'&&(!speaker?.visible||speaker.alpha<=0)){this.lastTrace.outcome='speaker';s.sayRef('dialogue.interaction.speakerUnavailable');return true;}
     const walk=interactionWalk(s.cfg,target);s.pucho.setFlipX(!walk.faceRight);
     const type=rule.action?.type||'say',lineId=rule.lineId?interactionTextId(s.cfg.id,rule.lineId):null,cfg=s.cfg;
+    if(type==='openKeypad'){try{this.lastTrace.outcome=s.keypad.open(rule.action.keypadId)?'executed':'cancelled';}catch(error){this.lastTrace.outcome='error';s.sayRef(error.textId||'error.keypads.reference');}return true;}
     if(type==='startSequence'){try{this.lastTrace.outcome=s.sequence.start(rule.action.sequenceId)?'executed':'cancelled';}catch(error){this.lastTrace.outcome='error';s.sayRef(error.textId||'error.sequences.unavailable',error.parameters||{});}return true;}
     if(type==='startConversation'){try{this.lastTrace.outcome=s.conversation.start(rule.action.conversationId)?'executed':'cancelled';}catch(error){this.lastTrace.outcome='error';s.sayRef(error.textId||'error.conversations.unavailable',error.parameters||{});}return true;}
     if(type==='changeScene'){try{const planned=planRule(rule,context());if(planned.code!=='ok'){this.lastTrace.outcome=planned.code;s.itemRuntime.message(planned.code);return true;}}catch(error){this.lastTrace.outcome='error';s.sayRef(error.textId||'error.travel.failed',error.parameters||{});return true;}this.lastTrace.outcome='loading';void s.travel.run(rule.action,{plan:()=>planRule(rule,context()),valid:()=>selectRule(target,intent,context()).rule===rule,trace:this.lastTrace});return true;}

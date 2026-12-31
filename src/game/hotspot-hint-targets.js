@@ -22,6 +22,6 @@ export function hotspotHintTargets(scene,view){
   for(const[id,zone]of scene.interactionRuntime.inputs){
     const authored=scene.interactionRuntime.bindings.get(id)?.entity,entity=authored&&(scene.effectiveEntity?.(authored)||authored),sprite=scene.renderer.objects.get(id);
     if(!entity||!entity.visible||!scene.cfg.layers[entity.layer].visible||entity.opacity<=0||!visibleInput(zone)||!sprite||sprite.visible===false||sprite.alpha===0)continue;
-    const bounds=zone.getBounds();add('entity',id,rectQuad({x:bounds.x,y:bounds.y,w:bounds.width,h:bounds.height}));
+    const bounds=zone.getBounds();if(entity.layer===0&&scene.renderer.backgroundVisibleAt){let point=null;for(const fy of[.5,.25,.75])for(const fx of[.5,.25,.75]){const x=bounds.x+bounds.width*fx,y=bounds.y+bounds.height*fy;if(scene.renderer.backgroundVisibleAt(x,y)&&x>=view.x&&y>=view.y&&x<=view.x+view.width&&y<=view.y+view.height){point={x,y};break;}}if(point)targets.push({key:'entity:'+id,kind:'entity',id,...point});}else add('entity',id,rectQuad({x:bounds.x,y:bounds.y,w:bounds.width,h:bounds.height}));
   }return targets;
 }

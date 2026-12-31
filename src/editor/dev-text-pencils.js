@@ -22,7 +22,7 @@ export class DevTextPencils {
   visible(node,rect){
     if(!rect.width||!rect.height||node.closest('[hidden]')||rect.top<0||rect.bottom>innerHeight||rect.right>innerWidth||rect.left<0)return false;
     for(let parent=node.parentElement;parent&&parent!==document.body;parent=parent.parentElement){
-      if(parent.matches('.dev-column,.project-popover,.sheet-import-dialog,.variables-scroll,.interaction-scroll,.items-scroll,.documents-scroll,.resource-body,.conversations-scroll,.conversations-body,.actor-clips-body')){const clip=parent.getBoundingClientRect();if(rect.top<clip.top+2||rect.bottom>clip.bottom-2)return false;}
+      if(parent.matches('.dev-column,.workspace-explorer,.workspace-copy-list,.workspace-tool-help,.project-popover,.sheet-import-dialog,.variables-scroll,.interaction-scroll,.items-scroll,.documents-scroll,.resource-body,.conversations-scroll,.conversations-body,.actor-clips-body')){const clip=parent.getBoundingClientRect();if(rect.top<clip.top+2||rect.bottom>clip.bottom-2)return false;}
     }
     return true;
   }

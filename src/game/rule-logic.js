@@ -8,7 +8,7 @@ import {normalizeSound,stateSoundCues} from './audio-model.js';
 import {sequenceEffects} from './sequence-model.js';
 
 export const ruleActions=rule=>[rule.action||{type:'say'},...(rule.effects||[])];
-export const authoredRules=cfg=>[...cfg.interactions.targets.flatMap(t=>t.rules),...(cfg.conversations?.entries||[]).flatMap(c=>c.graph?.nodes.flatMap(n=>n.choices)||[]),...(cfg.events?.entries||[]),...(cfg.sequences?.entries||[]).map(row=>({effects:sequenceEffects(row)}))];
+export const authoredRules=cfg=>[...cfg.interactions.targets.flatMap(t=>t.rules),...(cfg.conversations?.entries||[]).flatMap(c=>c.graph?.nodes.flatMap(n=>n.choices)||[]),...(cfg.events?.entries||[]),...(cfg.keypads?.entries||[]).map(k=>({effects:k.effects})),...(cfg.sequences?.entries||[]).map(row=>({effects:sequenceEffects(row)}))];
 const scalar=value=>validVariableValue(typeof value,value);
 export function normalizeConditions(input){
   if(input===undefined)return undefined;
@@ -27,13 +27,14 @@ export function normalizeConditions(input){
   })};
 }
 export function normalizeRuleAction(action,effect=false){
-  if(!action||!['say','giveItem','removeItem','collect','openDocument','unsealDocument','setVariable','setState','finishChapter','changeScene','startConversation','startSequence','startTimer','cancelTimer','playSound'].includes(action.type)||(effect&&!['giveItem','removeItem','setVariable','setState','startTimer','cancelTimer','playSound'].includes(action.type)))throw textError('error.interactions.rule');
+  if(!action||!['say','giveItem','removeItem','collect','openDocument','unsealDocument','setVariable','setState','finishChapter','changeScene','startConversation','startSequence','startTimer','cancelTimer','playSound','openKeypad'].includes(action.type)||(effect&&!['giveItem','removeItem','setVariable','setState','startTimer','cancelTimer','playSound'].includes(action.type)))throw textError('error.interactions.rule');
   const type=action.type;
+  if(type==='openKeypad'){if(!validId(action.keypadId))throw textError('error.keypads.reference');return {type,keypadId:action.keypadId};}
   if(type==='startSequence'){if(!validId(action.sequenceId))throw textError('error.sequences.reference');return {type,sequenceId:action.sequenceId};}
   if(type==='playSound')return normalizeSound(action);
   if(['startTimer','cancelTimer'].includes(type)){if(!validId(action.timerId)||type==='startTimer'&&typeof action.restart!=='boolean')throw textError('error.temporal.reference');return {type,timerId:action.timerId,...(type==='startTimer'?{restart:action.restart}:{})};}
   if(type==='startConversation'){if(!validId(action.conversationId))throw textError('error.conversations.reference');return {type,conversationId:action.conversationId};}
-  if(type==='changeScene'){if(!validId(action.sceneId)||!validId(action.entranceId))throw textError('error.travel.action');return {type,sceneId:action.sceneId,entranceId:action.entranceId};}
+  if(type==='changeScene'){if(!validId(action.sceneId)||!validId(action.entranceId)||action.transitionId!==undefined&&action.transitionId!==null&&!validId(action.transitionId))throw textError('error.travel.action');return {type,sceneId:action.sceneId,entranceId:action.entranceId,...(action.transitionId!==undefined?{transitionId:action.transitionId}:{})};}
   if(['giveItem','removeItem'].includes(type)){if(!validId(action.itemId))throw textError('error.interactions.rule');return {type,itemId:action.itemId};}
   if(['openDocument','unsealDocument'].includes(type)){if(!validId(action.documentId))throw textError('error.interactions.rule');return {type,documentId:action.documentId};}
   if(type==='setVariable'){if(!validVariableId(action.variableId)||!['set','add'].includes(action.operation)||!scalar(action.value))throw textError('error.rules.variable');return {type,variableId:action.variableId,operation:action.operation,value:action.value};}
@@ -43,6 +44,7 @@ export function normalizeRuleAction(action,effect=false){
 export function validateRuleReferences(cfg,definitions){
   for(const rule of authoredRules(cfg)){
     for(const row of [...(rule.conditions?.entries||[]),...ruleActions(rule)]){
+      if(row.type==='openKeypad'&&!cfg.keypads?.entries.some(k=>k.id===row.keypadId))throw textError('error.keypads.reference');
       if(row.type==='startSequence'&&!cfg.sequences?.entries.some(q=>q.id===row.sequenceId))throw textError('error.sequences.reference');
       if(['startTimer','cancelTimer'].includes(row.type)&&!cfg.events?.timers.some(t=>t.id===row.timerId))throw textError('error.temporal.reference');
       if(row.type==='variable'||row.type==='setVariable'){

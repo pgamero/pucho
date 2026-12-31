@@ -1,3 +1,6 @@
+import {EXPANSION_I_PROPS} from './expansion-i-props.js';
+import {EXPANSION_H_PROPS} from './expansion-h-props.js';
+import {EXPANSION_G_PROPS} from './expansion-g-props.js';
 import {text} from '../text/catalog.js';
 import { bakeProp } from './prop-baker.js';
 import { perspectiveScale } from './model.js';
@@ -5,6 +8,9 @@ import { builtinSource, propSource, propArtSource, apertureSource } from '../pro
 import {PAPER_GEOMETRY} from './paper-geometry.js';
 // Turntables contain twelve independently drawn azimuths, not 2D transforms.
 export const PROPS = {
+  ...EXPANSION_G_PROPS,
+  ...EXPANSION_H_PROPS,
+  ...EXPANSION_I_PROPS,
   television_led:{labelRef:'dev.library.televisionLed',category:'Electrónica',height:100,source:'expansion-f/television_led-v1.png',defaultRotation:0,paletteLimit:24,screen:true,screenAspect:16/9,stabilizeHeight:true},
   banner_square:{labelRef:'dev.library.bannerSquare',category:'Banners y pantallas',height:160,defaultRotation:0,screen:true,screenAspect:1,native:{type:'banner',shape:'rectangle',ratio:1}},
   banner_landscape:{labelRef:'dev.library.bannerLandscape',category:'Banners y pantallas',height:160,defaultRotation:0,screen:true,screenAspect:16/9,native:{type:'banner',shape:'rectangle',ratio:16/9}},

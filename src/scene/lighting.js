@@ -35,7 +35,7 @@ export class SceneLighting {
     this.context.clearRect(0, 0, width, height); this.context.putImageData(data, 0, 0);
     // A transparent interior leaves the exterior untouched unless explicitly requested.
     if (!ambient.affectBackground && cfg.layers[1].assetId) {
-      const source = this.scene.textures.get(cfg.layers[1].assetId).getSourceImage();
+      const source = this.scene.renderer.backgrounds.find(o=>o.depth===100)?.frame?.source?.image||this.scene.textures.get(cfg.layers[1].assetId).getSourceImage();
       this.context.globalCompositeOperation = 'destination-in'; this.context.drawImage(source, 0, 0, width, height); this.context.globalCompositeOperation = 'source-over';
     }
     if(!ambient.affectBackground&&cfg.layers[0].weather.coverage==='window'){
