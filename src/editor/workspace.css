@@ -93,3 +93,5 @@ body.editor-compact .inspector-tabs {top:-9px;}
   .workspace-storage{padding-bottom:4px;}.workspace-main>.dev-column{padding:8px;}
   .workspace-explorer{padding:8px;}.workspace-nav-group{margin-bottom:10px;}
 }
+.workspace-tree .workspace-tree-row{display:flex;align-items:center;gap:2px;margin-left:9px;border-left:1px solid #455e4a}.workspace-tree .workspace-tree-row>.workspace-tree-element{flex:1;min-width:0;width:auto;margin:0;border-left:0}.workspace-tree .workspace-tree-row>.stack-step{flex:0 0 26px;width:26px;min-height:32px;padding:3px;text-align:center;font-size:15px;border:1px solid #536b59;border-radius:4px}.workspace-tree-row.stack-drop{outline:2px solid #c4d992;outline-offset:1px}.stack-direction{font-size:10px;color:#c6b784;line-height:1.4;margin:5px 3px}.stack-tools{display:flex;flex-direction:column;gap:5px}.stack-tools p{margin:0;font-size:11px}.stack-tools .dev-inline>button{flex:1}.workspace-tree-row [draggable=true]{cursor:grab}.workspace-tree-row [draggable=true]:active{cursor:grabbing}
+@media(pointer:coarse),(max-width:700px){.workspace-tree .workspace-tree-row>.stack-step{flex-basis:38px;width:38px;min-height:44px}}

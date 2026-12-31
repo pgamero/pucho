@@ -1,3 +1,4 @@
+import {STACKING_TEXTS} from './stacking-seed.js';
 import {EXTERIOR_FX_TEXTS} from './exterior-fx-seed.js';
 import {VIDEO_LINK_TEXTS} from './video-links-seed.js';
 import {EXPANSION_I_TEXTS} from './expansion-i-seed.js';
@@ -229,4 +230,5 @@ export const TEXT_SEED = Object.freeze({
   ...EDITOR_COPY_DEFAULTS,
   ...VIDEO_LINK_TEXTS,
   ...EXTERIOR_FX_TEXTS,
+  ...STACKING_TEXTS,
 });

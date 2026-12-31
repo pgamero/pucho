@@ -2,6 +2,8 @@ import {bindText,bindTextAttribute,text,subscribeTexts,hasText} from '../text/ca
 import {sceneTextId} from '../text/scene-texts.js';
 import {storageScope} from '../storage/database.js';
 import {EditorCopyReview} from './copy-review.js';
+import {orderedEntities} from '../scene/render-order.js';
+import {StackTools} from './stack-tools.js';
 
 const $=id=>document.getElementById(id);
 const titles={inspector:'dev.workspace.elements',environment:'dev.workspace.environment',library:'dev.workspace.add',scenes:'dev.workspace.scenes'};
@@ -35,6 +37,7 @@ export class EditorWorkspace{
     for(const[id,group]of Object.entries(tools)){const button=$(id);if(button){groups[group].append(button);this.on(button,'click',()=>this.markTool(button));}}
     add('scenes','project');groups.project.prepend(this.navButtons.scenes);
     this.tree=node('details','workspace-tree');this.tree.id='workspace-tree';this.tree.open=false;this.tree.append(bindText(node('summary'),'dev.workspace.tree'));this.treeBody=node('div');this.tree.append(this.treeBody);groups.scene.insertBefore(this.tree,groups.scene.querySelector('#connections-open'));this.on(this.treeBody,'click',event=>{const b=event.target.closest('[data-tree-layer]');if(b)this.select(Number(b.dataset.treeLayer),b.dataset.elementId||b.dataset.treeSelect||null);});
+    this.stackTools=new StackTools(this);this.tree.prepend(bindText(node('p','stack-direction'),'dev.stack.direction'));bindTextAttribute(this.tree.querySelector('summary'),'title','dev.stack.hint');
     this.noResults=bindText(node('p','dev-hint'),'dev.workspace.noResults');this.noResults.hidden=true;this.explorer.append(this.noResults);
     this.main=node('div','workspace-main');root.prepend(this.explorer);root.append(this.main);
     const header=node('header','workspace-context');this.heading=bindText(node('h2'),titles.inspector);this.scope=node('p');header.append(this.heading,this.scope);this.main.append(header);
@@ -125,20 +128,20 @@ export class EditorWorkspace{
     this.foldHints(root);this.applyLibrary();
   }
   renderTree(){
-    if(!this.treeBody)return;const cfg=this.editor.scene.cfg;if(![...cfg.hotspots.map(h=>sceneTextId(cfg.id,'hotspot',h.id,'label')),...cfg.entities.map(e=>sceneTextId(cfg.id,'entity',e.id,'label'))].every(hasText))return;const signature=JSON.stringify([cfg.id,this.editor.layer,this.editor.selected,cfg.hotspots.map(h=>[h.id,text(sceneTextId(cfg.id,'hotspot',h.id,'label'))]),cfg.entities.map(e=>[e.id,e.layer,text(sceneTextId(cfg.id,'entity',e.id,'label')),e.visible,e.locked])]);
-    if(signature===this.treeSignature)return;this.treeSignature=signature;const focused=this.treeBody.contains(document.activeElement)?document.activeElement.dataset.elementId:null;
+    if(!this.treeBody)return;this.stackTools.render();const cfg=this.editor.scene.cfg;if(![...cfg.hotspots.map(h=>sceneTextId(cfg.id,'hotspot',h.id,'label')),...cfg.entities.map(e=>sceneTextId(cfg.id,'entity',e.id,'label'))].every(hasText))return;const signature=JSON.stringify([cfg.id,this.editor.layer,this.editor.selected,this.editor.busy,cfg.hotspots.map(h=>[h.id,text(sceneTextId(cfg.id,'hotspot',h.id,'label'))]),cfg.entities.map(e=>[e.id,e.layer,text(sceneTextId(cfg.id,'entity',e.id,'label')),e.visible,e.locked,e.zOrder,e.depthMode,e.y])]);
+    if(signature===this.treeSignature)return;this.treeSignature=signature;const focused=this.treeBody.contains(document.activeElement)?document.activeElement.dataset.elementId:null,focusedMove=document.activeElement?.dataset.stackMove;
     const fragment=document.createDocumentFragment();for(const[layer,label]of[[0,'tree'],[1,'hotspots'],[2,'actors'],[3,'objects']]){const group=node('div','workspace-tree-group');const heading=bindText(node('button','workspace-tree-layer'),layer===0?'dev.background.tree':`dev.workspace.${label}`);heading.type='button';heading.dataset.treeLayer=layer;if(layer===2)heading.dataset.treeSelect='pucho';group.append(heading);
-      const rows=layer===1?cfg.hotspots:cfg.entities.filter(e=>e.layer===layer);if(layer===2)rows.unshift({id:'pucho',pucho:true});
-      for(const row of rows){const b=bindText(node('button','workspace-tree-element'),row.pucho?'character.pucho.name':sceneTextId(cfg.id,layer===1?'hotspot':'entity',row.id,'label'));b.type='button';b.dataset.elementId=row.id;b.dataset.elementLayer=layer;b.dataset.treeLayer=layer;b.setAttribute('aria-pressed',String(this.editor.layer===layer&&this.editor.selected===row.id));group.append(b);}fragment.append(group);
-    }this.treeBody.replaceChildren(fragment);if(focused)[...this.treeBody.querySelectorAll('[data-element-id]')].find(b=>b.dataset.elementId===focused)?.focus({preventScroll:true});this.filter();
+      const rows=layer===1?cfg.hotspots:orderedEntities(cfg,layer);if(layer===2)rows.unshift({id:'pucho',pucho:true});
+      for(const row of rows){const b=bindText(node('button','workspace-tree-element'),row.pucho?'character.pucho.name':sceneTextId(cfg.id,layer===1?'hotspot':'entity',row.id,'label'));b.type='button';b.dataset.elementId=row.id;b.dataset.elementLayer=layer;b.dataset.treeLayer=layer;b.setAttribute('aria-pressed',String(this.editor.layer===layer&&this.editor.selected===row.id));if(!row.pucho&&layer!==1){const wrapper=node('div','workspace-tree-row');wrapper.dataset.stackRow=row.id;wrapper.dataset.layer=layer;b.draggable=!row.locked&&!cfg.layers[layer].locked;b.dataset.stackDrag=row.id;wrapper.append(b);this.stackTools.rowControls(wrapper,row,rows.filter(r=>!r.pucho));group.append(wrapper);}else group.append(b);}fragment.append(group);
+    }this.treeBody.replaceChildren(fragment);if(focusedMove)[...this.treeBody.querySelectorAll('[data-stack-move]')].find(b=>b.dataset.stackMove===focusedMove)?.focus({preventScroll:true});else if(focused)[...this.treeBody.querySelectorAll('[data-element-id]')].find(b=>b.dataset.elementId===focused)?.focus({preventScroll:true});this.filter();
   }
   select(layer,id){this.editor.layer=layer;this.editor.selected=id;this.editor.tool='select';this.view='inspector';this.editor.render();this.show('inspector');this.collapseExplorer();}
   filter(){
     const q=this.search.value.trim().toLocaleLowerCase('es');let matches=0;for(const group of this.nav.querySelectorAll('.workspace-nav-group')){
-      for(const b of group.querySelectorAll('button')){b.hidden=!!q&&!b.textContent.toLocaleLowerCase('es').includes(q);if(!b.hidden)matches++;}
-      for(const sub of group.querySelectorAll('.workspace-tree-group'))sub.hidden=![...sub.querySelectorAll('button')].some(b=>!b.hidden);
-      group.hidden=![...group.querySelectorAll('button')].some(b=>!b.hidden);
-    }this.tree.hidden=!!q&&![...this.treeBody.querySelectorAll('button')].some(b=>!b.hidden);if(q)this.tree.open=true;this.noResults.hidden=matches>0;
+      for(const b of group.querySelectorAll('button:not(.stack-step)')){b.hidden=!!q&&!b.textContent.toLocaleLowerCase('es').includes(q);if(b.dataset.stackDrag)b.closest('.workspace-tree-row').hidden=b.hidden;if(!b.hidden)matches++;}
+      for(const sub of group.querySelectorAll('.workspace-tree-group'))sub.hidden=![...sub.querySelectorAll('button:not(.stack-step)')].some(b=>!b.hidden);
+      group.hidden=![...group.querySelectorAll('button:not(.stack-step)')].some(b=>!b.hidden);
+    }this.tree.hidden=!!q&&![...this.treeBody.querySelectorAll('button:not(.stack-step)')].some(b=>!b.hidden);if(q)this.tree.open=true;this.noResults.hidden=matches>0;
   }
   foldHints(root){
     for(const parent of[root,...root.querySelectorAll('.dev-section,fieldset>div')]){
@@ -153,5 +156,5 @@ export class EditorWorkspace{
     if(hints.length){const help=node('details','workspace-tool-help');help.append(bindText(node('summary'),'dev.workspace.help'));label.after(help);help.append(...hints);}
     const opener=this.opener;this.on(dialog,'close',()=>queueMicrotask(()=>{if(this.editor.scene.devMode&&!document.querySelector('dialog[open]')&&opener?.isConnected&&!opener.closest('[hidden]'))opener.focus({preventScroll:true});}));
   }
-  destroy(){this.observer.disconnect();this.offTexts();this.abort.abort();this.copyReview.destroy();}
+  destroy(){this.observer.disconnect();this.offTexts();this.abort.abort();this.stackTools.destroy();this.copyReview.destroy();}
 }

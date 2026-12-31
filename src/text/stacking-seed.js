@@ -1,0 +1,16 @@
+export const STACKING_TEXTS=Object.freeze({
+ 'dev.stack.direction':'Arriba: detrás · Abajo: delante',
+ 'dev.stack.back':'Mover {name} un lugar atrás',
+ 'dev.stack.front':'Mover {name} un lugar adelante',
+ 'dev.stack.moveBack':'Más atrás',
+ 'dev.stack.moveFront':'Más adelante',
+ 'dev.stack.manual':'Orden manual de la lista',
+ 'dev.stack.automatic':'Restaurar orden automático',
+ 'dev.stack.hint':'Arrastrá una fila dentro de su capa o usá las flechas. Los elementos de abajo se ven delante. Pucho conserva el orden por sus pies.',
+ 'dev.stack.fixedHint':'Este elemento usa la prioridad manual de la lista. Volvé al orden por pies si debe cambiar de profundidad mientras camina.',
+ 'dev.stack.moved':'Orden de dibujo actualizado.',
+ 'dev.drafts.notice':'Aviso del borrador',
+ 'error.stack.value':'La prioridad de dibujo no es válida para esta capa.',
+ 'error.stack.object':'No se pudo ordenar ese elemento en esta posición.',
+ 'error.stack.locked':'Desbloqueá los elementos implicados para cambiar este orden.',
+});

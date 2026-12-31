@@ -11,7 +11,7 @@ export class InteractionRuntime {
   constructor(scene){this.scene=scene;this.inputs=new Map();this.bindings=new Map();}
   clear(){for(const zone of this.inputs.values())zone.destroy();this.inputs.clear();this.bindings.clear();}
   rebuild(){
-    this.clear();const s=this.scene,entities=new Map(s.cfg.entities.map(entity=>[entity.id,entity]));
+    this.clear();const s=this.scene,entities=new Map(s.cfg.entities.map(entity=>[entity.id,entity]));this.manualDepth=s.cfg.entities.some(e=>e.zOrder!==undefined);
     for(const target of s.cfg.interactions.targets){
       const pickup=pickupFor(s.cfg,target.kind,target.objectId);if(target.kind!=='entity'||(!target.rules.length&&!pickup?.enabled))continue;
       const zone=s.add.zone(0,0,1,1).setOrigin(0).setInteractive(new Phaser.Geom.Rectangle(0,0,1,1),Phaser.Geom.Rectangle.Contains);
@@ -31,7 +31,7 @@ export class InteractionRuntime {
       const {target,pickup,entity}=this.bindings.get(id),sprite=s.renderer.objects.get(id);
       const enabled=!!(((target.enabled&&target.rules.length)||pickup?.enabled)&&sprite?.visible&&!s.devMode&&sprite.alpha>0);zone.setVisible(enabled);zone.input.enabled=enabled;
       if(!enabled)continue;
-      const bounds=s.renderer.bounds(entity);zone.setPosition(bounds.x,bounds.y).setSize(bounds.width,bounds.height).setDepth(sprite.depth+.05);zone.input.hitArea.setSize(bounds.width,bounds.height);
+      const bounds=s.renderer.bounds(entity);zone.setPosition(bounds.x,bounds.y).setSize(bounds.width,bounds.height).setDepth(sprite.depth+(this.manualDepth?0:.05));zone.input.hitArea.setSize(bounds.width,bounds.height);
     }
   }
   request(id,intent){

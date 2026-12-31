@@ -70,7 +70,7 @@ export class TelevisionScreens {
       entry.plane.style.width=width+'px';entry.plane.style.height=height+'px';
       const h = quadHomography(points,width,height); if (!h) { this.pause(entry);entry.outer.hidden = true; continue; }
       entry.plane.style.transform = cssMatrix(h); entry.plane.style.opacity = String(e.opacity);
-      entry.outer.style.zIndex = String(Math.round(object.depth));
+      entry.outer.style.zIndex = String(Math.round(object.depth*100000));
       if(entry.picture){const layout=aspect+'/'+displayFit(e);if(entry.pictureLayout!==layout){const im=entry.pictureImage,c=entry.image;c.width=Math.max(4,Math.round(Math.min(256,256*aspect)));c.height=Math.max(4,Math.round(Math.min(256,256/aspect)));const g=c.getContext('2d');g.imageSmoothingEnabled=false;if(im){const fit=displayFit(e),scale=(fit==='cover'?Math.max:Math.min)(c.width/im.width,c.height/im.height),w=fit==='stretch'?c.width:im.width*scale,h=fit==='stretch'?c.height:im.height*scale;g.drawImage(im,(c.width-w)/2,(c.height-h)/2,w,h);}entry.pictureLayout=layout;}}else if(entry.sign){const label=sceneText(s.cfg,'entity',e.id,'signText'),key=label+'/'+this.fontEpoch;if(entry.lastText!==key){this.drawSign(entry.canvas,label,prop);entry.lastText=key;}}
       else if(entry.canvas){const ch=Math.min(192,Math.max(4,Math.round(96/aspect))),cw=Math.max(4,Math.round(ch*aspect));if(entry.canvas.width!==cw||entry.canvas.height!==ch){entry.canvas.width=cw;entry.canvas.height=ch;entry.lastSignal=null;}if(entry.lastSignal!==Math.floor(time/80)){this.drawSignal(entry.canvas,e.tvSource,time);entry.lastSignal=Math.floor(time/80);}}
       for(const media of [entry.video,entry.image])if(media)media.style.objectFit=displayFit(e)==='stretch'?'fill':displayFit(e);

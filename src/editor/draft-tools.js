@@ -4,12 +4,14 @@ import {sceneTextId} from '../text/scene-texts.js';
 import {leaseActive,sceneLease} from '../project/draft-model.js';
 import {workspaceRecovery} from '../storage/draft-workspace.js';
 import {portableProject} from '../project/resource-package.js';
+import {DraftPreviewNotice} from './draft-notice.js';
+import {accessSession} from '../access/session.js';
 function download(project){const a=document.createElement('a'),url=URL.createObjectURL(new Blob([JSON.stringify(project,null,2)],{type:'application/json'}));a.href=url;a.download=`${project.id}.pucho-project.json`;a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);}
 export class DraftTools{
   constructor(editor,workspace){
     this.editor=editor;this.workspace=workspace;const button=bindText(document.createElement('button'),'dev.drafts.open');button.id='drafts-open';document.querySelector('.project-popover').append(button);editor.on(button,'click',()=>this.open());
     this.banner=document.createElement('div');this.banner.id='draft-workspace-banner';this.caption=document.createElement('p');const open=bindText(document.createElement('button'),'dev.drafts.open');open.onclick=()=>this.open();this.banner.append(this.caption,open);document.querySelector('.dev-project-bar').after(this.banner);
-    this.preview=bindText(document.createElement('p'),'dev.drafts.preview');this.preview.id='draft-preview-label';document.getElementById('phaser-container').append(this.preview);
+    this.preview=new DraftPreviewNotice();this.offAccess=accessSession.subscribe(()=>this.render());
     this.off=workspace.subscribe(()=>this.render());
   }
   open(){
@@ -32,7 +34,7 @@ export class DraftTools{
     refreshTextBindings(d);d.showModal();this.render();void run(async()=>{await list();await selection();});
   }
   render(){
-    const ws=this.workspace,state=ws.snapshot();this.banner.hidden=!state.active;this.preview.hidden=!state.active;bindText(this.caption,state.errorId||(state.active?`dev.drafts.${state.status}`:'dev.drafts.local'),{revision:state.revision});
+    const ws=this.workspace,state=ws.snapshot();this.banner.hidden=!state.active;this.preview.setVisible(!!state.active&&accessSession.snapshot().canDevelop);bindText(this.caption,state.errorId||(state.active?`dev.drafts.${state.status}`:'dev.drafts.local'),{revision:state.revision});
     if(!this.dialog)return;const $=id=>this.dialog.querySelector(`#${id}`),scene=this.editor.scene;
     bindText($('drafts-state'),state.errorId||(state.active?`dev.drafts.${state.status}`:'dev.drafts.local'),{revision:state.revision});bindText($('drafts-current'),'dev.drafts.scene',{name:ref(sceneTextId(scene.cfg.id,'scene',null,'name'))});
     const roots=ws.remote?.project.scenes||[],keys=[...roots.map(s=>sceneLease(s.id)),'catalog'];$('drafts-leases').replaceChildren(...(state.active?keys:[]).map(key=>{const li=document.createElement('li'),title=document.createElement('strong'),owner=document.createElement('span'),row=state.locks.find(l=>l.id===key);if(key==='catalog')bindText(title,'dev.drafts.catalog');else{const id=key.slice(6),textId=sceneTextId(id,'scene',null,'name');if(hasText(textId))bindText(title,textId);else title.textContent=id;}
@@ -45,5 +47,5 @@ export class DraftTools{
   }
   close(){this.dialog?.close();}
   destroy(){this.close();}
-  dispose(){this.close();this.off();this.banner.remove();this.preview.remove();}
+  dispose(){this.close();this.off();this.offAccess();this.banner.remove();this.preview.dispose();}
 }

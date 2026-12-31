@@ -43,6 +43,7 @@ import { PROPS, propOf, DETAIL_LEVELS } from '../scene/props.js';
 import { importTelevisionMedia } from '../scene/media.js';
 import {videoLink} from '../scene/video-link.js';
 import {STORM_TYPES,STORM_DEFAULTS,stormSettings} from '../scene/storm-model.js';
+import {orderedEntities} from '../scene/render-order.js';
 import {youtubeId} from '../scene/tv-math.js';
 import { importSheetDialog } from './import-dialog.js';
 import { hotspotQuad, hotspotContains, resizeHotspot } from '../scene/hotspots.js';
@@ -324,7 +325,7 @@ export class SceneEditor {
     $('background-asset').replaceChildren(textOption(ref("dev.editor.sin_imagen"), ''), textOption(ref("dev.editor.despacho_original"), 'despacho'), ...cfg.assets.filter(a => a.kind !== 'sheet').map(a => textOption(ref(sceneTextId(cfg.id,'asset',a.id,'label')), a.id)));
     $('background-asset').value = layer.assetId || '';
     this.renderCatalog();
-    const options = this.layer === 1 ? cfg.hotspots.map(h => textOption(ref(sceneTextId(cfg.id,'hotspot',h.id,'label')), h.id)) : cfg.entities.filter(e => e.layer === this.layer).map(e => textOption(ref(sceneTextId(cfg.id,'entity',e.id,'label')), e.id));
+    const options = this.layer === 1 ? cfg.hotspots.map(h => textOption(ref(sceneTextId(cfg.id,'hotspot',h.id,'label')), h.id)) : orderedEntities(cfg,this.layer).map(e => textOption(ref(sceneTextId(cfg.id,'entity',e.id,'label')), e.id));
     if (this.layer === 2) options.unshift(textOption(ref("dev.editor.pucho_protagonista_posicion_inicial"), 'pucho'));
     $('entity-list').replaceChildren(...options);
     if (!options.some(o => o.value === this.selected)) this.selected = options[0]?.value || null;
@@ -376,7 +377,7 @@ export class SceneEditor {
     group=fieldGroup(root,ref("dev.editor.identidad_y_posicion"));
     if (!pucho) add(ref("dev.editor.nombre"), 'label', { maxLength: 160,wide:true });
     add(ref("dev.editor.x"), 'x', { min: 0, max: 1151 }); add(pucho ? ref("dev.editor.y_de_los_pies") : ref("dev.editor.y"), 'y', { min: 0, max: 661 });
-    if(e)field(group,ref('dev.background.layer'),e.layer,v=>this.run(()=>this.editable()&&!e.locked&&this.commit(c=>{c.entities.find(o=>o.id===e.id).layer=Number(v);}).then(()=>{this.layer=Number(v);this.selected=e.id;this.render();})),{wide:true,choices:[[0,ref('dev.background.layer0')],[2,ref('dev.background.layer2')],[3,ref('dev.background.layer3')]]});
+    if(e)field(group,ref('dev.background.layer'),e.layer,v=>this.run(()=>this.editable()&&!e.locked&&this.commit(c=>{const row=c.entities.find(o=>o.id===e.id);if(row.layer!==Number(v))delete row.zOrder;row.layer=Number(v);}).then(()=>{this.layer=Number(v);this.selected=e.id;this.render();})),{wide:true,choices:[[0,ref('dev.background.layer0')],[2,ref('dev.background.layer2')],[3,ref('dev.background.layer3')]]});
     if(hs||e)this.interactionTools.mount(root,hs?'hotspot':'entity',hs||e);
     this.actorClipTools?.mount(root,e,asset);this.studioTools?.mount(root,e,asset);
     if(hs||e)this.itemTools.mount(root,hs?'hotspot':'entity',hs||e);
@@ -419,7 +420,8 @@ export class SceneEditor {
         const hint=document.createElement('small');hint.className='dev-hint field-wide';setText(hint,ref("dev.editor.32_px_muy_grueso_128_px_equilibrado_256_px_mas_detalle_la_escala_en_escena_se_"));detail.append(hint);
       }
       group=fieldGroup(root,ref("dev.editor.orden_y_visibilidad"));
-      add(ref("dev.editor.orden"), 'depthMode', { choices: [['y', ref("dev.editor.por_posicion_de_los_pies")], ['front', ref("dev.editor.siempre_delante")], ['back', ref("dev.editor.detras_de_los_personajes")]] });
+      field(group,ref('dev.editor.orden'),e.zOrder!==undefined?'manual':e.depthMode,v=>this.run(()=>this.editable()&&!e.locked&&v!=='manual'&&this.commit(c=>{const row=c.entities.find(o=>o.id===e.id);delete row.zOrder;row.depthMode=v;})),{choices:[...(e.zOrder!==undefined?[['manual',ref('dev.stack.manual')]]:[]),['y',ref('dev.editor.por_posicion_de_los_pies')],['front',ref('dev.editor.siempre_delante')],['back',ref('dev.editor.detras_de_los_personajes')]]});
+      if(e.zOrder!==undefined){const reset=document.createElement('button');reset.id='stack-automatic';reset.type='button';setText(reset,ref('dev.stack.automatic'));reset.onclick=()=>void this.run(()=>this.editable()&&!e.locked&&this.commit(c=>{delete c.entities.find(o=>o.id===e.id).zOrder;}));group.append(reset);const hint=document.createElement('p');hint.className='dev-hint field-wide';setText(hint,ref('dev.stack.fixedHint'));group.append(hint);}
       add(ref("dev.editor.visible"), 'visible');
       // The lock control itself remains usable to unlock an object.
       field(group, ref("dev.editor.bloquear_objeto"), e.locked, v => this.run(() => this.editable() && this.commit(c => { c.entities.find(o => o.id === e.id).locked = v; })));
@@ -499,7 +501,7 @@ export class SceneEditor {
       if (hit) { this.selected = hit.id; this.drag = { type: 'hotspot', obj: hit, dx: x - hit.x, dy: y - hit.y }; }
     }
     if (!this.drag && (this.layer >= 2||this.layer===0)) {
-      const candidates = cfg.entities.filter(e => e.layer === this.layer && e.visible && !e.locked).sort((a, b) => entityDepth(b) - entityDepth(a));
+      const candidates = orderedEntities(cfg,this.layer).filter(e=>e.visible&&!e.locked).reverse();
       const hit = candidates.find(e => this.scene.renderer.hitTest(e,x,y));
       const puchoHit = this.layer === 2 && this.scene.pucho.getBounds().contains(x, y);
       if (puchoHit && (!hit || this.scene.pucho.depth >= entityDepth(hit))) { this.selected = 'pucho'; this.drag = { type: 'pucho', dx: x - this.scene.pucho.x, dy: y - this.scene.pucho.y }; }

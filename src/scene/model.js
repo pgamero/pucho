@@ -1,4 +1,6 @@
 import {videoLink} from './video-link.js';
+import {entityDepth,normalizeZOrder} from './render-order.js';
+export {entityDepth};
 import {normalizeStorm,STORM_TYPES} from './storm-model.js';
 import {normalizeKeypads} from '../game/keypad-model.js';
 import {isPicture,validatePictureReferences} from './picture-model.js';
@@ -125,6 +127,7 @@ export function normalizeScene(input) {
   }
   for(let i=0;i<cfg.entities.length;i++){
     const row=cfg.entities[i],source=input.entities[i];
+    if(source.zOrder!==undefined)row.zOrder=normalizeZOrder(source.zOrder,row.layer);
     if(source.tvUrl!==undefined){if(typeof source.tvUrl!=='string'||source.tvUrl.trim()&&!videoLink(source.tvUrl))throw textError('error.videoLink.invalid');row.tvUrl=source.tvUrl.trim();}
     if(SIGN_TEXTS[row.propId]&&row.kind==='prop')row.signText=str(source.signText,text(SIGN_TEXTS[row.propId]),32);
     if(source.mediaFit!==undefined)row.mediaFit=choice(source.mediaFit,['contain','cover','stretch'],'contain');
@@ -173,5 +176,4 @@ export function perspectiveScale(cfg, y) {
   const t = Math.max(0, Math.min(1, (y - cfg.perspective.farY) / (cfg.perspective.nearY - cfg.perspective.farY)));
   return cfg.scaleMin + (cfg.scaleMax - cfg.scaleMin) * t;
 }
-export function entityDepth(e) { return e.layer===0?(e.depthMode==='y'?20+e.y/662*60:e.depthMode==='back'?10:85):e.depthMode === 'y' ? 1000 + e.y : e.depthMode === 'back' ? 900 : 2000 + e.y; }
 export function defaultWeather(){return {enabled:false,type:'rain',coverage:'window',density:.5,speed:160,wind:12,opacity:.65,color:'#a7bac8',area:{x:128,y:210,w:77,h:220}};}
