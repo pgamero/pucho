@@ -23,6 +23,6 @@ export function publishedPath(value){
 }
 export function builtinSource(id){const resource=BASE_RESOURCES[id];if(!resource)throw textError('error.resource.missing',{id});return resource.path;}
 export function propSource(id,level=128){return publishedPath(`assets/props-vga/${id}${level===128?'':`-${level}`}.png`);}
-export function apertureSource(level=128){return publishedPath(`assets/props-vga/television-aperture${level===128?'':`-${level}`}.png`);}
+export function apertureSource(level=128,id='television'){return publishedPath(`assets/props-vga/${id}-aperture${level===128?'':`-${level}`}.png`);}
 export function verbSource(id,cursor=false){return publishedPath(`assets/ui/verbs/${id}${cursor?'-cursor-v2':'-v2'}.png`);}
 export function propArtSource(id,source=null){return publishedPath(`assets/props/${source||id+'.png'}`);}

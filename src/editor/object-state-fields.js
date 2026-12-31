@@ -5,6 +5,8 @@ import {bindText,textError} from '../text/catalog.js';
 import {ref} from '../text/bindings.js';
 import {stateTextId} from '../game/object-states.js';
 import {PENCIL} from './inline-texts.js';
+import {isScreen} from '../scene/display-model.js';
+import {isLamp} from '../game/expansion-d-templates.js';
 
 export function mountObjectStates(tools,root){
   root.replaceChildren();const object=tools.object(),states=object.states,fields=tools.fields;
@@ -18,7 +20,7 @@ export function mountObjectStates(tools,root){
     const controls={};
     for(const key of ['visible','animated','powered']){
       if(tools.kind==='hotspot'&&key!=='visible')continue;
-      if(key==='powered'&&object.kind!=='lamp'&&!['television','lamp','floor_lamp','ceiling_lamp'].includes(object.propId))continue;
+      if(key==='powered'&&object.kind!=='lamp'&&!isScreen(object)&&!isLamp(object))continue;
       if(key==='animated'&&object.kind==='light')continue;
       controls[key]=fields.select(root,`dev.rules.${key}`,[['inherit','dev.rules.inherit'],['true','dev.rules.present'],['false','dev.rules.absent']],row.visual[key]===undefined?'inherit':String(row.visual[key]));
     }

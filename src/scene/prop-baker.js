@@ -3,6 +3,7 @@ import {bakeTelephone} from './telephone-baker.js';
 import { quantizePalette } from './palette.js';
 import { completeAnimation } from './complete-animation.js';
 import {chromaSource} from './chroma-source.js';
+import {bakeStreetProp} from './street-prop-baker.js';
 
 // All raster detail levels share these original, unrounded world measurements.
 export function scanGrid(image, cols=4, rows=3) {
@@ -33,6 +34,7 @@ export function screenCorners(points) {
 }
 
 export function bakeProp(scene,id,meta,resolution=128) {
+  if(meta.native)return bakeStreetProp(scene,id,meta,resolution);
   if(id==='telephone')return bakeTelephone(scene,id,meta,resolution);
   if(meta.discreteStates)return bakeStateProp(scene,id,meta,resolution);
   const original=scene.textures.get(`prop-source-${id}`).getSourceImage(),image=meta.chromaKey?chromaSource(original,true):original,animation=meta.sourceGrid?completeAnimation(image,meta.sourceGrid,id==='ceiling_fan'):null;
@@ -41,13 +43,14 @@ export function bakeProp(scene,id,meta,resolution=128) {
   const key=resolution===128?`prop-${id}`:`prop-${id}-${resolution}`;
   if(scene.textures.exists(key))scene.textures.remove(key);
   const texture=scene.textures.createCanvas(key,cols*cell,rows*cell),ctx=texture.getContext();ctx.imageSmoothingEnabled=false;
-  const aperture=id==='television'?scene.textures.createCanvas(`${key}-aperture`,cols*cell,rows*cell):null;
-  const frames=[],screenQuads=[],worldFrames=meta.worldFrames?.map(f=>({...f}))||raw.frames.map(f=>({w:f.w/raw.maxHeight,h:f.h/raw.maxHeight}));
+  if(meta.screen&&scene.textures.exists(key+'-aperture'))scene.textures.remove(key+'-aperture');
+  const aperture=meta.screen?scene.textures.createCanvas(`${key}-aperture`,cols*cell,rows*cell):null;
+  const frames=[],screenQuads=[],worldFrames=meta.worldFrames?.map(f=>({...f}))||raw.frames.map(f=>meta.stabilizeHeight?{w:f.w/f.h,h:1}:{w:f.w/raw.maxHeight,h:f.h/raw.maxHeight});
   for(let phase=0;phase<phases;phase++)for(let view=0;view<12;view++){
     const f=raw.frames[view],w=Math.max(1,Math.round(f.w*factor)),h=Math.max(1,Math.round(f.h*factor)),index=phase*12+view,x=index%cols*cell+Math.floor((cell-w)/2),y=Math.floor(index/cols)*cell+cell-h;
     const master=document.createElement('canvas');master.width=w;master.height=h;const m=master.getContext('2d',{willReadFrequently:true});m.imageSmoothingEnabled=false;m.drawImage(animation?animation.views[view].frames[phase]:image,f.x,f.y,f.w,f.h,0,0,w,h);
     const pixels=m.getImageData(0,0,w,h),screen=[],mask=aperture?.getContext('2d').createImageData(w,h);
-    for(let p=0;p<pixels.data.length;p+=4){const d=pixels.data;if(id==='television'&&d[p+3]>128&&d[p]>d[p+1]*1.8&&d[p+2]>d[p+1]*1.8&&d[p]>70&&d[p+2]>70){screen.push({x:p/4%w,y:Math.floor(p/4/w)});mask.data[p]=mask.data[p+1]=mask.data[p+2]=mask.data[p+3]=255;d[p]=10;d[p+1]=14;d[p+2]=13;}d[p+3]=d[p+3]>160?255:0;}
+    for(let p=0;p<pixels.data.length;p+=4){const d=pixels.data;if(meta.screen&&d[p+3]>128&&d[p]>d[p+1]*1.8&&d[p+2]>d[p+1]*1.8&&d[p]>70&&d[p+2]>70){screen.push({x:p/4%w,y:Math.floor(p/4/w)});mask.data[p]=mask.data[p+1]=mask.data[p+2]=mask.data[p+3]=255;d[p]=10;d[p+1]=14;d[p+2]=13;}d[p+3]=d[p+3]>160?255:0;}
     ctx.putImageData(pixels,x,y);texture.add(index,0,x,y,w,h);frames.push({x,y,w,h});
     if(aperture){aperture.getContext('2d').putImageData(mask,x,y);aperture.add(view,0,x,y,w,h);}
     if(!phase)screenQuads.push(screen.length>=8?screenCorners(screen):null);

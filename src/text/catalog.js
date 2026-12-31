@@ -9,7 +9,7 @@ const format=(value,parameters)=>value.replace(/\{([A-Za-z0-9_]+)\}/g,(_,name)=>
 let current={version:TEXT_VERSION,entries:{}},projectId=null;
 let cloud=null;
 const previews=new Map(),listeners=new Set(),defaults=new Map();
-export const textLimit=id=>['ui.officeSign.name','ui.officeSign.service'].includes(id)?160:id?.startsWith('document.')?documentTextLimit(id):id?.startsWith('verb.')?24:id?.startsWith('dialogue.')?1000:id?.startsWith('variable.')||id?.startsWith('character.')?160:id?.startsWith('item.')?(id.endsWith('.name')?160:1000):id?.startsWith('scene.')?(id.endsWith('.name')?100:id.endsWith('.label')?160:1000):MAX_TEXT_LENGTH;
+export const textLimit=id=>id?.endsWith('.signText')?32:['ui.officeSign.name','ui.officeSign.service'].includes(id)?160:id?.startsWith('document.')?documentTextLimit(id):id?.startsWith('verb.')?24:id?.startsWith('dialogue.')?1000:id?.startsWith('variable.')||id?.startsWith('character.')?160:id?.startsWith('item.')?(id.endsWith('.name')?160:1000):id?.startsWith('scene.')?(id.endsWith('.name')?100:id.endsWith('.label')?160:1000):MAX_TEXT_LENGTH;
 const fallback=id=>defaults.get(id)?.value??(own(TEXT_SEED,id)?TEXT_SEED[id]:undefined);
 
 export function text(id,parameters={}){

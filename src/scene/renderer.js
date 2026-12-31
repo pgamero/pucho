@@ -11,6 +11,7 @@ import { lightModulation } from './light-math.js';
 import { lightQuad, pointInQuad } from './quad.js';
 import { assetVariant } from './assets.js';
 import {actorClip} from './actor-clips.js';
+import {isBanner,STREET_LAMP_IDS} from './display-model.js';
 
 export class SceneRenderer {
   constructor(scene) { this.scene=scene;this.objects=new Map();this.backgrounds=[];this.effects=[];this.weather=new SceneWeather(scene);this.lighting=new SceneLighting(scene);this.televisions=new TelevisionScreens(scene);this.officeSign=scene.officeSign=new OfficeSign(scene); }
@@ -59,6 +60,7 @@ export class SceneRenderer {
     const origin=variant.info.origins?.[view];obj.setOrigin(origin?.x??.5,origin?.y??1);obj.setTexture(variant.key,index);
     if(world)obj.setScale((e.flipX?-1:1)*scale*PROPS[prop].height*world.w/frame.w,scale*PROPS[prop].height*world.h/frame.h);
     else obj.setScale((e.flipX?-1:1)*scale*PROPS[prop].height/variant.info.maxHeight,scale*PROPS[prop].height/variant.info.maxHeight);
+    if(isBanner(e))obj.setScale(obj.scaleX*(e.displayWidth||PROPS[prop].height*PROPS[prop].screenAspect)/(PROPS[prop].height*PROPS[prop].screenAspect),obj.scaleY*(e.displayHeight||PROPS[prop].height)/PROPS[prop].height);
     obj.propInfo=variant.info;
   }
   bounds(e) {
@@ -88,7 +90,7 @@ export class SceneRenderer {
           else if(prop==='lamp'||prop==='radio')obj.setTint(Phaser.Display.Color.GetColor(255,248+Math.round(Math.sin(time*.003*e.animationSpeed)*7),231+Math.round(Math.sin(time*.003*e.animationSpeed)*20)));
           else if(prop==='plant')obj.x=e.x+Math.sin(time*.001*e.animationSpeed)*.5;
         }
-        if(['lamp','floor_lamp','ceiling_lamp'].includes(prop)&&e.states?.entries.some(s=>s.visual.powered!==undefined))obj.setTint(e.powered?0xffedbd:0x898b90);
+        if(['lamp','floor_lamp','ceiling_lamp',...STREET_LAMP_IDS].includes(prop)&&e.states?.entries.some(s=>s.visual.powered!==undefined))obj.setTint(e.powered?0xffedbd:0x898b90);
         continue;
       }
       if(e.kind==='light'){

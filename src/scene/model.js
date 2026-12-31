@@ -6,6 +6,7 @@ import {normalizeObjectStates} from '../game/object-states.js';
 import {text,textError} from '../text/catalog.js';
 import { DEFAULT_DESPACHO_CONFIG } from '../../sceneConfig.js';
 import { PROP_IDS } from './props.js';
+import {MEDIA_TYPES,SIGN_TEXTS,isBanner} from './display-model.js';
 import { validQuad, quadBounds } from './quad.js';
 import {normalizeInteractions} from '../game/interactions.js';
 import {normalizePickups} from '../game/pickups.js';
@@ -89,7 +90,7 @@ export function normalizeScene(input) {
   if(input.media!=null&&(!Array.isArray(input.media)||input.media.length>12))throw textError("error.model.maximo_doce_archivos_multimedia_por_escena");
   const mediaIds=new Set();let mediaSize=0;
   for(const m of input.media||[]){
-    if(!m||!identifier(m.id)||mediaIds.has(m.id)||!['image/webp','video/mp4','video/webm'].includes(m.type))throw textError("error.model.archivo_multimedia_de_tv_invalido");
+    if(!m||!identifier(m.id)||mediaIds.has(m.id)||!MEDIA_TYPES.includes(m.type))throw textError("error.model.archivo_multimedia_de_tv_invalido");
     const source=normalizeResourceSource(m,{types:[m.type],maxChars:34_000_000,maxBytes:25_500_000});
     mediaSize+=source.publication?Math.ceil(source.publication.bytes*4/3):m.src.length;mediaIds.add(m.id);cfg.media.push({id:m.id,label:str(m.label,text("dev.model.archivo_de_tv")),type:m.type,...source});
   }
@@ -114,6 +115,15 @@ export function normalizeScene(input) {
       falloff:choice(e.falloff,['inverse-square','linear','none'],'inverse-square'),referenceDistance:num(e.referenceDistance,60,4,400),rangeFeather:num(e.rangeFeather,.25,.01,.8),illuminate:boolean(e.illuminate,true)
       ,lightStyle:choice(e.lightStyle,['cone','halo','shaft','neon'], 'cone'),radius:num(e.radius,100,10,500),pulse:boolean(e.pulse,false),spread:num(e.spread,80,5,600)
     });
+  }
+  for(let i=0;i<cfg.entities.length;i++){
+    const row=cfg.entities[i],source=input.entities[i];
+    if(SIGN_TEXTS[row.propId]&&row.kind==='prop')row.signText=str(source.signText,text(SIGN_TEXTS[row.propId]),32);
+    if(source.mediaFit!==undefined)row.mediaFit=choice(source.mediaFit,['contain','cover','stretch'],'contain');
+    if(isBanner(row)){
+      if(source.displayWidth!==undefined)row.displayWidth=num(source.displayWidth,160,16,1000);
+      if(source.displayHeight!==undefined)row.displayHeight=num(source.displayHeight,160,16,660);
+    }
   }
   for(let i=0;i<cfg.entities.length;i++){const e=cfg.entities[i],value=input.entities[i].propState;if(e.kind==='prop'&&PROP_STATES[e.propId]&&(e.propId!=='telephone'||value!==undefined))e.propState=normalizePropState(e.propId,value??'closed');else if(value!==undefined)throw textError('error.propState.reference');}
   if (!Array.isArray(input.hotspots) || input.hotspots.length > 128) throw textError("error.model.maximo_128_hotspots_por_escena");

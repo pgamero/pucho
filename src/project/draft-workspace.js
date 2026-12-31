@@ -36,7 +36,7 @@ export class DraftWorkspace{
   async run(action){if(this.busy)throw textError('error.drafts.busy');this.busy=true;this.publish(this.state.status);try{return await action();}catch(e){this.publish(e.textId==='error.drafts.conflict'?'conflict':navigator.onLine===false?'offline':this.state.status,errorOf(e).textId);throw errorOf(e);}finally{this.busy=false;this.publish(this.state.status,this.state.errorId);}}
   async prepare(project){await prepareItemIcons(project.items);for(const cfg of project.scenes)await this.scene.assets.prepare(cfg);}
   async list(){const ctx=this.context(),rows=await ctx.adapter.drafts.list();this.guard(ctx);registerTextDefaults('draft-projects',rows.map(row=>({id:`project.${row.id}.name`,value:row.name})));return rows;}
-  async create(){return this.run(async()=>{if(this.active)throw textError('error.drafts.leaveFirst');const ctx=this.context(),project=await this.scene.travel.snapshot();encodeDraft(project);await this.prepare(project);this.guard(ctx);const result=await ctx.adapter.drafts.create(project,this.actor(),()=>this.guard(ctx));this.guard(ctx);return result;});}
+  async create(){await this.scene.editor.studio?.ensurePublished();return this.run(async()=>{if(this.active)throw textError('error.drafts.leaveFirst');const ctx=this.context(),project=await this.scene.travel.snapshot();encodeDraft(project);await this.prepare(project);this.guard(ctx);const result=await ctx.adapter.drafts.create(project,this.actor(),()=>this.guard(ctx));this.guard(ctx);return result;});}
   async join(id){return this.run(async()=>{
     if(this.active)throw textError('error.drafts.leaveFirst');const ctx=this.context(),incoming=await ctx.adapter.drafts.read(id);await this.prepare(incoming.project);this.guard(ctx);
     const s=this.scene;await s.travel.saveWorking();this.guard(ctx);
@@ -68,7 +68,7 @@ export class DraftWorkspace{
   async pulse(){if(!this.active||this.busy||!this.scene.devMode||document.hidden)return;const ctx=(()=>{try{return this.context();}catch{return null;}})();if(!ctx)return;for(const [key,row]of this.owned){try{const next=await ctx.adapter.drafts.renew(this.active.id,row,this.actor(),()=>this.guard(ctx));this.guard(ctx);this.owned.set(key,next);}catch{this.owned.delete(key);this.publish('pending','error.drafts.lease');}}}
   async localSnapshot(){await this.scene.travel.saveWorking();return this.scene.travel.snapshot();}
   async inspectLocal(){if(!this.active)return null;const ctx=this.context(),project=await this.localSnapshot(),hashes=await draftHashes(project);this.guard(ctx);return {project,sceneIds:project.scenes.filter(s=>hashes.scenes[s.id]!==this.bases.sceneHashes[s.id]).map(s=>s.id),catalog:hashes.catalog!==this.bases.catalogHash};}
-  async save(options={}){return this.run(async()=>{
+  async save(options={}){await this.scene.editor.studio?.ensurePublished();return this.run(async()=>{
     if(!this.active)throw textError('error.drafts.missing');const ctx=this.context(),local=await this.localSnapshot(),hashes=await draftHashes(local);this.guard(ctx);
     const selected=options.sceneIds?new Set(options.sceneIds):null;
     const scenes=Object.fromEntries(local.scenes.filter(s=>(!selected||selected.has(s.id))&&hashes.scenes[s.id]!==this.bases.sceneHashes[s.id]).map(s=>[s.id,s]));const catalog=options.catalog!==false&&hashes.catalog!==this.bases.catalogHash?catalogOf(local):null;

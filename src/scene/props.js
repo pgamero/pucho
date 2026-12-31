@@ -5,6 +5,18 @@ import { builtinSource, propSource, propArtSource, apertureSource } from '../pro
 import {PAPER_GEOMETRY} from './paper-geometry.js';
 // Turntables contain twelve independently drawn azimuths, not 2D transforms.
 export const PROPS = {
+  television_led:{labelRef:'dev.library.televisionLed',category:'Electrónica',height:100,source:'expansion-f/television_led-v1.png',defaultRotation:0,paletteLimit:24,screen:true,screenAspect:16/9,stabilizeHeight:true},
+  banner_square:{labelRef:'dev.library.bannerSquare',category:'Banners y pantallas',height:160,defaultRotation:0,screen:true,screenAspect:1,native:{type:'banner',shape:'rectangle',ratio:1}},
+  banner_landscape:{labelRef:'dev.library.bannerLandscape',category:'Banners y pantallas',height:160,defaultRotation:0,screen:true,screenAspect:16/9,native:{type:'banner',shape:'rectangle',ratio:16/9}},
+  banner_portrait:{labelRef:'dev.library.bannerPortrait',category:'Banners y pantallas',height:240,defaultRotation:0,screen:true,screenAspect:9/16,native:{type:'banner',shape:'rectangle',ratio:9/16}},
+  banner_circle:{labelRef:'dev.library.bannerCircle',category:'Banners y pantallas',height:160,defaultRotation:0,screen:true,screenAspect:1,native:{type:'banner',shape:'circle',ratio:1}},
+  banner_triangle:{labelRef:'dev.library.bannerTriangle',category:'Banners y pantallas',height:160,defaultRotation:0,screen:true,screenAspect:1,native:{type:'banner',shape:'triangle',ratio:1}},
+  sign_stop:{labelRef:'dev.library.signStop',category:'Señalización vial',height:235,depthMode:'y',defaultRotation:0,native:{type:'sign',shape:'octagon',ratio:.30,design:'stop'}},
+  sign_no_parking:{labelRef:'dev.library.signNoParking',category:'Señalización vial',height:235,depthMode:'y',defaultRotation:0,native:{type:'sign',shape:'circle',ratio:.30,design:'noParking'}},
+  sign_no_entry:{labelRef:'dev.library.signNoEntry',category:'Señalización vial',height:235,depthMode:'y',defaultRotation:0,native:{type:'sign',shape:'circle',ratio:.30,design:'noEntry'}},
+  sign_speed_40:{labelRef:'dev.library.signSpeed',category:'Señalización vial',height:235,depthMode:'y',defaultRotation:0,native:{type:'sign',shape:'circle',ratio:.30,design:'speed'}},
+  street_lamp_high:{labelRef:'dev.library.streetLampHigh',category:'Iluminación',height:440,depthMode:'y',source:'expansion-f/street_lamp_high-v1.png',defaultRotation:0,paletteLimit:24,stabilizeHeight:true},
+  street_lamp_medium:{labelRef:'dev.library.streetLampMedium',category:'Iluminación',height:290,depthMode:'y',source:'expansion-f/street_lamp_medium-v1.png',defaultRotation:0,paletteLimit:24,stabilizeHeight:true},
   desk_shabby:{labelRef:'dev.library.deskShabby',category:'Escritorios',height:125,depthMode:'y',source:'expansion-e/desk_shabby-v1.png',defaultRotation:0,chromaKey:true,paletteLimit:24},
   desk_executive:{labelRef:'dev.library.deskExecutive',category:'Escritorios',height:140,depthMode:'y',source:'expansion-e/desk_executive-v1.png',defaultRotation:0,chromaKey:true,paletteLimit:24},
   chair_plain:{labelRef:'dev.library.chairPlain',category:'Asientos',height:130,depthMode:'y',source:'expansion-e/chair_plain-v1.png',defaultRotation:0,chromaKey:true,paletteLimit:24},
@@ -25,7 +37,7 @@ export const PROPS = {
   mate:{labelRef:"dev.library.mate",category:'Argentinos',height:38},
   thermos:{labelRef:"dev.library.thermos",category:'Argentinos',height:75},
   coffee:{labelRef:"dev.library.coffee",category:'Utilería',height:28},
-  television:{labelRef:"dev.library.television",category:'Electrónica',height:145,motion:'television'},
+  television:{labelRef:"dev.library.television",category:'Electrónica',height:145,motion:'television',screen:true,screenAspect:4/3},
   ammo_box:{labelRef:"dev.library.ammo_box",category:'Objetos de caso',height:28},
   pesos:{labelRef:"dev.library.pesos",category:'Argentinos',height:22},
   dni:{labelRef:"dev.library.dni",category:'Documentos',height:18},
@@ -71,13 +83,13 @@ export function detailLevel(entity,scene,id) {
 export function preloadProps(scene) {
   const packing=new URLSearchParams(location.search).has('pack-art');
   if(packing)scene.load.image('brass-key-fallback',builtinSource('key'));
-  if(packing)for(const id of packingIds())scene.load.image('prop-source-'+id,propArtSource(id,PROPS[id].source));
-  else{scene.load.json('prop-atlas-manifest',builtinSource('props-manifest'));for(const id of PROP_IDS)scene.load.image('prop-'+id,propSource(id));scene.load.image('prop-television-aperture',apertureSource());}
+  if(packing){for(const id of packingIds())if(!PROPS[id].native)scene.load.image('prop-source-'+id,propArtSource(id,PROPS[id].source));}
+  else{scene.load.json('prop-atlas-manifest',builtinSource('props-manifest'));for(const id of PROP_IDS){scene.load.image('prop-'+id,propSource(id));if(PROPS[id].screen||PROPS[id].native?.type==='sign')scene.load.image(`prop-${id}-aperture`,apertureSource(128,id));}}
 }
 function registerTexture(scene,key,info){const texture=scene.textures.get(key);info.frames.forEach((f,i)=>texture.add(i,0,f.x,f.y,f.w,f.h));}
 export function registerPropFrames(scene){
   const map=new Map(),manifest=scene.cache.json.get('prop-atlas-manifest');scene.propVariants=new Map();scene.propLoads=new Map();
-  for(const id of manifest?PROP_IDS:packingIds()){const info=manifest?.[id]||bakeProp(scene,id,PROPS[id]);if(manifest){registerTexture(scene,'prop-'+id,info);if(id==='television')registerTexture(scene,'prop-television-aperture',info);}map.set(id,info);scene.propVariants.set(id+'-128',info);}
+  for(const id of manifest?PROP_IDS:packingIds()){const info=manifest?.[id]||bakeProp(scene,id,PROPS[id]);if(manifest){registerTexture(scene,'prop-'+id,info);if(PROPS[id].screen||PROPS[id].native?.type==='sign')registerTexture(scene,`prop-${id}-aperture`,info);}map.set(id,info);scene.propVariants.set(id+'-128',info);}
   return map;
 }
 export function propVariant(scene,id,level){
@@ -85,7 +97,7 @@ export function propVariant(scene,id,level){
   if(info)return {key,info};
   if(!scene.propLoads.has(cache)){
     const metadata=scene.propFrames.get(id).variants?.[level];
-    if(metadata){const pending=(async()=>{const image=new Image();image.src=propSource(id,level);await image.decode();scene.textures.addImage(key,image);registerTexture(scene,key,metadata);if(id==='television'){const mask=new Image();mask.src=apertureSource(level);await mask.decode();scene.textures.addImage(key+'-aperture',mask);registerTexture(scene,key+'-aperture',metadata);}scene.propVariants.set(cache,metadata);})().catch(error=>console.warn('No se pudo cargar detalle',cache,error));scene.propLoads.set(cache,pending);}
+    if(metadata){const pending=(async()=>{const image=new Image();image.src=propSource(id,level);await image.decode();scene.textures.addImage(key,image);registerTexture(scene,key,metadata);if(PROPS[id].screen||PROPS[id].native?.type==='sign'){const mask=new Image();mask.src=apertureSource(level,id);await mask.decode();scene.textures.addImage(key+'-aperture',mask);registerTexture(scene,key+'-aperture',metadata);}scene.propVariants.set(cache,metadata);})().catch(error=>console.warn('No se pudo cargar detalle',cache,error));scene.propLoads.set(cache,pending);}
   }
   return {key:'prop-'+id,info:scene.propFrames.get(id)};
 }

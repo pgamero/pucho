@@ -4,6 +4,7 @@ import {createTextTransport} from '../text/cloud-transport.js';
 import {createProgressTransport} from '../game/cloud-progress-transport.js';
 import {createDraftTransport} from '../project/draft-transport.js';
 import {createReleaseTransport} from '../project/release-transport.js';
+import {createStudioTransport} from '../project/studio-transport.js';
 export const FIREBASE_SDK_VERSION='13.5.1';
 export async function createFirebaseAdapter(environment){
   const base=new URL('../../vendor/firebase/',import.meta.url);
@@ -20,6 +21,8 @@ export async function createFirebaseAdapter(environment){
     progress:createProgressTransport(db,dbSDK),
     drafts:createDraftTransport(db,dbSDK),
     releases:createReleaseTransport(db,dbSDK),
+    studio:createStudioTransport(db,dbSDK),
+    idToken:()=>auth.currentUser?.getIdToken(),
     observe:(callback,error)=>authSDK.onIdTokenChanged(auth,callback,error),
     observeRole(user,callback,error){offRole?.();offRole=dbSDK.onSnapshot(dbSDK.doc(db,'developers',user.uid),{includeMetadataChanges:true},snap=>callback(snap.exists()?snap.data():null,!snap.metadata.fromCache&&!snap.metadata.hasPendingWrites),error);return ()=>{offRole?.();offRole=null;};},
     google:()=>authSDK.signInWithPopup(auth,provider),

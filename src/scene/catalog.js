@@ -5,7 +5,7 @@ export const CATALOG = [
   {id:'pucho-demo',category:'NPC',labelRef:"dev.library.pucho_demo",kind:'actor',assetId:'pucho',scale:1,perspective:true,depthMode:'y'},
   {id:'don-americo',npcId:'don_americo',category:'NPC',labelRef:'dev.library.donAmerico',kind:'actor',scale:1,perspective:true,depthMode:'y'},
   {id:'canillita',npcId:'canillita',category:'NPC',labelRef:'dev.library.canillita',kind:'actor',scale:1,perspective:true,depthMode:'y'},
-  ...Object.entries(PROPS).map(([id,p])=>({id,category:p.category,labelRef:p.labelRef,kind:'prop',propId:id,depthMode:p.depthMode||(['cabinet','chair','plant'].includes(id)?'y':'front'),y:p.placementY,rotation:p.defaultRotation??30})),
+  ...Object.entries(PROPS).map(([id,p])=>({id,category:p.category,labelRef:p.labelRef,kind:'prop',propId:id,...(p.screen&&id!=='television'?{powered:true}:{}),depthMode:p.depthMode||(['cabinet','chair','plant'].includes(id)?'y':'front'),y:p.placementY,rotation:p.defaultRotation??30})),
   {id:'smoke',category:'Partículas',labelRef:"dev.library.smoke",kind:'smoke',opacity:.5,color:'#b5b6ad',rate:12},
   {id:'steam',category:'Partículas',labelRef:"dev.library.steam",kind:'steam',opacity:.4,color:'#e5ddd0',rate:14,speed:20,lifetime:2},
   {id:'dust',category:'Partículas',labelRef:"dev.library.dust",kind:'dust',color:'#dcc99a',rate:8,speed:8,spread:180},
@@ -23,6 +23,9 @@ export const CATALOG = [
 
 for(const template of CATALOG)Object.defineProperty(template,'label',{enumerable:true,get:()=>text(template.labelRef)});
 export const CATEGORY_REFS=Object.freeze({
+  'Banners y pantallas':'dev.category.displays',
+  'Señalización vial':'dev.category.traffic',
+  'Biblioteca compartida':'dev.studio.category',
   'Escritorios':'dev.category.escritorios',
   'Asientos':'dev.category.asientos',
   'Calle':'dev.category.calle',

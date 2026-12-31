@@ -1,3 +1,6 @@
+import {StudioService} from '../project/studio-service.js';
+import {isScreen,isBanner,displayFit,SIGN_TEXTS,MEDIA_TYPES} from '../scene/display-model.js';
+import {StudioTools,studioThumbnail} from './studio-tools.js';
 import {mountExpansionD} from './expansion-d-fields.js';
 import {prepareTelephone,duplicateAttachments} from '../game/expansion-d-templates.js';
 import {SequenceTools} from './sequence-tools.js';
@@ -45,7 +48,7 @@ import {pickupFor} from '../game/pickups.js';
 import {interactionTarget,removeObjectInteractions,duplicateObjectInteractions} from '../game/interactions.js';
 import {text,textEntry,setTextCatalog,bindText,textError,hasText} from '../text/catalog.js';
 import { BEHAVIOR_RESPONSES } from '../game/responses.js';
-import { sceneTextId } from '../text/scene-texts.js';
+import { sceneTextId,sceneText } from '../text/scene-texts.js';
 import { saveProjectText } from '../storage/texts.js';
 import { activeProjectId } from '../storage/projects.js';
 import {storageScope} from '../storage/database.js';
@@ -73,6 +76,7 @@ export class SceneEditor {
     this.drafts=new DraftWorkspace(scene);this.draftTools=new DraftTools(this,this.drafts);this.drafts.start();
     this.publisher=new ReleasePublisher(this);this.releaseTools=new ReleaseTools(this,this.publisher);
     this.sequenceTools=new SequenceTools(this);this.temporalTools=new TemporalTools(this);this.conversationTools=new ConversationTools(this);this.actorClipTools=new ActorClipTools(this);
+    this.studio=new StudioService(this);this.studioTools=new StudioTools(this);
     this.textButton($('scene-name'),sceneTextId(scene.cfg.id,'scene',null,'name'),false);
     this.offAccess=accessSession.subscribe(state=>{if(!state.canDevelop&&this.scene.devMode)this.revokeAccess();});
   }
@@ -161,6 +165,7 @@ export class SceneEditor {
     this.on($('catalog-add'), 'click', () => this.run(async () => {
       if (!this.editable()) return;
       const template = this.templates().find(t => t.id === $('catalog-item').value); if (!template) return;
+      if(template.libraryId){await this.studio.place(template.libraryId);return;}
       const id = uid('entity');
       await this.commit(cfg => { const states=propStateDefinitions(template.propId),npc=instantiateNpc(cfg,template.npcId,id,uid);cfg.entities.push({ ...template,...(states?{states}:{}),...npc, resolution:$('catalog-detail-auto').checked?0:DETAIL_LEVELS[Number($('catalog-resolution').value)], id, x: 576, y: template.y || 550, layer: this.layer });if(template.propId==='telephone')prepareTelephone(cfg,id,uid); });
       this.selected = id; this.render();
@@ -259,12 +264,13 @@ export class SceneEditor {
         if (background) cfg.layers[this.layer].assetId = asset.id;
         else cfg.entities.push({ id, kind: this.layer === 2 ? 'actor' : 'image', label: asset.label, assetId: asset.id, resolution:$('catalog-detail-auto').checked?0:DETAIL_LEVELS[Number($('catalog-resolution').value)], layer: this.layer, x: 576, y: 550 });
       });
+      const placed=this.scene.cfg.assets.find(a=>a.id===asset.id),entity=this.scene.cfg.entities.find(e=>e.id===id);await this.studio.remember(placed,background?'background':this.layer===2?'npc':asset.kind,entity||{});
       if (!background) this.selected = id;
       this.render();
     });
   }
   templates() {
-    return [...CATALOG.filter(t => this.layer === 2 ? t.kind === 'actor' : t.kind !== 'actor'), ...this.scene.cfg.assets.map(a => ({ id: a.id, category: 'Mis imágenes', label: a.label,labelRef:sceneTextId(this.scene.cfg.id,'asset',a.id,'label'), assetId: a.id, kind: this.layer === 2 ? 'actor' : 'image' }))];
+    return [...CATALOG.filter(t => this.layer === 2 ? t.kind === 'actor' : t.kind !== 'actor'),...(this.studio?.templates(this.layer)||[]), ...this.scene.cfg.assets.map(a => ({ id: a.id, category: 'Mis imágenes', label: a.label,labelRef:sceneTextId(this.scene.cfg.id,'asset',a.id,'label'), assetId: a.id, kind: this.layer === 2 ? 'actor' : 'image' }))];
   }
   renderCatalog() {
     const templates = this.templates(), categories = ['Todas',...new Set(templates.map(t => t.category))], previous = $('catalog-category').value,selected=$('catalog-item').value;
@@ -281,7 +287,7 @@ export class SceneEditor {
       const t=this.templates().find(t=>t.id===option.value),button=document.createElement('button');button.type='button';button.className='catalog-tile';button.classList.toggle('selected',selected===t.id);button.setAttribute('aria-pressed',String(selected===t.id));setTextAttribute(button,'title',ref(t.labelRef));
       const thumb=document.createElement('span');thumb.className='catalog-thumb';
       const prop=propOf(t),textureKey=prop?`prop-${prop}`:t.assetId;
-      if(t.npcId){npcThumbnail(t.npcId,thumb);}else if(textureKey&&this.scene.textures.exists(textureKey)){
+      if(t.libraryId){studioThumbnail(t.row,thumb);}else if(t.npcId){npcThumbnail(t.npcId,thumb);}else if(textureKey&&this.scene.textures.exists(textureKey)){
         const canvas=document.createElement('canvas');canvas.width=canvas.height=112;const ctx=canvas.getContext('2d');ctx.imageSmoothingEnabled=false;
         const texture=this.scene.textures.get(textureKey),frame=texture.get(prop?1:t.assetId==='pucho'?0:'__BASE');const scale=Math.min(100/frame.cutWidth,104/frame.cutHeight);
         ctx.drawImage(frame.source.image,frame.cutX,frame.cutY,frame.cutWidth,frame.cutHeight,(112-frame.cutWidth*scale)/2,(112-frame.cutHeight*scale)/2,frame.cutWidth*scale,frame.cutHeight*scale);thumb.append(canvas);
@@ -352,7 +358,7 @@ export class SceneEditor {
     if (!pucho) add(ref("dev.editor.nombre"), 'label', { maxLength: 160,wide:true });
     add(ref("dev.editor.x"), 'x', { min: 0, max: 1151 }); add(pucho ? ref("dev.editor.y_de_los_pies") : ref("dev.editor.y"), 'y', { min: 0, max: 661 });
     if(hs||e)this.interactionTools.mount(root,hs?'hotspot':'entity',hs||e);
-    this.actorClipTools?.mount(root,e,asset);
+    this.actorClipTools?.mount(root,e,asset);this.studioTools?.mount(root,e,asset);
     if(hs||e)this.itemTools.mount(root,hs?'hotspot':'entity',hs||e);
     if (hs) {
       group=fieldGroup(root,ref("dev.editor.area_de_interaccion"));
@@ -400,17 +406,23 @@ export class SceneEditor {
       if((prop&&prop!=='television'&&PROPS[prop].motion)||asset?.kind==='sheet'||PARTICLE_KINDS.includes(e.kind)){
         group=fieldGroup(root,ref("dev.editor.animacion"));add(['fan','ceiling_fan'].includes(prop)?ref("dev.editor.encendido"):ref("dev.editor.animado"),'animated');add(ref("dev.editor.velocidad"),'animationSpeed',{min:.1,max:4,step:.1});
       }
-      if(prop==='television'){
-        group=fieldGroup(root,ref("dev.editor.pantalla_del_televisor"));add(ref("dev.editor.encendido"),'powered');add(ref("dev.editor.senal"),'tvSource',{choices:[['test-pattern',ref("dev.editor.carta_de_ajuste")],['static',ref("dev.editor.ruido_sin_senal")],['file',ref("dev.editor.archivo_local")],['youtube',ref('dev.provider.youtube')]]});
+      if(isScreen(e)){
+        group=fieldGroup(root,ref(isBanner(e)?'dev.display.title':"dev.editor.pantalla_del_televisor"));add(ref("dev.editor.encendido"),'powered');add(ref("dev.editor.senal"),'tvSource',{choices:[['test-pattern',ref("dev.editor.carta_de_ajuste")],['static',ref("dev.editor.ruido_sin_senal")],['file',ref("dev.editor.archivo_local")],['youtube',ref('dev.provider.youtube')]]});
+        const patch=values=>this.run(()=>this.editable()&&!e.locked&&this.commit(c=>Object.assign(c.entities.find(o=>o.id===e.id),values)));
+        field(group,ref('dev.display.fit'),displayFit(e),mediaFit=>patch({mediaFit}),{wide:true,choices:[['contain',ref('dev.display.contain')],['cover',ref('dev.display.cover')],['stretch',ref('dev.display.stretch')]]});
+        if(isBanner(e)){field(group,ref('dev.display.width'),e.displayWidth||PROPS[prop].height*PROPS[prop].screenAspect,displayWidth=>patch({displayWidth}),{min:16,max:1000});field(group,ref('dev.display.height'),e.displayHeight||PROPS[prop].height,displayHeight=>patch({displayHeight}),{min:16,max:660});}
         if(e.tvSource==='file'){
+          const shared=document.createElement('select');shared.append(textOption(ref('dev.studio.chooseMedia'),''),...(this.studioTools?.mediaOptions()||[]));const sharedLabel=document.createElement('label');sharedLabel.className='field-wide';setText(sharedLabel,ref('dev.studio.media'));sharedLabel.append(shared);group.append(sharedLabel);shared.onchange=()=>{const row=this.studio.rows.find(r=>'shared_'+r.id===shared.value);if(row)this.run(()=>this.studioTools.useMedia(row,e.id));};
           add(ref("dev.editor.archivo"),'tvMediaId',{choices:[['',ref("dev.editor.sin_archivo")],...cfg.media.map(m=>[m.id,ref(sceneTextId(cfg.id,'media',m.id,'label'))])]});
-          const label=document.createElement('label');label.className='file-button field-wide';setText(label,ref("dev.editor.cargar_webp_animado_mp4"));const input=document.createElement('input');input.type='file';input.accept='image/webp,video/mp4,video/webm';label.append(input);group.append(label);
-          input.addEventListener('change',()=>{const file=input.files[0];input.value='';if(file)this.run(async()=>{if(!this.editable()||e.locked)return;const media=await importTelevisionMedia(file);await this.commit(c=>{c.media.push(media);const tv=c.entities.find(o=>o.id===e.id);tv.tvMediaId=media.id;tv.tvSource='file';tv.powered=true;});});});
+          const label=document.createElement('label');label.className='file-button field-wide';setText(label,ref("dev.editor.cargar_webp_animado_mp4"));const input=document.createElement('input');input.type='file';input.accept=MEDIA_TYPES.join(',');label.append(input);group.append(label);
+          input.addEventListener('change',()=>{const file=input.files[0];input.value='';if(file)this.run(async()=>{if(!this.editable()||e.locked)return;const media=await importTelevisionMedia(file);await this.commit(c=>{c.media.push(media);const tv=c.entities.find(o=>o.id===e.id);tv.tvMediaId=media.id;tv.tvSource='file';tv.powered=true;});await this.studio.remember(this.scene.cfg.media.find(m=>m.id===media.id),'media');});});
         }
         if(e.tvSource==='youtube')field(group,ref("dev.editor.enlace_o_id_de_youtube"),e.tvYoutube,v=>this.run(()=>{if(!this.editable()||e.locked)return;if(v&&!youtubeId(v))throw textError("error.editor.el_enlace_de_youtube_no_es_valido");return this.commit(c=>{c.entities.find(o=>o.id===e.id).tvYoutube=v;});}),{wide:true,maxLength:400});
         const play=document.createElement('button');play.className='field-wide';setText(play,ref("dev.editor.reanudar_reproduccion"));play.addEventListener('click',()=>this.scene.renderer.televisions.resume(e.id));group.append(play);
         const note=document.createElement('p');note.className='dev-hint field-wide';setText(note,ref("dev.editor.los_archivos_viajan_en_el_json_youtube_requiere_internet_y_que_el_video_permit"));group.append(note);
+        const formats=document.createElement('p');formats.className='dev-hint field-wide';setText(formats,ref('dev.display.hint'));group.append(formats);
       }
+      if(SIGN_TEXTS[prop]){group=fieldGroup(root,ref('dev.sign.title'));const id=sceneTextId(cfg.id,'entity',e.id,'signText'),input=field(group,ref('dev.sign.content'),sceneText(cfg,'entity',e.id,'signText'),v=>this.run(()=>this.editable()&&!e.locked&&this.editText(id,v)),{wide:true,maxLength:32});this.textButton(input,id);}
       if (e.kind === 'light') {
         group=fieldGroup(root,ref("dev.editor.iluminacion"));add(ref("dev.editor.tipo"),'lightStyle',{choices:[['cone',ref("dev.editor.cono")],['halo',ref("dev.editor.halo")],['shaft',ref("dev.editor.haz_de_ventana")],['neon',ref("dev.editor.neon")]]});add(ref("dev.editor.color"),'color',{type:'color'});
         if(e.lightStyle==='halo')add(ref("dev.editor.radio"),'radius',{min:10,max:500});
@@ -524,7 +536,8 @@ export class SceneEditor {
     this.gizmos.draw(g);
     if (this.layer === 2) g.lineStyle(1, 0x70f0e1, 0.6).lineBetween(0, cfg.perspective.farY, 1152, cfg.perspective.farY).lineBetween(0, cfg.perspective.nearY, 1152, cfg.perspective.nearY);
   }
-  destroy() { this.sequenceTools.destroy();this.temporalTools.destroy();this.conversationTools.destroy();this.actorClipTools.destroy();this.offAccess?.();this.publisher.stop();this.releaseTools.dispose();this.drafts.stop();this.draftTools.dispose();this.resourceTools.destroy();this.entranceMarkers.destroy();this.connectionsTools.destroy();this.documentTools.destroy();this.itemTools.destroy();this.interactionTools.destroy();this.variableTools.destroy();this.devTextPencils.destroy();this.inlineTexts.destroy();this.textTools.destroy();this.abort.abort(); this.graphics.destroy(); }
+  destroy() { this.studioTools.destroy();this.studio.destroy();this.sequenceTools.destroy();this.temporalTools.destroy();this.conversationTools.destroy();this.actorClipTools.destroy();this.offAccess?.();this.publisher.stop();this.releaseTools.dispose();this.drafts.stop();this.draftTools.dispose();this.resourceTools.destroy();this.entranceMarkers.destroy();this.connectionsTools.destroy();this.documentTools.destroy();this.itemTools.destroy();this.interactionTools.destroy();this.variableTools.destroy();this.devTextPencils.destroy();this.inlineTexts.destroy();this.textTools.destroy();this.abort.abort(); this.graphics.destroy(); }
 }
 import { gameState, updateActionBar } from '../../state.js';
 function gameHoverClear() { gameState.hoveredTarget = '';gameState.hoveredTextId=''; updateActionBar(); }
+

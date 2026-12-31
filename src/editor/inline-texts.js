@@ -47,6 +47,7 @@ export class InlineTexts {
       targets.push({id:scene.speech.shown.id,node:{textContent:scene.dialogText.text},anchor:{getBoundingClientRect:()=>{const r=scene.game.canvas.getBoundingClientRect(),b=scene.dialogText.getBounds();return {right:r.left+b.right*r.width/1152,top:r.top+b.top*r.height/662};}}});
     }
     if(!this.finalPreview){
+      for(const entry of scene.renderer.televisions.entries.values())if(entry.labelId&&!entry.outer.hidden)targets.push({id:entry.labelId,node:{textContent:text(entry.labelId)},anchor:entry.plane});
       const signs=[...(scene.officeSign?.texts||[])].filter(([,node])=>node.visible);
       for(const[index,[id,node]]of signs.entries())targets.push({id,node:{textContent:node.text},anchor:{getBoundingClientRect:()=>{const r=scene.game.canvas.getBoundingClientRect(),b=node.getBounds(),first=signs[0][1].getBounds();return{right:r.left+b.right*r.width/1152,top:Math.max(r.top+b.top*r.height/662,r.top+first.top*r.height/662+index*32)};}}});
     }

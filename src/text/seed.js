@@ -1,6 +1,8 @@
 import {EXPANSION_D_TEXTS} from './expansion-d-seed.js';
+import {STUDIO_TEXTS} from './studio-seed.js';
 import {TOPICS_TEXTS} from './topics-seed.js';
 import {EXPANSION_E_TEXTS} from './expansion-e-seed.js';
+import {EXPANSION_F_TEXTS} from './expansion-f-seed.js';
 import {SEQUENCES_TEXTS} from './sequences-seed.js';
 import {RESOURCES_TEXTS} from './resources-seed.js';
 import {EXPANSION_C_TEXTS} from './expansion-c-seed.js';
@@ -25,9 +27,11 @@ import {INTERACTIONS_TEXT_SEED} from './interactions-seed.js';
 import {ITEMS_TEXT_SEED} from './items-seed.js';
 // Shared defaults. Coverage is tracked in TEXTOS-COBERTURA.md.
 export const TEXT_SEED = Object.freeze({
+  ...STUDIO_TEXTS,
   'ui.system.controls':'Controles del sistema',
   ...TOPICS_TEXTS,
   ...EXPANSION_E_TEXTS,
+  ...EXPANSION_F_TEXTS,
   ...SEQUENCES_TEXTS,
   ...EXPANSION_D_TEXTS,
   ...RESOURCES_TEXTS,

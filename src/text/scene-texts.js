@@ -8,7 +8,7 @@ import {sequenceTextId} from '../game/sequence-model.js';
 export const sceneTextId=(sceneId,kind,objectId,field)=>kind==='scene'?`scene.${sceneId}.name`:`scene.${sceneId}.${kind}.${objectId}.${field}`;
 export function sceneTextFields(cfg){
   const fields=[{kind:'scene',objectId:null,field:'name',target:cfg}];
-  for(const [collection,kind,keys] of [['hotspots','hotspot',['label','description']],['entities','entity',['label']],['assets','asset',['label']],['media','media',['label']]])
+  for(const [collection,kind,keys] of [['hotspots','hotspot',['label','description']],['entities','entity',['label','signText']],['assets','asset',['label']],['media','media',['label']]])
     for(const target of cfg[collection]||[])for(const field of keys)if(typeof target[field]==='string')fields.push({kind,objectId:target.id,field,target});
   for(const target of cfg.entrances?.entries||[])fields.push({kind:'entrance',objectId:target.id,field:'label',target});
   for(const target of cfg.interactions?.lines||[])fields.push({kind:'line',objectId:target.id,field:'value',target});

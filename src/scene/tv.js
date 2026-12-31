@@ -1,4 +1,6 @@
-import { directionIndex, propOf } from './props.js';
+import { directionIndex, propOf,PROPS } from './props.js';
+import {isScreen,isBanner,displayFit,SIGN_TEXTS} from './display-model.js';
+import {sceneText,sceneTextId} from '../text/scene-texts.js';
 import { quadHomography, cssMatrix, youtubeEmbed, youtubeId } from './tv-math.js';
 import { paintSpriteMask } from './sprite-mask.js';
 import {bindTextAttribute} from '../text/catalog.js';
@@ -6,6 +8,7 @@ import {bindTextAttribute} from '../text/catalog.js';
 export class TelevisionScreens {
   constructor(scene) {
     this.scene = scene; this.entries = new Map(); this.abort = new AbortController();
+    this.fontEpoch=0;document.fonts?.load('bold 24px "Pucho Typewriter"').then(()=>this.fontEpoch++).catch(()=>{});
     this.root = document.createElement('div'); this.root.id = 'tv-media-layer';
     document.getElementById('phaser-container').append(this.root);
     window.addEventListener('pointerdown', () => this.resume(), { signal: this.abort.signal });
@@ -21,7 +24,10 @@ export class TelevisionScreens {
   create(entity, signature) {
     const outer = document.createElement('div'); outer.className = 'tv-screen-mask';
     const plane = document.createElement('div'); plane.className = 'tv-screen'; outer.append(plane);
-    const entry = { outer, plane, signature, lastMask: -Infinity };
+    const entry = { outer, plane, signature, lastMask: -Infinity };outer.dataset.entityId=entity.id;
+    const prop=propOf(entity);entry.sign=!!SIGN_TEXTS[prop];
+    if(isBanner(entity))plane.style.clipPath=prop==='banner_circle'?'circle(50% at 50% 50%)':prop==='banner_triangle'?'polygon(50% 0,100% 100%,0 100%)':'none';
+    if(entry.sign){plane.style.background='transparent';const canvas=document.createElement('canvas');canvas.width=canvas.height=64;canvas.setAttribute('role','img');entry.labelId=sceneTextId(this.scene.cfg.id,'entity',entity.id,'signText');bindTextAttribute(canvas,'aria-label',entry.labelId);plane.append(canvas);entry.canvas=canvas;this.root.append(outer);return entry;}
     const media = this.scene.cfg.media.find(m => m.id === entity.tvMediaId);
     entry.mediaSource=media?.src;
     const data=media?.publication?this.scene.assets.mediaBytes.get(media.id):null;
@@ -29,52 +35,67 @@ export class TelevisionScreens {
     if (entity.tvSource === 'file' && media) {
       if (media.type.startsWith('video/')) {
         const video = document.createElement('video'); video.src = source; video.muted = true; video.loop = true; video.autoplay = true; video.playsInline = true; video.preload = 'auto';
-        video.setAttribute('playsinline', ''); video.setAttribute('muted', ''); bindTextAttribute(video,'aria-label','ui.tv.content');
+        video.setAttribute('playsinline', ''); video.setAttribute('muted', ''); bindTextAttribute(video,'aria-label',isBanner(entity)?'ui.display.content':'ui.tv.content');
         plane.append(video); entry.video = video; video.play().catch(() => {});
       } else { const image = document.createElement('img'); image.src = source; image.alt = ''; plane.append(image); entry.image = image; }
     } else if (entity.tvSource === 'youtube' && youtubeId(entity.tvYoutube)) {
       const iframe = document.createElement('iframe'); iframe.src = youtubeEmbed(youtubeId(entity.tvYoutube), location.origin);
-      iframe.width = '512'; iframe.height = '384'; bindTextAttribute(iframe,'title','ui.tv.video'); iframe.allow = 'autoplay; encrypted-media; picture-in-picture'; iframe.referrerPolicy = 'strict-origin-when-cross-origin'; iframe.loading = 'lazy';
+      iframe.width = '512'; iframe.height = '384'; bindTextAttribute(iframe,'title',isBanner(entity)?'ui.display.video':'ui.tv.video'); iframe.allow = 'autoplay; encrypted-media; picture-in-picture'; iframe.referrerPolicy = 'strict-origin-when-cross-origin'; iframe.loading = 'lazy';if(isBanner(entity))iframe.style.pointerEvents='none';
       plane.append(iframe); entry.iframe = iframe;
     } else {
       const canvas = document.createElement('canvas'); canvas.width = 96; canvas.height = 72; plane.append(canvas); entry.canvas = canvas;
     }
-    const glass = document.createElement('div'); glass.className = 'tv-glass'; plane.append(glass);
+    if(!isBanner(entity)){const glass = document.createElement('div'); glass.className = 'tv-glass';plane.dataset.glass=prop==='television'?'crt':'flat';plane.append(glass);}
     this.root.append(outer); return entry;
   }
   update(time) {
     const s = this.scene, wanted = new Set();
     const canvas = s.game.canvas.getBoundingClientRect(), parent = this.root.parentElement.getBoundingClientRect();
-    for (const e of s.cfg.entities.map(e=>s.effectiveEntity(e)).filter(e => propOf(e) === 'television')) {
+    for (const e of s.cfg.entities.map(e=>s.effectiveEntity(e)).filter(e => isScreen(e)||SIGN_TEXTS[propOf(e)])) {
       wanted.add(e.id); const object = s.renderer.objects.get(e.id);
-      const quad = (object?.propInfo||s.propFrames.get('television')).screenQuads[directionIndex(e.rotation)];
+      const prop=propOf(e),meta=PROPS[prop],sign=!!SIGN_TEXTS[prop],quad=(object?.propInfo||s.propFrames.get(prop)).screenQuads[directionIndex(e.rotation)];
       let entry = this.entries.get(e.id);
       const media=s.cfg.media.find(m=>m.id===e.tvMediaId);
-      const signature = JSON.stringify([e.tvSource, e.tvMediaId, e.tvYoutube]);
-      if (!e.powered || !object?.visible || !quad) { if (entry) { if(!entry.outer.hidden)this.pause(entry);entry.outer.hidden = true; } continue; }
+      const signature = JSON.stringify([s.cfg.id,prop,e.tvSource,e.tvMediaId,e.tvYoutube]);
+      if (document.hidden||!sign&&!e.powered || !object?.visible || !quad) { if (entry) { if(!entry.outer.hidden)this.pause(entry);entry.outer.hidden = true; } continue; }
       if (!entry || entry.signature !== signature||entry.mediaSource!==media?.src) { if (entry) this.remove(e.id); entry = this.create(e, signature); this.entries.set(e.id, entry); }
-      const wasHidden = entry.outer.hidden; entry.outer.hidden = false; if (wasHidden) entry.video?.play().catch(() => {});
+      const wasHidden = entry.outer.hidden; entry.outer.hidden = false; if (wasHidden)this.resume(e.id);
       const matrix = object.getWorldTransformMatrix();
       const world = quad.map(p => matrix.transformPoint(p.x - object.displayOriginX, p.y - object.displayOriginY));
       const points = world.map(p => ({ x: canvas.left - parent.left + p.x * canvas.width / 1152, y: canvas.top - parent.top + p.y * canvas.height / 662 }));
-      const h = quadHomography(points); if (!h) { entry.outer.hidden = true; continue; }
+      const aspect=sign?1:meta.screenAspect*(isBanner(e)?(e.displayWidth||meta.height*meta.screenAspect)/(meta.height*meta.screenAspect)/((e.displayHeight||meta.height)/meta.height):1),width=512,height=512/aspect;
+      entry.plane.style.width=width+'px';entry.plane.style.height=height+'px';
+      const h = quadHomography(points,width,height); if (!h) { entry.outer.hidden = true; continue; }
       entry.plane.style.transform = cssMatrix(h); entry.plane.style.opacity = String(e.opacity);
       entry.outer.style.zIndex = String(Math.round(object.depth));
-      if (entry.canvas) this.drawSignal(entry.canvas, e.tvSource, time);
+      if(entry.sign){const label=sceneText(s.cfg,'entity',e.id,'signText'),key=label+'/'+this.fontEpoch;if(entry.lastText!==key){this.drawSign(entry.canvas,label,prop);entry.lastText=key;}}
+      else if(entry.canvas){const ch=Math.min(192,Math.max(4,Math.round(96/aspect))),cw=Math.max(4,Math.round(ch*aspect));if(entry.canvas.width!==cw||entry.canvas.height!==ch){entry.canvas.width=cw;entry.canvas.height=ch;entry.lastSignal=null;}if(entry.lastSignal!==Math.floor(time/80)){this.drawSignal(entry.canvas,e.tvSource,time);entry.lastSignal=Math.floor(time/80);}}
+      for(const media of [entry.video,entry.image])if(media)media.style.objectFit=displayFit(e)==='stretch'?'fill':displayFit(e);
+      if(entry.iframe)this.fitIframe(entry.iframe,width,height,displayFit(e));
       if (time - entry.lastMask > 100) { this.occlusion(entry, object); entry.lastMask = time; }
     }
     for (const id of this.entries.keys()) if (!wanted.has(id)) this.remove(id);
   }
+  fitIframe(iframe,width,height,fit){
+    let scaleX=width/512,scaleY=height/288;
+    if(fit!=='stretch')scaleX=scaleY=(fit==='cover'?Math.max:Math.min)(scaleX,scaleY);
+    Object.assign(iframe.style,{width:'512px',height:'288px',position:'absolute',left:(width-512*scaleX)/2+'px',top:(height-288*scaleY)/2+'px',transformOrigin:'0 0',transform:`scale(${scaleX},${scaleY})`});
+  }
+  drawSign(canvas,value,prop){
+    const g=canvas.getContext('2d');g.clearRect(0,0,64,64);const stop=prop==='sign_stop',size=Math.min(stop?22:36,56/Math.max(1,[...value].length)*1.5);g.font=`bold ${size}px "Pucho Typewriter",monospace`;g.textAlign='center';g.textBaseline='middle';g.fillStyle=stop?'#fff0d2':'#202e32';g.fillText(value,32,34,56);
+    if(prop==='sign_no_parking'){g.strokeStyle='#be4438';g.lineWidth=6;g.beginPath();g.moveTo(10,10);g.lineTo(54,54);g.stroke();}
+    const pixels=g.getImageData(0,0,64,64);for(let i=3;i<pixels.data.length;i+=4)pixels.data[i]=pixels.data[i]>128?255:0;g.putImageData(pixels,0,0);
+  }
   drawSignal(canvas, source, time) {
-    const ctx = canvas.getContext('2d');
+    const ctx = canvas.getContext('2d'),w=canvas.width,h=canvas.height;
     if (source === 'static') {
-      const data = ctx.createImageData(96, 72);
+      const data = ctx.createImageData(w,h);
       for (let i = 0; i < data.data.length; i += 4) { const v = (Math.sin(i * 17.7 + Math.floor(time / 80) * 12.3) + 1) * 110; data.data[i] = data.data[i + 1] = data.data[i + 2] = v; data.data[i + 3] = 255; }
       ctx.putImageData(data, 0, 0);
     } else {
       const colors = ['#d3d1b0', '#d8c446', '#65b6bb', '#66a066', '#9a598a', '#aa5552', '#434e9b'];
-      colors.forEach((color, i) => { ctx.fillStyle = color; ctx.fillRect(i * 96 / 7, 0, 96 / 7 + 1, 57); });
-      ctx.fillStyle = '#131c18'; ctx.fillRect(0, 57, 96, 15); ctx.fillStyle = '#9caf9c'; ctx.fillRect(Math.floor(time / 90) % 96, 62, 12, 2);
+      colors.forEach((color, i) => { ctx.fillStyle = color; ctx.fillRect(i*w/7,0,w/7+1,Math.ceil(h*.79)); });
+      ctx.fillStyle='#131c18';ctx.fillRect(0,h*.79,w,h*.21);ctx.fillStyle='#9caf9c';ctx.fillRect(Math.floor(time/90)%w,h*.86,w*.125,Math.max(1,h*.028));
     }
   }
   occlusion(entry, television) {
@@ -86,6 +107,7 @@ export class TelevisionScreens {
     if(s.textures.exists(key))paintSpriteMask(ctx,television,288,166,s.textures.get(key).get(television.frame.name));
     else{ctx.fillStyle='white';ctx.fillRect(0,0,288,166);}
     ctx.globalCompositeOperation = 'destination-out';
+    if(entry.sign&&s.renderer.lighting.image.visible)ctx.drawImage(s.renderer.lighting.texture.getSourceImage(),0,0,288,166);
     for (const object of above) {
       paintSpriteMask(ctx,object);
     }

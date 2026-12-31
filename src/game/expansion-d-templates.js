@@ -1,6 +1,7 @@
 import {text,textError} from '../text/catalog.js';
-import {propOf} from '../scene/props.js';
-export const isLamp=e=>['lamp','floor_lamp','ceiling_lamp'].includes(propOf(e));
+import {propOf,PROPS} from '../scene/props.js';
+import {STREET_LAMP_IDS} from '../scene/display-model.js';
+export const isLamp=e=>['lamp','floor_lamp','ceiling_lamp',...STREET_LAMP_IDS].includes(propOf(e));
 const selfState=(id,stateId)=>({type:'state',kind:'entity',objectId:id,stateId,is:true});
 const setState=(id,stateId)=>({type:'setState',kind:'entity',objectId:id,stateId});
 function targetFor(cfg,object){let target=cfg.interactions.targets.find(t=>t.kind==='entity'&&t.objectId===object.id);if(!target){target={kind:'entity',objectId:object.id,enabled:true,walkX:cfg.puchoStart.x,walkY:cfg.puchoStart.y,faceRight:true,rules:[]};cfg.interactions.targets.push(target);}return target;}
@@ -17,8 +18,9 @@ export function createLampLight(cfg,id,makeId){
   object.states??={initial:'off',entries:[]};
   for(const [stateId,powered]of [['off',false],['on',true]]){let row=object.states.entries.find(r=>r.id===stateId);if(!row){row={id:stateId,label:text(`dev.lamp.${stateId}`),visual:{powered}};object.states.entries.push(row);}}
   const target=targetFor(cfg,object);if(!target.rules.some(r=>r.verb==='Usar'))for(const [from,to]of [['off','on'],['on','off']])target.rules.push({id:makeId('rule'),verb:'Usar',lineId:null,speaker:{kind:'pucho'},priority:0,conditions:{mode:'all',entries:[selfState(id,from)]},action:setState(id,to)});
-  const height=propOf(object)==='floor_lamp'?200:propOf(object)==='ceiling_lamp'?50:60;
-  const light={id:makeId('light'),label:text('dev.lamp.lightName',{name:object.label}),kind:'light',layer:3,x:object.x,y:Math.max(0,object.y-height*(object.scale||1)),lightStyle:'cone',color:'#ffdc9b',length:260,startWidth:20,endWidth:190,intensity:.85,falloff:'inverse-square',referenceDistance:90,rangeFeather:.3,illuminate:true,activation:{objectId:id,stateId:'on'}};
+  const prop=propOf(object),street=STREET_LAMP_IDS.includes(prop),height=street?PROPS[prop].height*.94:prop==='floor_lamp'?200:prop==='ceiling_lamp'?50:60;
+  const offset=prop==='street_lamp_high'?Math.sin((object.rotation||0)*Math.PI/180)*PROPS[prop].height*.23*(object.scale||1):0;
+  const light={id:makeId('light'),label:text('dev.lamp.lightName',{name:object.label}),kind:'light',layer:3,x:Math.max(0,Math.min(1151,object.x+offset)),y:Math.max(0,object.y-height*(object.scale||1)),lightStyle:prop==='street_lamp_medium'?'halo':'cone',radius:150,color:'#ffdc9b',length:street?400:260,startWidth:20,endWidth:street?280:190,intensity:.85,falloff:'inverse-square',referenceDistance:90,rangeFeather:.3,illuminate:true,activation:{objectId:id,stateId:'on'}};
   cfg.entities.push(light);return light;
 }
 export function duplicateAttachments(cfg,oldId,newId,makeId){

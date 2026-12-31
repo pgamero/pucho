@@ -1,7 +1,7 @@
 {
   "format": "pucho.pages",
   "version": 1,
-  "appVersion": "0.33.0",
+  "appVersion": "0.35.0",
   "files": [
     {
       "path": "assets/audio/door-knocks-v1.wav",
@@ -60,6 +60,10 @@
       "bytes": 99212
     },
     {
+      "path": "assets/imported/manifests/6a1cda2ae763df3ab313c99c2c54f679f591a28b19b5f973405660065a3da1a2.json",
+      "bytes": 388
+    },
+    {
       "path": "assets/imported/manifests/6e4744c0f0d211d12bc4d653098b0c231947442b823eafd8aa1ef86945232591.json",
       "bytes": 419
     },
@@ -70,6 +74,10 @@
     {
       "path": "assets/imported/manifests/b61120d63b7e6108a92f9f3534053723646734c9c4d26186b83f7bba5e1ee537.json",
       "bytes": 413
+    },
+    {
+      "path": "assets/imported/studio-index.json",
+      "bytes": 400
     },
     {
       "path": "assets/paper/envelope-back-v1.png",
@@ -149,7 +157,247 @@
     },
     {
       "path": "assets/props-vga/atlas.json",
-      "bytes": 956904
+      "bytes": 1238313
+    },
+    {
+      "path": "assets/props-vga/banner_circle-192.png",
+      "bytes": 65717
+    },
+    {
+      "path": "assets/props-vga/banner_circle-256.png",
+      "bytes": 95006
+    },
+    {
+      "path": "assets/props-vga/banner_circle-32.png",
+      "bytes": 4936
+    },
+    {
+      "path": "assets/props-vga/banner_circle-64.png",
+      "bytes": 13013
+    },
+    {
+      "path": "assets/props-vga/banner_circle-96.png",
+      "bytes": 23566
+    },
+    {
+      "path": "assets/props-vga/banner_circle-aperture-192.png",
+      "bytes": 14680
+    },
+    {
+      "path": "assets/props-vga/banner_circle-aperture-256.png",
+      "bytes": 23587
+    },
+    {
+      "path": "assets/props-vga/banner_circle-aperture-32.png",
+      "bytes": 1139
+    },
+    {
+      "path": "assets/props-vga/banner_circle-aperture-64.png",
+      "bytes": 2882
+    },
+    {
+      "path": "assets/props-vga/banner_circle-aperture-96.png",
+      "bytes": 5085
+    },
+    {
+      "path": "assets/props-vga/banner_circle-aperture.png",
+      "bytes": 7723
+    },
+    {
+      "path": "assets/props-vga/banner_circle.png",
+      "bytes": 35077
+    },
+    {
+      "path": "assets/props-vga/banner_landscape-192.png",
+      "bytes": 26760
+    },
+    {
+      "path": "assets/props-vga/banner_landscape-256.png",
+      "bytes": 40214
+    },
+    {
+      "path": "assets/props-vga/banner_landscape-32.png",
+      "bytes": 2542
+    },
+    {
+      "path": "assets/props-vga/banner_landscape-64.png",
+      "bytes": 5588
+    },
+    {
+      "path": "assets/props-vga/banner_landscape-96.png",
+      "bytes": 9603
+    },
+    {
+      "path": "assets/props-vga/banner_landscape-aperture-192.png",
+      "bytes": 12517
+    },
+    {
+      "path": "assets/props-vga/banner_landscape-aperture-256.png",
+      "bytes": 20509
+    },
+    {
+      "path": "assets/props-vga/banner_landscape-aperture-32.png",
+      "bytes": 877
+    },
+    {
+      "path": "assets/props-vga/banner_landscape-aperture-64.png",
+      "bytes": 2267
+    },
+    {
+      "path": "assets/props-vga/banner_landscape-aperture-96.png",
+      "bytes": 4058
+    },
+    {
+      "path": "assets/props-vga/banner_landscape-aperture.png",
+      "bytes": 6363
+    },
+    {
+      "path": "assets/props-vga/banner_landscape.png",
+      "bytes": 14399
+    },
+    {
+      "path": "assets/props-vga/banner_portrait-192.png",
+      "bytes": 21866
+    },
+    {
+      "path": "assets/props-vga/banner_portrait-256.png",
+      "bytes": 33313
+    },
+    {
+      "path": "assets/props-vga/banner_portrait-32.png",
+      "bytes": 2293
+    },
+    {
+      "path": "assets/props-vga/banner_portrait-64.png",
+      "bytes": 4916
+    },
+    {
+      "path": "assets/props-vga/banner_portrait-96.png",
+      "bytes": 8056
+    },
+    {
+      "path": "assets/props-vga/banner_portrait-aperture-192.png",
+      "bytes": 11836
+    },
+    {
+      "path": "assets/props-vga/banner_portrait-aperture-256.png",
+      "bytes": 19615
+    },
+    {
+      "path": "assets/props-vga/banner_portrait-aperture-32.png",
+      "bytes": 837
+    },
+    {
+      "path": "assets/props-vga/banner_portrait-aperture-64.png",
+      "bytes": 2100
+    },
+    {
+      "path": "assets/props-vga/banner_portrait-aperture-96.png",
+      "bytes": 3737
+    },
+    {
+      "path": "assets/props-vga/banner_portrait-aperture.png",
+      "bytes": 5953
+    },
+    {
+      "path": "assets/props-vga/banner_portrait.png",
+      "bytes": 12462
+    },
+    {
+      "path": "assets/props-vga/banner_square-192.png",
+      "bytes": 28350
+    },
+    {
+      "path": "assets/props-vga/banner_square-256.png",
+      "bytes": 41064
+    },
+    {
+      "path": "assets/props-vga/banner_square-32.png",
+      "bytes": 2821
+    },
+    {
+      "path": "assets/props-vga/banner_square-64.png",
+      "bytes": 6495
+    },
+    {
+      "path": "assets/props-vga/banner_square-96.png",
+      "bytes": 9709
+    },
+    {
+      "path": "assets/props-vga/banner_square-aperture-192.png",
+      "bytes": 12374
+    },
+    {
+      "path": "assets/props-vga/banner_square-aperture-256.png",
+      "bytes": 20374
+    },
+    {
+      "path": "assets/props-vga/banner_square-aperture-32.png",
+      "bytes": 894
+    },
+    {
+      "path": "assets/props-vga/banner_square-aperture-64.png",
+      "bytes": 2271
+    },
+    {
+      "path": "assets/props-vga/banner_square-aperture-96.png",
+      "bytes": 4021
+    },
+    {
+      "path": "assets/props-vga/banner_square-aperture.png",
+      "bytes": 6341
+    },
+    {
+      "path": "assets/props-vga/banner_square.png",
+      "bytes": 16204
+    },
+    {
+      "path": "assets/props-vga/banner_triangle-192.png",
+      "bytes": 50865
+    },
+    {
+      "path": "assets/props-vga/banner_triangle-256.png",
+      "bytes": 76770
+    },
+    {
+      "path": "assets/props-vga/banner_triangle-32.png",
+      "bytes": 4712
+    },
+    {
+      "path": "assets/props-vga/banner_triangle-64.png",
+      "bytes": 11492
+    },
+    {
+      "path": "assets/props-vga/banner_triangle-96.png",
+      "bytes": 19077
+    },
+    {
+      "path": "assets/props-vga/banner_triangle-aperture-192.png",
+      "bytes": 14116
+    },
+    {
+      "path": "assets/props-vga/banner_triangle-aperture-256.png",
+      "bytes": 22801
+    },
+    {
+      "path": "assets/props-vga/banner_triangle-aperture-32.png",
+      "bytes": 1089
+    },
+    {
+      "path": "assets/props-vga/banner_triangle-aperture-64.png",
+      "bytes": 2744
+    },
+    {
+      "path": "assets/props-vga/banner_triangle-aperture-96.png",
+      "bytes": 4792
+    },
+    {
+      "path": "assets/props-vga/banner_triangle-aperture.png",
+      "bytes": 7413
+    },
+    {
+      "path": "assets/props-vga/banner_triangle.png",
+      "bytes": 28714
     },
     {
       "path": "assets/props-vga/brass_key-192.png",
@@ -1112,6 +1360,198 @@
       "bytes": 129418
     },
     {
+      "path": "assets/props-vga/sign_no_entry-192.png",
+      "bytes": 26806
+    },
+    {
+      "path": "assets/props-vga/sign_no_entry-256.png",
+      "bytes": 41591
+    },
+    {
+      "path": "assets/props-vga/sign_no_entry-32.png",
+      "bytes": 1958
+    },
+    {
+      "path": "assets/props-vga/sign_no_entry-64.png",
+      "bytes": 5028
+    },
+    {
+      "path": "assets/props-vga/sign_no_entry-96.png",
+      "bytes": 9212
+    },
+    {
+      "path": "assets/props-vga/sign_no_entry-aperture-192.png",
+      "bytes": 11007
+    },
+    {
+      "path": "assets/props-vga/sign_no_entry-aperture-256.png",
+      "bytes": 18530
+    },
+    {
+      "path": "assets/props-vga/sign_no_entry-aperture-32.png",
+      "bytes": 655
+    },
+    {
+      "path": "assets/props-vga/sign_no_entry-aperture-64.png",
+      "bytes": 1800
+    },
+    {
+      "path": "assets/props-vga/sign_no_entry-aperture-96.png",
+      "bytes": 3343
+    },
+    {
+      "path": "assets/props-vga/sign_no_entry-aperture.png",
+      "bytes": 5365
+    },
+    {
+      "path": "assets/props-vga/sign_no_entry.png",
+      "bytes": 13980
+    },
+    {
+      "path": "assets/props-vga/sign_no_parking-192.png",
+      "bytes": 26903
+    },
+    {
+      "path": "assets/props-vga/sign_no_parking-256.png",
+      "bytes": 41916
+    },
+    {
+      "path": "assets/props-vga/sign_no_parking-32.png",
+      "bytes": 1868
+    },
+    {
+      "path": "assets/props-vga/sign_no_parking-64.png",
+      "bytes": 4935
+    },
+    {
+      "path": "assets/props-vga/sign_no_parking-96.png",
+      "bytes": 8925
+    },
+    {
+      "path": "assets/props-vga/sign_no_parking-aperture-192.png",
+      "bytes": 12115
+    },
+    {
+      "path": "assets/props-vga/sign_no_parking-aperture-256.png",
+      "bytes": 20063
+    },
+    {
+      "path": "assets/props-vga/sign_no_parking-aperture-32.png",
+      "bytes": 840
+    },
+    {
+      "path": "assets/props-vga/sign_no_parking-aperture-64.png",
+      "bytes": 2145
+    },
+    {
+      "path": "assets/props-vga/sign_no_parking-aperture-96.png",
+      "bytes": 3887
+    },
+    {
+      "path": "assets/props-vga/sign_no_parking-aperture.png",
+      "bytes": 6169
+    },
+    {
+      "path": "assets/props-vga/sign_no_parking.png",
+      "bytes": 14138
+    },
+    {
+      "path": "assets/props-vga/sign_speed_40-192.png",
+      "bytes": 26903
+    },
+    {
+      "path": "assets/props-vga/sign_speed_40-256.png",
+      "bytes": 41916
+    },
+    {
+      "path": "assets/props-vga/sign_speed_40-32.png",
+      "bytes": 1868
+    },
+    {
+      "path": "assets/props-vga/sign_speed_40-64.png",
+      "bytes": 4935
+    },
+    {
+      "path": "assets/props-vga/sign_speed_40-96.png",
+      "bytes": 8925
+    },
+    {
+      "path": "assets/props-vga/sign_speed_40-aperture-192.png",
+      "bytes": 12115
+    },
+    {
+      "path": "assets/props-vga/sign_speed_40-aperture-256.png",
+      "bytes": 20063
+    },
+    {
+      "path": "assets/props-vga/sign_speed_40-aperture-32.png",
+      "bytes": 840
+    },
+    {
+      "path": "assets/props-vga/sign_speed_40-aperture-64.png",
+      "bytes": 2145
+    },
+    {
+      "path": "assets/props-vga/sign_speed_40-aperture-96.png",
+      "bytes": 3887
+    },
+    {
+      "path": "assets/props-vga/sign_speed_40-aperture.png",
+      "bytes": 6169
+    },
+    {
+      "path": "assets/props-vga/sign_speed_40.png",
+      "bytes": 14138
+    },
+    {
+      "path": "assets/props-vga/sign_stop-192.png",
+      "bytes": 22838
+    },
+    {
+      "path": "assets/props-vga/sign_stop-256.png",
+      "bytes": 33871
+    },
+    {
+      "path": "assets/props-vga/sign_stop-32.png",
+      "bytes": 1979
+    },
+    {
+      "path": "assets/props-vga/sign_stop-64.png",
+      "bytes": 4772
+    },
+    {
+      "path": "assets/props-vga/sign_stop-96.png",
+      "bytes": 8300
+    },
+    {
+      "path": "assets/props-vga/sign_stop-aperture-192.png",
+      "bytes": 11997
+    },
+    {
+      "path": "assets/props-vga/sign_stop-aperture-256.png",
+      "bytes": 19840
+    },
+    {
+      "path": "assets/props-vga/sign_stop-aperture-32.png",
+      "bytes": 840
+    },
+    {
+      "path": "assets/props-vga/sign_stop-aperture-64.png",
+      "bytes": 2155
+    },
+    {
+      "path": "assets/props-vga/sign_stop-aperture-96.png",
+      "bytes": 3856
+    },
+    {
+      "path": "assets/props-vga/sign_stop-aperture.png",
+      "bytes": 6046
+    },
+    {
+      "path": "assets/props-vga/sign_stop.png",
+      "bytes": 12515
+    },
+    {
       "path": "assets/props-vga/soda_siphon-192.png",
       "bytes": 274901
     },
@@ -1134,6 +1574,54 @@
     {
       "path": "assets/props-vga/soda_siphon.png",
       "bytes": 144715
+    },
+    {
+      "path": "assets/props-vga/street_lamp_high-192.png",
+      "bytes": 68263
+    },
+    {
+      "path": "assets/props-vga/street_lamp_high-256.png",
+      "bytes": 110597
+    },
+    {
+      "path": "assets/props-vga/street_lamp_high-32.png",
+      "bytes": 3597
+    },
+    {
+      "path": "assets/props-vga/street_lamp_high-64.png",
+      "bytes": 10980
+    },
+    {
+      "path": "assets/props-vga/street_lamp_high-96.png",
+      "bytes": 22633
+    },
+    {
+      "path": "assets/props-vga/street_lamp_high.png",
+      "bytes": 36439
+    },
+    {
+      "path": "assets/props-vga/street_lamp_medium-192.png",
+      "bytes": 74883
+    },
+    {
+      "path": "assets/props-vga/street_lamp_medium-256.png",
+      "bytes": 122912
+    },
+    {
+      "path": "assets/props-vga/street_lamp_medium-32.png",
+      "bytes": 3847
+    },
+    {
+      "path": "assets/props-vga/street_lamp_medium-64.png",
+      "bytes": 11568
+    },
+    {
+      "path": "assets/props-vga/street_lamp_medium-96.png",
+      "bytes": 24163
+    },
+    {
+      "path": "assets/props-vga/street_lamp_medium.png",
+      "bytes": 38846
     },
     {
       "path": "assets/props-vga/table_large-192.png",
@@ -1254,6 +1742,54 @@
     {
       "path": "assets/props-vga/television.png",
       "bytes": 190401
+    },
+    {
+      "path": "assets/props-vga/television_led-192.png",
+      "bytes": 122591
+    },
+    {
+      "path": "assets/props-vga/television_led-256.png",
+      "bytes": 207109
+    },
+    {
+      "path": "assets/props-vga/television_led-32.png",
+      "bytes": 5977
+    },
+    {
+      "path": "assets/props-vga/television_led-64.png",
+      "bytes": 20415
+    },
+    {
+      "path": "assets/props-vga/television_led-96.png",
+      "bytes": 38251
+    },
+    {
+      "path": "assets/props-vga/television_led-aperture-192.png",
+      "bytes": 12339
+    },
+    {
+      "path": "assets/props-vga/television_led-aperture-256.png",
+      "bytes": 20256
+    },
+    {
+      "path": "assets/props-vga/television_led-aperture-32.png",
+      "bytes": 823
+    },
+    {
+      "path": "assets/props-vga/television_led-aperture-64.png",
+      "bytes": 2208
+    },
+    {
+      "path": "assets/props-vga/television_led-aperture-96.png",
+      "bytes": 4014
+    },
+    {
+      "path": "assets/props-vga/television_led-aperture.png",
+      "bytes": 6308
+    },
+    {
+      "path": "assets/props-vga/television_led.png",
+      "bytes": 61482
     },
     {
       "path": "assets/props-vga/thermos-192.png",
@@ -1432,6 +1968,10 @@
       "bytes": 468
     },
     {
+      "path": "config/resource-publisher.js",
+      "bytes": 256
+    },
+    {
       "path": "despacho.js",
       "bytes": 16276
     },
@@ -1461,7 +2001,7 @@
     },
     {
       "path": "src/access/firebase-adapter.js",
-      "bytes": 2610
+      "bytes": 2775
     },
     {
       "path": "src/access/policy.js",
@@ -1477,7 +2017,7 @@
     },
     {
       "path": "src/editor/actor-clip-tools.js",
-      "bytes": 6458
+      "bytes": 6500
     },
     {
       "path": "src/editor/connections-tools.js",
@@ -1505,7 +2045,7 @@
     },
     {
       "path": "src/editor/editor.js",
-      "bytes": 53346
+      "bytes": 55885
     },
     {
       "path": "src/editor/entrance-markers.js",
@@ -1529,7 +2069,7 @@
     },
     {
       "path": "src/editor/inline-texts.js",
-      "bytes": 6993
+      "bytes": 7193
     },
     {
       "path": "src/editor/interaction-tools.js",
@@ -1537,11 +2077,11 @@
     },
     {
       "path": "src/editor/item-tools.js",
-      "bytes": 19359
+      "bytes": 20114
     },
     {
       "path": "src/editor/object-state-fields.js",
-      "bytes": 5884
+      "bytes": 5955
     },
     {
       "path": "src/editor/open-close-fields.js",
@@ -1574,6 +2114,10 @@
     {
       "path": "src/editor/state-sheet-fields.js",
       "bytes": 3751
+    },
+    {
+      "path": "src/editor/studio-tools.js",
+      "bytes": 6573
     },
     {
       "path": "src/editor/temporal-tools.js",
@@ -1677,7 +2221,7 @@
     },
     {
       "path": "src/game/expansion-d-templates.js",
-      "bytes": 3670
+      "bytes": 4054
     },
     {
       "path": "src/game/hotspot-hint-targets.js",
@@ -1809,7 +2353,7 @@
     },
     {
       "path": "src/project/draft-workspace.js",
-      "bytes": 16087
+      "bytes": 16187
     },
     {
       "path": "src/project/ids.js",
@@ -1817,7 +2361,7 @@
     },
     {
       "path": "src/project/locations.js",
-      "bytes": 2118
+      "bytes": 2129
     },
     {
       "path": "src/project/model.js",
@@ -1825,7 +2369,7 @@
     },
     {
       "path": "src/project/release-model.js",
-      "bytes": 8172
+      "bytes": 8418
     },
     {
       "path": "src/project/release-publisher.js",
@@ -1857,7 +2401,19 @@
     },
     {
       "path": "src/project/resources.js",
-      "bytes": 2849
+      "bytes": 2943
+    },
+    {
+      "path": "src/project/studio-model.js",
+      "bytes": 3810
+    },
+    {
+      "path": "src/project/studio-service.js",
+      "bytes": 13952
+    },
+    {
+      "path": "src/project/studio-transport.js",
+      "bytes": 1348
     },
     {
       "path": "src/scene/actor-clips.js",
@@ -1873,7 +2429,7 @@
     },
     {
       "path": "src/scene/catalog.js",
-      "bytes": 3633
+      "bytes": 3833
     },
     {
       "path": "src/scene/chroma-source.js",
@@ -1882,6 +2438,10 @@
     {
       "path": "src/scene/complete-animation.js",
       "bytes": 4617
+    },
+    {
+      "path": "src/scene/display-model.js",
+      "bytes": 903
     },
     {
       "path": "src/scene/effects.js",
@@ -1905,11 +2465,11 @@
     },
     {
       "path": "src/scene/media.js",
-      "bytes": 1812
+      "bytes": 1955
     },
     {
       "path": "src/scene/model.js",
-      "bytes": 15927
+      "bytes": 16531
     },
     {
       "path": "src/scene/npc-americo-asset.js",
@@ -1937,7 +2497,7 @@
     },
     {
       "path": "src/scene/prop-baker.js",
-      "bytes": 5306
+      "bytes": 5550
     },
     {
       "path": "src/scene/prop-state-model.js",
@@ -1945,7 +2505,7 @@
     },
     {
       "path": "src/scene/props.js",
-      "bytes": 9706
+      "bytes": 12266
     },
     {
       "path": "src/scene/quad.js",
@@ -1953,7 +2513,7 @@
     },
     {
       "path": "src/scene/renderer.js",
-      "bytes": 8364
+      "bytes": 8667
     },
     {
       "path": "src/scene/sheet-states.js",
@@ -1968,6 +2528,10 @@
       "bytes": 4617
     },
     {
+      "path": "src/scene/street-prop-baker.js",
+      "bytes": 4528
+    },
+    {
       "path": "src/scene/telephone-baker.js",
       "bytes": 4552
     },
@@ -1977,7 +2541,7 @@
     },
     {
       "path": "src/scene/tv.js",
-      "bytes": 7537
+      "bytes": 10901
     },
     {
       "path": "src/scene/weather.js",
@@ -1989,7 +2553,7 @@
     },
     {
       "path": "src/storage/database.js",
-      "bytes": 2336
+      "bytes": 2434
     },
     {
       "path": "src/storage/documents.js",
@@ -2028,6 +2592,10 @@
       "bytes": 4881
     },
     {
+      "path": "src/storage/studio.js",
+      "bytes": 1881
+    },
+    {
       "path": "src/storage/texts.js",
       "bytes": 1824
     },
@@ -2053,7 +2621,7 @@
     },
     {
       "path": "src/text/catalog.js",
-      "bytes": 9857
+      "bytes": 9886
     },
     {
       "path": "src/text/cloud-model.js",
@@ -2081,7 +2649,7 @@
     },
     {
       "path": "src/text/dev-seed.js",
-      "bytes": 24598
+      "bytes": 24626
     },
     {
       "path": "src/text/document-texts.js",
@@ -2114,6 +2682,10 @@
     {
       "path": "src/text/expansion-e-seed.js",
       "bytes": 830
+    },
+    {
+      "path": "src/text/expansion-f-seed.js",
+      "bytes": 1809
     },
     {
       "path": "src/text/hotspot-hints-seed.js",
@@ -2153,15 +2725,19 @@
     },
     {
       "path": "src/text/scene-texts.js",
-      "bytes": 3794
+      "bytes": 3805
     },
     {
       "path": "src/text/seed.js",
-      "bytes": 11956
+      "bytes": 12107
     },
     {
       "path": "src/text/sequences-seed.js",
       "bytes": 5022
+    },
+    {
+      "path": "src/text/studio-seed.js",
+      "bytes": 3510
     },
     {
       "path": "src/text/temporal-seed.js",
@@ -2189,7 +2765,7 @@
     },
     {
       "path": "styles.css",
-      "bytes": 63410
+      "bytes": 64907
     },
     {
       "path": "vendor/PHASER-LICENSE.txt",
@@ -2220,5 +2796,5 @@
       "bytes": 1181917
     }
   ],
-  "contentBytes": 57166003
+  "contentBytes": 60047797
 }
