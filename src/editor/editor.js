@@ -42,6 +42,7 @@ import { findGridPath } from '../../pathfinding.js';
 import { PROPS, propOf, DETAIL_LEVELS } from '../scene/props.js';
 import { importTelevisionMedia } from '../scene/media.js';
 import {videoLink} from '../scene/video-link.js';
+import {STORM_TYPES,STORM_DEFAULTS,stormSettings} from '../scene/storm-model.js';
 import {youtubeId} from '../scene/tv-math.js';
 import { importSheetDialog } from './import-dialog.js';
 import { hotspotQuad, hotspotContains, resizeHotspot } from '../scene/hotspots.js';
@@ -178,7 +179,7 @@ export class SceneEditor {
       if(template.libraryId){await this.studio.place(template.libraryId);return;}
       const id = uid('entity');
       await this.commit(cfg => { const states=propStateDefinitions(template.propId),npc=instantiateNpc(cfg,template.npcId,id,uid);cfg.entities.push({ ...template,...(states?{states}:{}),...npc, resolution:$('catalog-detail-auto').checked?0:DETAIL_LEVELS[Number($('catalog-resolution').value)], id, x: 576, y: template.y || 550, layer: this.layer });if(template.propId==='telephone')prepareTelephone(cfg,id,uid);prepareMechanism(cfg,id,uid); });
-      this.selected = id; this.render();
+      this.selected = id;this.tool='select'; this.render();
     }));
     this.on($('hotspot-add'), 'click', () => this.run(async () => {
       if (!this.editable()) return;
@@ -280,7 +281,8 @@ export class SceneEditor {
     });
   }
   templates() {
-    return [...CATALOG.filter(t => this.layer === 2||this.layer===0&&this.backgroundKind==='actor' ? t.kind === 'actor' : t.kind !== 'actor'),...(this.studio?.templates(this.layer===0&&this.backgroundKind==='actor'?2:this.layer)||[]), ...this.scene.cfg.assets.map(a => ({ id: a.id, category: 'Mis imágenes', label: a.label,labelRef:sceneTextId(this.scene.cfg.id,'asset',a.id,'label'), assetId: a.id, kind: this.layer === 2 ? 'actor' : 'image' }))];
+    const actors=this.layer===2||this.layer===0&&this.backgroundKind==='actor',effects=this.layer===0&&this.backgroundKind==='effects',isEffect=t=>t.kind==='light'||PARTICLE_KINDS.includes(t.kind);
+    return [...CATALOG.filter(t=>actors?t.kind==='actor':effects?isEffect(t):t.kind!=='actor'&&(this.layer!==0||!isEffect(t))),...(!effects?[...(this.studio?.templates(this.layer===0&&actors?2:this.layer)||[]),...this.scene.cfg.assets.map(a=>({id:a.id,category:'Mis imágenes',label:a.label,labelRef:sceneTextId(this.scene.cfg.id,'asset',a.id,'label'),assetId:a.id,kind:actors?'actor':'image'}))]:[])];
   }
   renderCatalog() {
     const templates = this.templates(), categories = ['Todas',...new Set(templates.map(t => t.category))], previous = $('catalog-category').value,selected=$('catalog-item').value;
@@ -332,12 +334,18 @@ export class SceneEditor {
   }
   renderEnvironment(){
     const cfg=this.scene.cfg,weather=$('weather-fields'),ambient=$('ambient-fields');weather.replaceChildren();ambient.replaceChildren();
-    const add=(root,label,key,value,options={},nested=null)=>field(root,label,value,v=>this.run(()=>this.editable()&&this.commit(c=>{const target=root===weather?c.layers[0].weather:c.layers[1].ambient;if(nested==='area'&&target.area.points){const old=quadBounds(weatherQuad(target.area)),next={...old,[key]:v};setWeatherQuad(target.area,weatherQuad(target.area).map(p=>({x:next.x+(p.x-old.x)*next.w/old.w,y:next.y+(p.y-old.y)*next.h/old.h})));}else(nested?target[nested]:target)[key]=v;})),options);
+    const add=(root,label,key,value,options={},nested=null)=>field(root,label,value,v=>this.run(()=>this.editable()&&this.commit(c=>{const target=root===weather?c.layers[0].weather:c.layers[1].ambient;if(nested==='area'&&target.area.points){const old=quadBounds(weatherQuad(target.area)),next={...old,[key]:v};setWeatherQuad(target.area,weatherQuad(target.area).map(p=>({x:next.x+(p.x-old.x)*next.w/old.w,y:next.y+(p.y-old.y)*next.h/old.h})));}else{if(nested==='storm')target.storm??={...STORM_DEFAULTS};(nested?target[nested]:target)[key]=v;}})),options);
     const w=cfg.layers[0].weather,a=cfg.layers[1].ambient;
-    add(weather,ref("dev.editor.activar_clima"),'enabled',w.enabled);add(weather,ref("dev.editor.tipo"),'type',w.type,{choices:[['rain',ref("dev.editor.lluvia")],['snow',ref("dev.editor.nieve")],['fog',ref("dev.editor.niebla")],['dust',ref("dev.editor.polvo_viento")]]});
+    add(weather,ref("dev.editor.activar_clima"),'enabled',w.enabled);add(weather,ref("dev.editor.tipo"),'type',w.type,{choices:[['rain',ref("dev.editor.lluvia")],['snow',ref("dev.editor.nieve")],['fog',ref("dev.editor.niebla")],['dust',ref("dev.editor.polvo_viento")],['storm',ref('dev.storm.storm')],['lightning',ref('dev.storm.lightning')],['bolts',ref('dev.storm.bolts')]]}).id='weather-type';
     add(weather,ref("dev.editor.aplicar_en"),'coverage',w.coverage,{choices:[['background',ref("dev.editor.fondo_completo")],['window',ref("dev.editor.zona_de_ventana")]]});
     for(const [key,label,min,max,step]of [['density',ref("dev.editor.densidad"),0,1,.05],['speed',ref("dev.editor.velocidad"),5,500,5],['wind',ref("dev.editor.viento"),-150,150,5],['opacity',ref("dev.editor.opacidad"),0,1,.05]])add(weather,label,key,w[key],{min,max,step});
     add(weather,ref("dev.editor.color"),'color',w.color,{type:'color'});
+    if(STORM_TYPES.includes(w.type)){
+      const settings=stormSettings(w),heading=document.createElement('h3');setText(heading,ref('dev.storm.settings'));heading.className='field-wide';weather.append(heading);
+      for(const [key,id,min,max,step]of [['interval','dev.storm.interval',3,60,1],['variation','dev.storm.variation',0,30,1],['duration','dev.storm.duration',80,500,10],['intensity','dev.storm.intensity',0,.65,.05],['seed','dev.storm.seed',1,9999,1]])add(weather,ref(id),key,settings[key],{min,max,step},'storm').id='storm-'+key;
+      add(weather,ref('dev.storm.color'),'color',settings.color,{type:'color'},'storm');if(w.type==='storm'){add(weather,ref('dev.storm.flashes'),'flashes',settings.flashes,{},'storm');add(weather,ref('dev.storm.showBolts'),'bolts',settings.bolts,{},'storm');}
+      const preview=document.createElement('button');preview.id='storm-preview';preview.type='button';preview.disabled=!w.enabled;setText(preview,ref('dev.storm.preview'));preview.onclick=()=>{if(this.editable())this.scene.renderer.weather.preview();};weather.append(preview);const hint=document.createElement('p');hint.className='dev-hint field-wide';setText(hint,ref('dev.storm.hint'));weather.append(hint);
+    }
     if(w.coverage==='window')for(const [key,label,max]of [['x',ref("dev.editor.ventana_x"),1151],['y',ref("dev.editor.ventana_y"),661],['w',ref("dev.editor.ancho_ventana"),1152],['h',ref("dev.editor.alto_ventana"),662]])add(weather,label,key,w.area[key],{min:key==='w'||key==='h'?8:0,max},'area');
     add(ambient,ref("dev.editor.activar_oscuridad"),'enabled',a.enabled);add(ambient,ref("dev.editor.intensidad_ambiente"),'level',a.level,{min:0,max:1,step:.05});add(ambient,ref("dev.editor.tinte_de_sombra"),'tint',a.tint,{type:'color'});add(ambient,ref("dev.editor.afectar_tambien_al_fondo"),'affectBackground',a.affectBackground);
   }
@@ -368,7 +376,7 @@ export class SceneEditor {
     group=fieldGroup(root,ref("dev.editor.identidad_y_posicion"));
     if (!pucho) add(ref("dev.editor.nombre"), 'label', { maxLength: 160,wide:true });
     add(ref("dev.editor.x"), 'x', { min: 0, max: 1151 }); add(pucho ? ref("dev.editor.y_de_los_pies") : ref("dev.editor.y"), 'y', { min: 0, max: 661 });
-    if(e)field(group,ref('dev.background.layer'),e.layer,v=>this.run(()=>this.editable()&&!e.locked&&this.commit(c=>{c.entities.find(o=>o.id===e.id).layer=Number(v);}).then(()=>{this.layer=Number(v);this.selected=e.id;this.render();})),{wide:true,choices:[...(['image','actor','prop'].includes(e.kind)?[[0,ref('dev.background.layer0')]]:[]),[2,ref('dev.background.layer2')],[3,ref('dev.background.layer3')]]});
+    if(e)field(group,ref('dev.background.layer'),e.layer,v=>this.run(()=>this.editable()&&!e.locked&&this.commit(c=>{c.entities.find(o=>o.id===e.id).layer=Number(v);}).then(()=>{this.layer=Number(v);this.selected=e.id;this.render();})),{wide:true,choices:[[0,ref('dev.background.layer0')],[2,ref('dev.background.layer2')],[3,ref('dev.background.layer3')]]});
     if(hs||e)this.interactionTools.mount(root,hs?'hotspot':'entity',hs||e);
     this.actorClipTools?.mount(root,e,asset);this.studioTools?.mount(root,e,asset);
     if(hs||e)this.itemTools.mount(root,hs?'hotspot':'entity',hs||e);

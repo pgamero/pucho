@@ -8,7 +8,8 @@ export class BackgroundTools{
   constructor(editor){
     this.editor=editor;editor.backgroundKind='object';const root=document.querySelector('.dev-library');
     const kind=document.createElement('section');kind.className='dev-section background-catalog-kind';kind.dataset.layers='0';kind.append(bindText(document.createElement('h2'),'dev.background.kind'));
-    const select=document.createElement('select');select.id='background-element-kind';bindTextAttribute(select,'aria-label','dev.background.kind');select.append(textOption(ref('dev.background.objects'),'object'),textOption(ref('dev.background.actors'),'actor'));kind.append(select,bindText(document.createElement('p'),'dev.background.hint'));editor.on(select,'change',()=>{editor.backgroundKind=select.value;editor.renderCatalog();});root.prepend(kind);
+    const select=document.createElement('select');select.id='background-element-kind';bindTextAttribute(select,'aria-label','dev.background.kind');select.append(textOption(ref('dev.background.objects'),'object'),textOption(ref('dev.background.actors'),'actor'),textOption(ref('dev.background.effects'),'effects'));kind.append(select,bindText(document.createElement('p'),'dev.background.hint'));editor.on(select,'change',()=>{editor.backgroundKind=select.value;editor.renderCatalog();});root.prepend(kind);
+    const fxHint=bindText(document.createElement('p'),'dev.background.fxHint');fxHint.className='dev-hint';fxHint.hidden=true;kind.append(fxHint);select.addEventListener('change',()=>{fxHint.hidden=select.value!=='effects';});
     this.root=document.createElement('section');this.root.className='dev-section opening-controls';this.root.dataset.layers='1';root.append(this.root);
   }
   render(){

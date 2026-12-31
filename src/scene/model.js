@@ -1,4 +1,5 @@
 import {videoLink} from './video-link.js';
+import {normalizeStorm,STORM_TYPES} from './storm-model.js';
 import {normalizeKeypads} from '../game/keypad-model.js';
 import {isPicture,validatePictureReferences} from './picture-model.js';
 import {normalizeResourceSource} from '../project/resource-source.js';
@@ -71,7 +72,7 @@ export function normalizeScene(input) {
     const layer = layers.find(l => l?.id === id);
     if (!layer) throw textError("error.model.falta_la_capa",{value1:(id)});
     const cleanLayer={ id, visible: boolean(layer.visible, true), locked: boolean(layer.locked, false), assetId: typeof layer.assetId === 'string' ? layer.assetId : null };
-    if(id===0){const w=layer.weather||{},d=defaultWeather();cleanLayer.weather={enabled:boolean(w.enabled,false),type:choice(w.type,['rain','snow','fog','dust'],'rain'),coverage:choice(w.coverage,['background','window'],'window'),density:num(w.density,.5,0,1),speed:num(w.speed,160,5,500),wind:num(w.wind,12,-150,150),opacity:num(w.opacity,.65,0,1),color:/^#[0-9a-f]{6}$/i.test(w.color)?w.color:d.color,area:{x:num(w.area?.x,d.area.x,0,WIDTH-1),y:num(w.area?.y,d.area.y,0,HEIGHT-1),w:num(w.area?.w,d.area.w,8,WIDTH),h:num(w.area?.h,d.area.h,8,HEIGHT)}};}
+    if(id===0){const w=layer.weather||{},d=defaultWeather();cleanLayer.weather={enabled:boolean(w.enabled,false),type:choice(w.type,['rain','snow','fog','dust',...STORM_TYPES],'rain'),coverage:choice(w.coverage,['background','window'],'window'),density:num(w.density,.5,0,1),speed:num(w.speed,160,5,500),wind:num(w.wind,12,-150,150),opacity:num(w.opacity,.65,0,1),color:/^#[0-9a-f]{6}$/i.test(w.color)?w.color:d.color,area:{x:num(w.area?.x,d.area.x,0,WIDTH-1),y:num(w.area?.y,d.area.y,0,HEIGHT-1),w:num(w.area?.w,d.area.w,8,WIDTH),h:num(w.area?.h,d.area.h,8,HEIGHT)}};if(w.storm!==undefined)cleanLayer.weather.storm=normalizeStorm(w.storm);}
     if(id===1){const a=layer.ambient||{};cleanLayer.ambient={enabled:boolean(a.enabled,false),level:num(a.level,1,0,1),tint:/^#[0-9a-f]{6}$/i.test(a.tint)?a.tint:'#03060b',affectBackground:boolean(a.affectBackground,false)};}
     if(id===1&&layer.openings!==undefined)cleanLayer.openings=normalizeOpenings(layer.openings);
     cfg.layers.push(cleanLayer);
@@ -105,7 +106,6 @@ export function normalizeScene(input) {
   const entityIds = new Set();
   for (const e of input.entities || []) {
     if (!e || !identifier(e.id) || entityIds.has(e.id) || !KINDS.includes(e.kind)) throw textError("error.model.entidad_invalida_o_identificador_repetido");
-    if(e.layer===0&&!['actor','image','prop'].includes(e.kind))throw textError('error.background.kind');
     entityIds.add(e.id);
     if(e.quad!=null&&(!validQuad(e.quad)||e.quad.some(p=>Math.abs(p.x)>4096||Math.abs(p.y)>4096)))throw textError("error.model.las_cuatro_esquinas_del_efecto_no_forman_un_cuadrilatero_valido");
     const assetId = typeof e.assetId === 'string' ? e.assetId : null;

@@ -7,7 +7,7 @@ export const EXPANSION_G_TEXTS=Object.freeze({
   'dev.background.openingHint':'El hueco recorta la imagen del interior sin modificar su archivo. No cambia el piso transitable.',
   'dev.background.tree':'Elementos del fondo','dev.texts.kind.opening':'Abertura del interior',
   'error.background.openings':'La abertura necesita un nombre y cuatro esquinas válidas dentro de la escena.',
-  'error.background.kind':'La capa de fondo admite personajes, imágenes y objetos. Colocá luces y partículas en Objetos y FX.',
+  'error.background.kind':'El tipo de elemento del fondo no es válido.',
   'dev.library.publicPayphone':'Teléfono público celeste y verde',
   'dev.library.cityDumpsterBlack':'Contenedor porteño negro','dev.library.cityDumpsterGreen':'Contenedor porteño verde',
   'dev.library.plantTableFlowers':'Malvón con flores','dev.library.plantTableLeaf':'Planta pequeña de mesa',

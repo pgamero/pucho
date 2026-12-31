@@ -1,3 +1,4 @@
+import {EXTERIOR_FX_TEXTS} from './exterior-fx-seed.js';
 import {VIDEO_LINK_TEXTS} from './video-links-seed.js';
 import {EXPANSION_I_TEXTS} from './expansion-i-seed.js';
 import {EXPANSION_H_TEXTS} from './expansion-h-seed.js';
@@ -227,4 +228,5 @@ export const TEXT_SEED = Object.freeze({
   ...EXPANSION_I_TEXTS,
   ...EDITOR_COPY_DEFAULTS,
   ...VIDEO_LINK_TEXTS,
+  ...EXTERIOR_FX_TEXTS,
 });

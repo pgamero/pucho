@@ -1,7 +1,7 @@
 {
   "format": "pucho.pages",
   "version": 1,
-  "appVersion": "0.41.0",
+  "appVersion": "0.42.0",
   "files": [
     {
       "path": "assets/audio/door-knocks-v1.wav",
@@ -3317,7 +3317,7 @@
     },
     {
       "path": "src/editor/background-tools.js",
-      "bytes": 3857
+      "bytes": 4136
     },
     {
       "path": "src/editor/connections-tools.js",
@@ -3349,7 +3349,7 @@
     },
     {
       "path": "src/editor/editor.js",
-      "bytes": 59295
+      "bytes": 60896
     },
     {
       "path": "src/editor/entrance-markers.js",
@@ -3481,7 +3481,7 @@
     },
     {
       "path": "src/game/cloud-progress-model.js",
-      "bytes": 3283
+      "bytes": 3326
     },
     {
       "path": "src/game/cloud-progress-service.js",
@@ -3721,7 +3721,7 @@
     },
     {
       "path": "src/project/release-model.js",
-      "bytes": 9306
+      "bytes": 9568
     },
     {
       "path": "src/project/release-publisher.js",
@@ -3833,7 +3833,7 @@
     },
     {
       "path": "src/scene/lighting.js",
-      "bytes": 4557
+      "bytes": 5606
     },
     {
       "path": "src/scene/mechanism-baker.js",
@@ -3849,7 +3849,7 @@
     },
     {
       "path": "src/scene/model.js",
-      "bytes": 18150
+      "bytes": 18192
     },
     {
       "path": "src/scene/npc-americo-asset.js",
@@ -3897,7 +3897,7 @@
     },
     {
       "path": "src/scene/renderer.js",
-      "bytes": 9573
+      "bytes": 9604
     },
     {
       "path": "src/scene/sheet-states.js",
@@ -3910,6 +3910,10 @@
     {
       "path": "src/scene/state-prop-baker.js",
       "bytes": 4617
+    },
+    {
+      "path": "src/scene/storm-model.js",
+      "bytes": 2265
     },
     {
       "path": "src/scene/street-prop-baker.js",
@@ -3933,7 +3937,7 @@
     },
     {
       "path": "src/scene/weather.js",
-      "bytes": 1829
+      "bytes": 3059
     },
     {
       "path": "src/storage/cloud-text-cache.js",
@@ -4081,7 +4085,7 @@
     },
     {
       "path": "src/text/expansion-g-seed.js",
-      "bytes": 3176
+      "bytes": 3119
     },
     {
       "path": "src/text/expansion-h-seed.js",
@@ -4090,6 +4094,10 @@
     {
       "path": "src/text/expansion-i-seed.js",
       "bytes": 1645
+    },
+    {
+      "path": "src/text/exterior-fx-seed.js",
+      "bytes": 1219
     },
     {
       "path": "src/text/hotspot-hints-seed.js",
@@ -4133,7 +4141,7 @@
     },
     {
       "path": "src/text/seed.js",
-      "bytes": 12682
+      "bytes": 12763
     },
     {
       "path": "src/text/sequences-seed.js",
@@ -4212,5 +4220,5 @@
       "bytes": 1181917
     }
   ],
-  "contentBytes": 88936900
+  "contentBytes": 88944945
 }

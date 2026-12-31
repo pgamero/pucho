@@ -31,7 +31,7 @@ export class SceneRenderer {
       this.objects.set(e.id,obj);this.sync(e);
     }
     s.pucho.setVisible(cfg.layers[2].visible);
-    this.officeSign.update();this.lighting.update(s.time.now,true);
+    this.officeSign.update();this.weather.update(s.time.now);this.lighting.update(s.time.now,true);
   }
   sync(e) {
     e=this.scene.effectiveEntity(e);
