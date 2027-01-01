@@ -1,7 +1,7 @@
 {
   "format": "pucho.pages",
   "version": 1,
-  "appVersion": "0.43.0",
+  "appVersion": "0.45.0",
   "files": [
     {
       "path": "assets/audio/door-knocks-v1.wav",
@@ -181,7 +181,7 @@
     },
     {
       "path": "assets/props-vga/atlas.json",
-      "bytes": 2456763
+      "bytes": 2668348
     },
     {
       "path": "assets/props-vga/banner_circle-192.png",
@@ -688,6 +688,54 @@
       "bytes": 69809
     },
     {
+      "path": "assets/props-vga/beer_bottle-192.png",
+      "bytes": 93917
+    },
+    {
+      "path": "assets/props-vga/beer_bottle-256.png",
+      "bytes": 138731
+    },
+    {
+      "path": "assets/props-vga/beer_bottle-32.png",
+      "bytes": 6511
+    },
+    {
+      "path": "assets/props-vga/beer_bottle-64.png",
+      "bytes": 19036
+    },
+    {
+      "path": "assets/props-vga/beer_bottle-96.png",
+      "bytes": 34617
+    },
+    {
+      "path": "assets/props-vga/beer_bottle.png",
+      "bytes": 54395
+    },
+    {
+      "path": "assets/props-vga/beer_mug-192.png",
+      "bytes": 124074
+    },
+    {
+      "path": "assets/props-vga/beer_mug-256.png",
+      "bytes": 177522
+    },
+    {
+      "path": "assets/props-vga/beer_mug-32.png",
+      "bytes": 9470
+    },
+    {
+      "path": "assets/props-vga/beer_mug-64.png",
+      "bytes": 29253
+    },
+    {
+      "path": "assets/props-vga/beer_mug-96.png",
+      "bytes": 50197
+    },
+    {
+      "path": "assets/props-vga/beer_mug.png",
+      "bytes": 70833
+    },
+    {
       "path": "assets/props-vga/books_desk-192.png",
       "bytes": 42771
     },
@@ -878,6 +926,30 @@
     {
       "path": "assets/props-vga/cabinet.png",
       "bytes": 195225
+    },
+    {
+      "path": "assets/props-vga/cantina_chair-192.png",
+      "bytes": 150278
+    },
+    {
+      "path": "assets/props-vga/cantina_chair-256.png",
+      "bytes": 233970
+    },
+    {
+      "path": "assets/props-vga/cantina_chair-32.png",
+      "bytes": 7402
+    },
+    {
+      "path": "assets/props-vga/cantina_chair-64.png",
+      "bytes": 23890
+    },
+    {
+      "path": "assets/props-vga/cantina_chair-96.png",
+      "bytes": 48480
+    },
+    {
+      "path": "assets/props-vga/cantina_chair.png",
+      "bytes": 77005
     },
     {
       "path": "assets/props-vga/case_box-192.png",
@@ -1598,6 +1670,78 @@
     {
       "path": "assets/props-vga/floor_lever.png",
       "bytes": 40161
+    },
+    {
+      "path": "assets/props-vga/food_milanesa-192.png",
+      "bytes": 140333
+    },
+    {
+      "path": "assets/props-vga/food_milanesa-256.png",
+      "bytes": 212095
+    },
+    {
+      "path": "assets/props-vga/food_milanesa-32.png",
+      "bytes": 7835
+    },
+    {
+      "path": "assets/props-vga/food_milanesa-64.png",
+      "bytes": 26804
+    },
+    {
+      "path": "assets/props-vga/food_milanesa-96.png",
+      "bytes": 50867
+    },
+    {
+      "path": "assets/props-vga/food_milanesa.png",
+      "bytes": 75765
+    },
+    {
+      "path": "assets/props-vga/food_ravioli-192.png",
+      "bytes": 134123
+    },
+    {
+      "path": "assets/props-vga/food_ravioli-256.png",
+      "bytes": 214920
+    },
+    {
+      "path": "assets/props-vga/food_ravioli-32.png",
+      "bytes": 7663
+    },
+    {
+      "path": "assets/props-vga/food_ravioli-64.png",
+      "bytes": 27198
+    },
+    {
+      "path": "assets/props-vga/food_ravioli-96.png",
+      "bytes": 49582
+    },
+    {
+      "path": "assets/props-vga/food_ravioli.png",
+      "bytes": 77198
+    },
+    {
+      "path": "assets/props-vga/food_tortilla-192.png",
+      "bytes": 163509
+    },
+    {
+      "path": "assets/props-vga/food_tortilla-256.png",
+      "bytes": 245849
+    },
+    {
+      "path": "assets/props-vga/food_tortilla-32.png",
+      "bytes": 10072
+    },
+    {
+      "path": "assets/props-vga/food_tortilla-64.png",
+      "bytes": 34663
+    },
+    {
+      "path": "assets/props-vga/food_tortilla-96.png",
+      "bytes": 64025
+    },
+    {
+      "path": "assets/props-vga/food_tortilla.png",
+      "bytes": 96087
     },
     {
       "path": "assets/props-vga/glass_empty-192.png",
@@ -2440,6 +2584,30 @@
       "bytes": 98204
     },
     {
+      "path": "assets/props-vga/plate_empty-192.png",
+      "bytes": 130158
+    },
+    {
+      "path": "assets/props-vga/plate_empty-256.png",
+      "bytes": 206050
+    },
+    {
+      "path": "assets/props-vga/plate_empty-32.png",
+      "bytes": 7122
+    },
+    {
+      "path": "assets/props-vga/plate_empty-64.png",
+      "bytes": 24597
+    },
+    {
+      "path": "assets/props-vga/plate_empty-96.png",
+      "bytes": 46915
+    },
+    {
+      "path": "assets/props-vga/plate_empty.png",
+      "bytes": 73254
+    },
+    {
       "path": "assets/props-vga/press_credential-192.png",
       "bytes": 134557
     },
@@ -2824,6 +2992,54 @@
       "bytes": 38846
     },
     {
+      "path": "assets/props-vga/table_fork-192.png",
+      "bytes": 72122
+    },
+    {
+      "path": "assets/props-vga/table_fork-256.png",
+      "bytes": 110871
+    },
+    {
+      "path": "assets/props-vga/table_fork-32.png",
+      "bytes": 3996
+    },
+    {
+      "path": "assets/props-vga/table_fork-64.png",
+      "bytes": 12525
+    },
+    {
+      "path": "assets/props-vga/table_fork-96.png",
+      "bytes": 23978
+    },
+    {
+      "path": "assets/props-vga/table_fork.png",
+      "bytes": 39319
+    },
+    {
+      "path": "assets/props-vga/table_knife-192.png",
+      "bytes": 64967
+    },
+    {
+      "path": "assets/props-vga/table_knife-256.png",
+      "bytes": 96389
+    },
+    {
+      "path": "assets/props-vga/table_knife-32.png",
+      "bytes": 3971
+    },
+    {
+      "path": "assets/props-vga/table_knife-64.png",
+      "bytes": 12166
+    },
+    {
+      "path": "assets/props-vga/table_knife-96.png",
+      "bytes": 23138
+    },
+    {
+      "path": "assets/props-vga/table_knife.png",
+      "bytes": 34856
+    },
+    {
       "path": "assets/props-vga/table_large-192.png",
       "bytes": 229959
     },
@@ -2870,6 +3086,30 @@
     {
       "path": "assets/props-vga/table_small.png",
       "bytes": 184004
+    },
+    {
+      "path": "assets/props-vga/tablecloth_gingham-192.png",
+      "bytes": 132640
+    },
+    {
+      "path": "assets/props-vga/tablecloth_gingham-256.png",
+      "bytes": 194204
+    },
+    {
+      "path": "assets/props-vga/tablecloth_gingham-32.png",
+      "bytes": 6086
+    },
+    {
+      "path": "assets/props-vga/tablecloth_gingham-64.png",
+      "bytes": 23150
+    },
+    {
+      "path": "assets/props-vga/tablecloth_gingham-96.png",
+      "bytes": 46297
+    },
+    {
+      "path": "assets/props-vga/tablecloth_gingham.png",
+      "bytes": 74483
     },
     {
       "path": "assets/props-vga/telephone-192.png",
@@ -3136,6 +3376,78 @@
       "bytes": 23331
     },
     {
+      "path": "assets/props-vga/wine_bottle-192.png",
+      "bytes": 56504
+    },
+    {
+      "path": "assets/props-vga/wine_bottle-256.png",
+      "bytes": 85513
+    },
+    {
+      "path": "assets/props-vga/wine_bottle-32.png",
+      "bytes": 4223
+    },
+    {
+      "path": "assets/props-vga/wine_bottle-64.png",
+      "bytes": 12561
+    },
+    {
+      "path": "assets/props-vga/wine_bottle-96.png",
+      "bytes": 24746
+    },
+    {
+      "path": "assets/props-vga/wine_bottle.png",
+      "bytes": 29378
+    },
+    {
+      "path": "assets/props-vga/wine_glass_empty-192.png",
+      "bytes": 165730
+    },
+    {
+      "path": "assets/props-vga/wine_glass_empty-256.png",
+      "bytes": 251791
+    },
+    {
+      "path": "assets/props-vga/wine_glass_empty-32.png",
+      "bytes": 8645
+    },
+    {
+      "path": "assets/props-vga/wine_glass_empty-64.png",
+      "bytes": 29763
+    },
+    {
+      "path": "assets/props-vga/wine_glass_empty-96.png",
+      "bytes": 57844
+    },
+    {
+      "path": "assets/props-vga/wine_glass_empty.png",
+      "bytes": 93310
+    },
+    {
+      "path": "assets/props-vga/wine_glass_full-192.png",
+      "bytes": 127364
+    },
+    {
+      "path": "assets/props-vga/wine_glass_full-256.png",
+      "bytes": 199512
+    },
+    {
+      "path": "assets/props-vga/wine_glass_full-32.png",
+      "bytes": 8088
+    },
+    {
+      "path": "assets/props-vga/wine_glass_full-64.png",
+      "bytes": 23284
+    },
+    {
+      "path": "assets/props-vga/wine_glass_full-96.png",
+      "bytes": 46227
+    },
+    {
+      "path": "assets/props-vga/wine_glass_full.png",
+      "bytes": 72554
+    },
+    {
       "path": "assets/pucho_master.png",
       "bytes": 663495
     },
@@ -3281,7 +3593,7 @@
     },
     {
       "path": "main.js",
-      "bytes": 4048
+      "bytes": 4477
     },
     {
       "path": "pathfinding.js",
@@ -3320,6 +3632,10 @@
       "bytes": 4136
     },
     {
+      "path": "src/editor/bodegon-fields.js",
+      "bytes": 1259
+    },
+    {
       "path": "src/editor/connections-tools.js",
       "bytes": 12197
     },
@@ -3353,11 +3669,11 @@
     },
     {
       "path": "src/editor/editor.js",
-      "bytes": 61646
+      "bytes": 61741
     },
     {
       "path": "src/editor/entrance-markers.js",
-      "bytes": 3781
+      "bytes": 4050
     },
     {
       "path": "src/editor/expansion-d-fields.js",
@@ -3477,7 +3793,7 @@
     },
     {
       "path": "src/editor/workspace.js",
-      "bytes": 19716
+      "bytes": 20039
     },
     {
       "path": "src/game/audio-model.js",
@@ -3486,6 +3802,10 @@
     {
       "path": "src/game/audio-runtime.js",
       "bytes": 7188
+    },
+    {
+      "path": "src/game/bodegon-layout.js",
+      "bytes": 1505
     },
     {
       "path": "src/game/cloud-progress-model.js",
@@ -3704,6 +4024,14 @@
       "bytes": 4108
     },
     {
+      "path": "src/performance/frame-stats.js",
+      "bytes": 1259
+    },
+    {
+      "path": "src/performance/monitor.js",
+      "bytes": 10802
+    },
+    {
       "path": "src/project/draft-model.js",
       "bytes": 6082
     },
@@ -3729,7 +4057,7 @@
     },
     {
       "path": "src/project/release-model.js",
-      "bytes": 9639
+      "bytes": 9802
     },
     {
       "path": "src/project/release-publisher.js",
@@ -3785,7 +4113,7 @@
     },
     {
       "path": "src/scene/assets.js",
-      "bytes": 6930
+      "bytes": 6966
     },
     {
       "path": "src/scene/background-objects.js",
@@ -3797,7 +4125,7 @@
     },
     {
       "path": "src/scene/catalog.js",
-      "bytes": 4081
+      "bytes": 4119
     },
     {
       "path": "src/scene/chroma-source.js",
@@ -3828,6 +4156,10 @@
       "bytes": 2098
     },
     {
+      "path": "src/scene/expansion-j-props.js",
+      "bytes": 1879
+    },
+    {
       "path": "src/scene/hotspots.js",
       "bytes": 1344
     },
@@ -3836,12 +4168,16 @@
       "bytes": 2369
     },
     {
+      "path": "src/scene/light-field-cache.js",
+      "bytes": 4186
+    },
+    {
       "path": "src/scene/light-math.js",
       "bytes": 3589
     },
     {
       "path": "src/scene/lighting.js",
-      "bytes": 5606
+      "bytes": 5975
     },
     {
       "path": "src/scene/mechanism-baker.js",
@@ -3889,7 +4225,7 @@
     },
     {
       "path": "src/scene/prop-baker.js",
-      "bytes": 5818
+      "bytes": 6016
     },
     {
       "path": "src/scene/prop-state-model.js",
@@ -3897,7 +4233,7 @@
     },
     {
       "path": "src/scene/props.js",
-      "bytes": 12512
+      "bytes": 12791
     },
     {
       "path": "src/scene/quad.js",
@@ -3909,7 +4245,7 @@
     },
     {
       "path": "src/scene/renderer.js",
-      "bytes": 9604
+      "bytes": 10209
     },
     {
       "path": "src/scene/sheet-states.js",
@@ -3917,7 +4253,7 @@
     },
     {
       "path": "src/scene/sprite-mask.js",
-      "bytes": 705
+      "bytes": 1248
     },
     {
       "path": "src/scene/state-prop-baker.js",
@@ -3932,6 +4268,10 @@
       "bytes": 5282
     },
     {
+      "path": "src/scene/tabletop-baker.js",
+      "bytes": 3464
+    },
+    {
       "path": "src/scene/telephone-baker.js",
       "bytes": 4552
     },
@@ -3941,7 +4281,7 @@
     },
     {
       "path": "src/scene/tv.js",
-      "bytes": 12845
+      "bytes": 13544
     },
     {
       "path": "src/scene/video-link.js",
@@ -4108,6 +4448,10 @@
       "bytes": 1645
     },
     {
+      "path": "src/text/expansion-j-seed.js",
+      "bytes": 1720
+    },
+    {
       "path": "src/text/exterior-fx-seed.js",
       "bytes": 1219
     },
@@ -4136,6 +4480,10 @@
       "bytes": 3349
     },
     {
+      "path": "src/text/performance-seed.js",
+      "bytes": 2242
+    },
+    {
       "path": "src/text/player-progress-seed.js",
       "bytes": 5082
     },
@@ -4153,7 +4501,7 @@
     },
     {
       "path": "src/text/seed.js",
-      "bytes": 12835
+      "bytes": 12997
     },
     {
       "path": "src/text/sequences-seed.js",
@@ -4205,7 +4553,7 @@
     },
     {
       "path": "styles.css",
-      "bytes": 69069
+      "bytes": 70737
     },
     {
       "path": "vendor/PHASER-LICENSE.txt",
@@ -4236,5 +4584,5 @@
       "bytes": 1181917
     }
   ],
-  "contentBytes": 88959022
+  "contentBytes": 94953259
 }

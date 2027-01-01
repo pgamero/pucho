@@ -1,3 +1,4 @@
+import {EXPANSION_J_PROPS} from './expansion-j-props.js';
 import {EXPANSION_I_PROPS} from './expansion-i-props.js';
 import {EXPANSION_H_PROPS} from './expansion-h-props.js';
 import {EXPANSION_G_PROPS} from './expansion-g-props.js';
@@ -8,6 +9,7 @@ import { builtinSource, propSource, propArtSource, apertureSource } from '../pro
 import {PAPER_GEOMETRY} from './paper-geometry.js';
 // Turntables contain twelve independently drawn azimuths, not 2D transforms.
 export const PROPS = {
+  ...EXPANSION_J_PROPS,
   ...EXPANSION_G_PROPS,
   ...EXPANSION_H_PROPS,
   ...EXPANSION_I_PROPS,
@@ -82,14 +84,14 @@ function packingIds(){const value=new URLSearchParams(location.search).get('pack
 export function detailLevel(entity,scene,id) {
   const info=scene.propFrames.get(id),view=directionIndex(entity.rotation),world=info.worldFrames?.[view];
   const worldMax=world?Math.max(world.w,world.h)*PROPS[id].height:PROPS[id].height;
-  const display=scene.game.canvas.getBoundingClientRect().width/1152;
+  const display=(scene.renderer?.canvasRect?.width??scene.game.canvas.getBoundingClientRect().width)/1152;
   const desired=entity.resolution||Math.max(64,worldMax*entity.scale*(entity.perspective?perspectiveScale(scene.cfg,entity.y):1)*display*.85);
   return DETAIL_LEVELS.find(n=>n>=desired)||256;
 }
 export function preloadProps(scene) {
   const packing=new URLSearchParams(location.search).has('pack-art');
   if(packing)scene.load.image('brass-key-fallback',builtinSource('key'));
-  if(packing){for(const id of packingIds())if(!PROPS[id].native)scene.load.image('prop-source-'+id,propArtSource(id,PROPS[id].source));}
+  if(packing){for(const id of packingIds())if(!PROPS[id].native)scene.load.image('prop-source-'+id,propArtSource(id,PROPS[id].source));if(packingIds().some(id=>PROPS[id].tabletopCloth)&&!packingIds().includes('table_small'))scene.load.image('prop-source-table_small',propArtSource('table_small'));}
   else{scene.load.json('prop-atlas-manifest',builtinSource('props-manifest'));for(const id of PROP_IDS){scene.load.image('prop-'+id,propSource(id));if(PROPS[id].screen||PROPS[id].native?.type==='sign')scene.load.image(`prop-${id}-aperture`,apertureSource(128,id));}}
 }
 function registerTexture(scene,key,info){const texture=scene.textures.get(key);info.frames.forEach((f,i)=>texture.add(i,0,f.x,f.y,f.w,f.h));}

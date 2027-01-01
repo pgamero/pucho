@@ -1,3 +1,4 @@
+import {bakeTablecloth} from './tabletop-baker.js';
 import {bakeMechanism} from './mechanism-baker.js';
 import {bakeBookProp} from './book-prop-baker.js';
 import {bakeStateProp} from './state-prop-baker.js';
@@ -36,6 +37,7 @@ export function screenCorners(points) {
 }
 
 export function bakeProp(scene,id,meta,resolution=128) {
+  if(meta.tabletopCloth)return bakeTablecloth(scene,id,meta,resolution,scanGrid(scene.textures.get('prop-source-table_small').getSourceImage()));
   if(meta.native?.type==='mechanism')return bakeMechanism(scene,id,meta,resolution);
   if(meta.native?.type==='books')return bakeBookProp(scene,id,meta,resolution);
   if(meta.native)return bakeStreetProp(scene,id,meta,resolution);

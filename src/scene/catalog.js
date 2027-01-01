@@ -23,6 +23,7 @@ export const CATALOG = [
 
 for(const template of CATALOG)Object.defineProperty(template,'label',{enumerable:true,get:()=>text(template.labelRef)});
 export const CATEGORY_REFS=Object.freeze({
+  'Bodegón':'dev.category.bodegon',
   'Baño':'dev.category.bathroom',
   'Puertas':'dev.category.doors','Botones y palancas':'dev.category.controls',
   'Banners y pantallas':'dev.category.displays',

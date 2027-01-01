@@ -9,3 +9,6 @@ export function paintSpriteMask(context, object, width = 288, height = 166, over
   context.drawImage(frame.source.image, frame.cutX, frame.cutY, frame.cutWidth, frame.cutHeight, -object.displayOriginX, -object.displayOriginY, frame.cutWidth, frame.cutHeight);
   context.restore();
 }
+const sourceIds=new WeakMap();let nextSourceId=1;
+export function maskSourceId(image){if(!image)return 0;if(!sourceIds.has(image))sourceIds.set(image,nextSourceId++);return sourceIds.get(image);}
+export function spriteMaskStamp(object){const frame=object.frame,m=object.getWorldTransformMatrix();return [maskSourceId(frame?.source?.image),frame?.name,frame?.cutX,frame?.cutY,frame?.cutWidth,frame?.cutHeight,m.a,m.b,m.c,m.d,m.tx??m.e,m.ty??m.f,object.displayOriginX,object.displayOriginY,object.flipX,object.alpha,object.depth].join(',');}

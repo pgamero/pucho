@@ -1,3 +1,4 @@
+import {mountBodegonFields} from './bodegon-fields.js';
 import {appendStall,closeStallRow} from '../game/stall-layout.js';
 import {KeypadTools} from './keypad-tools.js';
 import {prepareMechanism} from '../game/mechanism-templates.js';
@@ -428,6 +429,7 @@ export class SceneEditor {
       if((prop&&prop!=='television'&&PROPS[prop].motion)||asset?.kind==='sheet'||PARTICLE_KINDS.includes(e.kind)){
         group=fieldGroup(root,ref("dev.editor.animacion"));add(['fan','ceiling_fan'].includes(prop)?ref("dev.editor.encendido"):ref("dev.editor.animado"),'animated');add(ref("dev.editor.velocidad"),'animationSpeed',{min:.1,max:4,step:.1});
       }
+      mountBodegonFields(this,root,e);
       if(prop==='bath_stall'){const group=fieldGroup(root,ref('dev.stalls.title'));for(const [label,action,buttonId]of[['dev.stalls.next',appendStall,'stall-next'],['dev.stalls.end',closeStallRow,'stall-end']]){const b=bindText(document.createElement('button'),label);b.id=buttonId;b.type='button';b.disabled=e.locked;b.onclick=()=>void this.run(async()=>{if(!this.editable()||e.locked)return;const id=uid('entity');await this.commit(c=>action(c,e.id,id,uid));this.selected=id;this.render();});group.append(b);}group.append(bindText(document.createElement('p'),'dev.stalls.hint'));}
       if(prop==='code_keypad'){const group=fieldGroup(root,ref('dev.keypads.title')),button=bindText(document.createElement('button'),'dev.keypads.configure');button.id='keypad-configure';button.type='button';button.disabled=e.locked;button.onclick=()=>this.keypadTools.open(e.id);group.append(button);}
       if(isPicture(e)){mountPictureFields(this,root,e);const dimensions=fieldGroup(root,ref('dev.display.dimensions'));for(const key of['displayWidth','displayHeight'])field(dimensions,ref(key==='displayWidth'?'dev.display.width':'dev.display.height'),e[key]||(key==='displayWidth'?PROPS[prop].height*PROPS[prop].screenAspect:PROPS[prop].height),v=>this.run(()=>this.editable()&&!e.locked&&this.commit(c=>{c.entities.find(o=>o.id===e.id)[key]=v;})),{min:8,max:1000,step:1});}

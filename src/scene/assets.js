@@ -31,7 +31,7 @@ function validateSheet(a, image) {
 
 export function assetVariant(scene,asset,entity,scale) {
   const original=scene.textures.get(asset.id),frame=original.get(asset.kind==='sheet'?0:'__BASE'),width=frame.cutWidth,height=frame.cutHeight;
-  const wanted=entity.resolution||Math.max(64,Math.max(width,height)*scale*scene.game.canvas.getBoundingClientRect().width/1152*.85);
+  const wanted=entity.resolution||Math.max(64,Math.max(width,height)*scale*(scene.renderer?.canvasRect?.width??scene.game.canvas.getBoundingClientRect().width)/1152*.85);
   const level=[32,64,96,128,192,256].find(n=>n>=wanted)||256;
   if(Math.max(width,height)<=level)return {key:asset.id,sx:1,sy:1};
   const key=`detail-${asset.id}-${level}`,w=Math.max(1,Math.round(width*level/Math.max(width,height))),h=Math.max(1,Math.round(height*level/Math.max(width,height)));

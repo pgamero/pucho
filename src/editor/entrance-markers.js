@@ -11,7 +11,7 @@ export class EntranceMarkers {
   }
   active(){return this.scene.devMode&&this.editor.layer===1&&this.editor.tool==='select'&&this.scene.cfg.layers[1].visible;}
   update(){
-    const active=this.active(),cfg=this.scene.cfg,ids=new Set(cfg.entrances.entries.map(row=>row.id));this.graphics.clear();
+    const active=this.active(),cfg=this.scene.cfg;if(!active){if(this.wasActive!==false){this.graphics.clear().setVisible(false);for(const zone of this.zones.values()){zone.setVisible(false);zone.input.enabled=false;}}this.wasActive=false;this.drag=null;return;}this.wasActive=true;this.graphics.setVisible(true);const ids=new Set(cfg.entrances.entries.map(row=>row.id));this.graphics.clear();
     for(const[id,zone]of this.zones)if(!ids.has(id)){zone.destroy();this.zones.delete(id);}
     if(!active)this.drag=null;
     const u=this.editor.gizmos.unit(),g=this.graphics;

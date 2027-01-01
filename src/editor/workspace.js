@@ -11,6 +11,7 @@ const tools={
   'connections-open':'scene','transitions-open':'scene','conversations-open':'scene','temporal-open':'scene','sequences-open':'scene',
   'items-open':'project','documents-open':'project','variables-open':'project','text-catalog-open':'project',
   'studio-open':'team','drafts-open':'team','content-open':'team',
+  'performance-open':'scene',
 };
 const dialogScopes={
   'connections-dialog':'scene','transitions-dialog':'scene','conversations-dialog':'scene','temporal-dialog':'scene','sequences-dialog':'scene',
@@ -25,6 +26,7 @@ export class EditorWorkspace{
   constructor(editor){
     this.editor=editor;this.view='inspector';this.tab='properties';this.lastSelection=editor.selected;this.lastScene=editor.scene.cfg.id;
     this.abort=new AbortController();this.copyReview=new EditorCopyReview(editor);
+    const performanceButton=bindText(node('button'),'dev.performance.open');performanceButton.id='performance-open';performanceButton.type='button';performanceButton.onclick=()=>editor.scene.game.performanceMonitor?.open();document.querySelector('.project-popover').append(performanceButton);
     const root=document.querySelector('.dev-workspace');root.classList.add('workspace-shell');
     this.explorer=node('aside','workspace-explorer');bindTextAttribute(this.explorer,'aria-label','dev.workspace.title');
     const heading=bindText(node('h2'),'dev.workspace.title');this.search=node('input');this.search.type='search';this.search.id='workspace-search';

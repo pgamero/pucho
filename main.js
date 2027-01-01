@@ -20,6 +20,7 @@ import {setText,errorRef} from './src/text/bindings.js';
 import {registerVariableTexts} from './src/text/variable-texts.js';
 import {registerItemTexts} from './src/text/item-texts.js';
 import {prepareItemIcons} from './src/game/item-icons.js';
+import {PerformanceMonitor} from './src/performance/monitor.js';
 
 async function boot() {
   installTextBindings();
@@ -35,17 +36,18 @@ async function boot() {
   catch{setTextCatalog(activeProjectId());notes.push(text('error.text.cache'));}
   if(!await prepareVerbCursors())notes.push(text('error.ui.icons'));
   const game = new Phaser.Game({
-    type: new URLSearchParams(location.search).get('renderer') === 'canvas' ? Phaser.CANVAS : Phaser.AUTO,
+    type: new URLSearchParams(location.search).get('renderer') === 'canvas' ? Phaser.CANVAS : new URLSearchParams(location.search).get('renderer')==='webgl'?Phaser.WEBGL:Phaser.AUTO,
     parent: 'phaser-container', width: 1152, height: 662, pixelArt: true, backgroundColor: '#101310',
     scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH, expandParent: false },
-    input: { activePointers: 2, windowEvents: true }, render: { antialias: false },
+    input: { activePointers: 2, windowEvents: true },resolution:1,fps:{target:60},render:{antialias:false,antialiasGL:false,roundPixels:true,transparent:false,preserveDrawingBuffer:false,autoMobilePipeline:true,powerPreference:'default'},
     scene: [], callbacks: { postBoot: game => { game.scene.add('DespachoScene', DespachoScene, true, { cfg,variables,items,documents,scenes }); } }
   });
   initUI(() => game.scene.getScene('DespachoScene'));
+  game.performanceMonitor=new PerformanceMonitor(game,()=>game.scene.getScene('DespachoScene'));
   const account=new AccountUI(accessSession,()=>game.scene.getScene('DespachoScene'));
   const progress=new CloudProgress(()=>game.scene.getScene('DespachoScene')),progressUI=new ProgressUI(progress);progress.start();
   const content=new ReleaseRuntime(()=>game.scene.getScene('DespachoScene'));content.start();
-  game.events.once('destroy',()=>{content.stop();progress.stop();progressUI.destroy();cloudTexts.stop();account.destroy();accessSession.stop();});
+  game.events.once('destroy',()=>{game.performanceMonitor.destroy();content.stop();progress.stop();progressUI.destroy();cloudTexts.stop();account.destroy();accessSession.stop();});
   installLayout(game);
   window.addEventListener('pucho-ready', () => { if (notes.length) game.scene.getScene('DespachoScene').editor.status(notes.join(' ')); }, { once: true });
   // Read-only access point for local diagnostics and the browser test harness.

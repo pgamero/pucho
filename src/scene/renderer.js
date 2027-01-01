@@ -20,7 +20,7 @@ export class SceneRenderer {
   constructor(scene) { this.scene=scene;this.objects=new Map();this.backgrounds=[];this.effects=[];this.weather=new SceneWeather(scene);this.lighting=new SceneLighting(scene);this.televisions=new TelevisionScreens(scene);this.officeSign=scene.officeSign=new OfficeSign(scene); }
   clear() {this.backgrounds.forEach(o=>o.destroy());this.objects.forEach(o=>o.destroy());this.backgrounds=[];this.objects.clear();this.effects=[];this.openings?.clear();}
   rebuild() {
-    this.clear();const s=this.scene,cfg=s.cfg;
+    this.clear();const s=this.scene,cfg=s.cfg;this.canvasRect=s.game.canvas.getBoundingClientRect();this.televisions.candidateCfg=null;
     this.openings??=new BackgroundOpenings(s);if(!cfg.layers[0].assetId&&cfg.layers[1].assetId&&cfg.layers[1].openings?.some(o=>o.enabled))this.backgrounds.push(s.add.image(0,0,cfg.layers[1].assetId).setOrigin(0).setDisplaySize(1152,662).setDepth(0).setVisible(cfg.layers[0].visible&&cfg.layers[1].visible));
     for(const l of cfg.layers.slice(0,2))if(l.assetId)this.backgrounds.push(s.add.image(0,0,l.id===1?this.openings.texture(l):l.assetId).setOrigin(0).setDisplaySize(1152,662).setDepth(l.id*100).setVisible(l.visible));
     for(const e of cfg.entities){
@@ -61,6 +61,7 @@ export class SceneRenderer {
   syncProp(e,obj,prop,scale,time=this.scene.time.now){
     const variant=propVariant(this.scene,prop,detailLevel(e,this.scene,prop)),view=directionIndex(e.rotation),index=variant.info.motionPoses?mechanismFrame(obj,variant.info,e,view,time,this.scene.devMode):propFrameIndex(variant.info,e,view,time);
     const frame=variant.info.frames[view],world=variant.info.worldFrames?.[view];
+    const visualKey=[variant.key,index,scale,e.flipX,e.displayWidth,e.displayHeight].join('|');if(obj.propVisualKey===visualKey)return;obj.propVisualKey=visualKey;
     const origin=variant.info.origins?.[view];obj.setOrigin(origin?.x??.5,origin?.y??1);obj.setTexture(variant.key,index);
     if(world)obj.setScale((e.flipX?-1:1)*scale*PROPS[prop].height*world.w/frame.w,scale*PROPS[prop].height*world.h/frame.h);
     else obj.setScale((e.flipX?-1:1)*scale*PROPS[prop].height/variant.info.maxHeight,scale*PROPS[prop].height/variant.info.maxHeight);
@@ -83,9 +84,9 @@ export class SceneRenderer {
   hitTest(e,x,y){if(e.kind==='light'&&['cone','shaft'].includes(e.lightStyle)){const m=this.objects.get(e.id).getWorldTransformMatrix(),q=lightQuad(e).map(p=>m.transformPoint(p.x,p.y));return pointInQuad(q,x,y);}return this.bounds(e)?.contains(x,y);}
   update(time,delta) {
     this.officeSign.update();
-    const width=this.scene.game.canvas.getBoundingClientRect().width;
+    const perf=this.scene.game.performanceMonitor;let mark=perf?.mark();this.canvasRect=this.scene.game.canvas.getBoundingClientRect();const width=this.canvasRect.width;
     if(width!==this.lastCanvasWidth){this.lastCanvasWidth=width;for(const e of this.scene.cfg.entities)if(e.kind==='image'||e.kind==='actor')this.sync(e);}
-    let budget=512;
+    let budget=512,fxCost=0;
     for(const {e:authored,obj,prop,graphics:g}of this.effects){
       const e=this.scene.effectiveEntity(authored);
       if(!obj.visible)continue;
@@ -103,9 +104,9 @@ export class SceneRenderer {
         obj.setAlpha(lightModulation(e,time));continue;
       }
       const count=Math.min(budget,64,Math.ceil(e.rate*e.lifetime));budget-=count;
-      if(e.animated)drawParticles(g,e,time,count);else g.clear();
+      const fxMark=perf?.mark();if(e.animated)drawParticles(g,e,time,count);else g.clear();fxCost+=perf?.measure('effects',fxMark)||0;
     }
-    this.weather.update(time);this.lighting.update(time);this.televisions.update(time);
+    perf?.measure('objects',mark,fxCost);mark=perf?.mark();this.weather.update(time);perf?.measure('effects',mark);mark=perf?.mark();this.lighting.update(time);perf?.measure('lighting',mark);mark=perf?.mark();this.televisions.update(time);perf?.measure('media',mark);
   }
   destroy(){this.officeSign.destroy();this.clear();this.weather.destroy();this.lighting.destroy();this.televisions.destroy();}
 }

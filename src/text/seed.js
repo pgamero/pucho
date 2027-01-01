@@ -1,3 +1,5 @@
+import {EXPANSION_J_TEXTS} from './expansion-j-seed.js';
+import {PERFORMANCE_TEXTS} from './performance-seed.js';
 import {STACKING_TEXTS} from './stacking-seed.js';
 import {EXTERIOR_FX_TEXTS} from './exterior-fx-seed.js';
 import {VIDEO_LINK_TEXTS} from './video-links-seed.js';
@@ -36,6 +38,7 @@ import {INTERACTIONS_TEXT_SEED} from './interactions-seed.js';
 import {ITEMS_TEXT_SEED} from './items-seed.js';
 // Shared defaults. Coverage is tracked in TEXTOS-COBERTURA.md.
 export const TEXT_SEED = Object.freeze({
+  ...EXPANSION_J_TEXTS,
   ...STUDIO_TEXTS,
   'ui.system.controls':'Controles del sistema',
   ...TOPICS_TEXTS,
@@ -231,4 +234,5 @@ export const TEXT_SEED = Object.freeze({
   ...VIDEO_LINK_TEXTS,
   ...EXTERIOR_FX_TEXTS,
   ...STACKING_TEXTS,
+  ...PERFORMANCE_TEXTS,
 });

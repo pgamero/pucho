@@ -3,7 +3,7 @@ import { directionIndex, propOf,PROPS } from './props.js';
 import {isScreen,isBanner,displayFit,SIGN_TEXTS} from './display-model.js';
 import {sceneText,sceneTextId} from '../text/scene-texts.js';
 import { quadHomography, cssMatrix, youtubeEmbed, youtubeId } from './tv-math.js';
-import { paintSpriteMask } from './sprite-mask.js';
+import { paintSpriteMask,spriteMaskStamp } from './sprite-mask.js';
 import {bindTextAttribute,bindText} from '../text/catalog.js';
 import {videoLink} from './video-link.js';
 
@@ -53,8 +53,10 @@ export class TelevisionScreens {
   }
   update(time) {
     const s = this.scene, wanted = new Set();
-    const canvas = s.game.canvas.getBoundingClientRect(), parent = this.root.parentElement.getBoundingClientRect();
-    for (const e of s.cfg.entities.map(e=>s.effectiveEntity(e)).filter(e => isScreen(e)||isPicture(e)||SIGN_TEXTS[propOf(e)])) {
+    if(this.candidateCfg!==s.cfg||this.candidateCount!==s.cfg.entities.length){this.candidateCfg=s.cfg;this.candidateCount=s.cfg.entities.length;this.candidates=s.cfg.entities.filter(e=>isScreen(e)||isPicture(e)||SIGN_TEXTS[propOf(e)]);}
+    if(!this.candidates.length){for(const id of this.entries.keys())this.remove(id);return;}
+    const canvas = s.renderer.canvasRect||s.game.canvas.getBoundingClientRect(), parent = this.root.parentElement.getBoundingClientRect();
+    for (const authored of this.candidates) {const e=s.effectiveEntity(authored);
       wanted.add(e.id); const object = s.renderer.objects.get(e.id);
       const prop=propOf(e),meta=PROPS[prop],sign=!!SIGN_TEXTS[prop],picture=isPicture(e),quad=(object?.propInfo||s.propFrames.get(prop)).screenQuads[directionIndex(e.rotation)];
       let entry = this.entries.get(e.id);
@@ -105,8 +107,10 @@ export class TelevisionScreens {
     const s = this.scene, objects = [s.pucho, ...s.renderer.objects.values(), ...s.hotspotObjects.values(),...s.renderer.backgrounds];
     const bounds = television.getBounds();
     const above = objects.filter(o => o !== television && o.visible && o.depth > television.depth && o.frame?.source?.image && Phaser.Geom.Intersects.RectangleToRectangle(bounds, o.getBounds()));
-    const canvas = document.createElement('canvas'); canvas.width = 288; canvas.height = 166;
+    const maskKey=spriteMaskStamp(television)+'|'+above.map(spriteMaskStamp).join('|')+'|'+((entry.sign||entry.picture)&&s.renderer.lighting.image.visible?s.renderer.lighting.revision:'off');if(maskKey===entry.maskKey)return;entry.maskKey=maskKey;
+    const canvas = entry.maskCanvas??=document.createElement('canvas');if(canvas.width!==288||canvas.height!==166){canvas.width=288;canvas.height=166;}
     const ctx = canvas.getContext('2d'),key=television.texture.key+'-aperture';
+    ctx.globalCompositeOperation='source-over';ctx.clearRect(0,0,288,166);
     if(s.textures.exists(key))paintSpriteMask(ctx,television,288,166,s.textures.get(key).get(television.frame.name));
     else{ctx.fillStyle='white';ctx.fillRect(0,0,288,166);}
     ctx.globalCompositeOperation = 'destination-out';
