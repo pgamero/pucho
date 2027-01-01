@@ -5,6 +5,7 @@ import {interactiveEntity,interactionTarget} from './interactions.js';
 
 export const pickupFor=(cfg,kind,id)=>cfg.pickups?.entries.find(row=>row.kind===kind&&row.objectId===id);
 export function normalizePickups(input,cfg){
+  if(input===undefined&&cfg.interactionMode==='rules')return {version:1,entries:[]};
   if(input===undefined)return {version:1,entries:cfg.hotspots.filter(h=>h.behavior==='key').map(h=>({kind:'hotspot',objectId:h.id,itemId:'llave_bronce',enabled:true}))};
   if(!input||input.version!==1||!Array.isArray(input.entries)||input.entries.length>256)throw textError('error.items.pickups');
   const seen=new Set();return {version:1,entries:input.entries.map(row=>{

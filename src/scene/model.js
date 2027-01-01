@@ -1,3 +1,4 @@
+import {normalizeEdgeExits} from '../game/edge-links.js';
 import {videoLink} from './video-link.js';
 import {entityDepth,normalizeZOrder} from './render-order.js';
 export {entityDepth};
@@ -130,7 +131,8 @@ export function normalizeScene(input) {
     const row=cfg.entities[i],source=input.entities[i];
     if(source.zOrder!==undefined)row.zOrder=normalizeZOrder(source.zOrder,row.layer);
     if(source.tvUrl!==undefined){if(typeof source.tvUrl!=='string'||source.tvUrl.trim()&&!videoLink(source.tvUrl))throw textError('error.videoLink.invalid');row.tvUrl=source.tvUrl.trim();}
-    if(SIGN_TEXTS[row.propId]&&row.kind==='prop')row.signText=str(source.signText,text(SIGN_TEXTS[row.propId]),32);
+    if(SIGN_TEXTS[row.propId]&&row.kind==='prop')row.signText=str(source.signText,text(SIGN_TEXTS[row.propId]),row.propId==='bus_stop_pole'?120:32);
+    if(row.propId==='bus_stop_pole')for(const [key,fallback]of [['signBackground','#f2e7bf'],['signInk','#183f36']]){if(source[key]!==undefined&&!/^#[0-9a-f]{6}$/i.test(source[key]))throw textError('error.busStop.colors');row[key]=source[key]||fallback;}
     if(source.mediaFit!==undefined)row.mediaFit=choice(source.mediaFit,['contain','cover','stretch'],'contain');
     if(isBanner(row)){
       if(source.displayWidth!==undefined)row.displayWidth=num(source.displayWidth,160,16,1000);
@@ -160,11 +162,13 @@ export function normalizeScene(input) {
   if(input.conversations!==undefined)cfg.conversations=normalizeConversations(input.conversations,cfg);
   if(input.keypads!==undefined)cfg.keypads=normalizeKeypads(input.keypads,cfg);
   cfg.interactions=normalizeInteractions(input.interactions,cfg);
+  if(input.interactionMode!==undefined){if(!['rules','legacy'].includes(input.interactionMode))throw textError('error.interactions.format');cfg.interactionMode=input.interactionMode;}
   cfg.pickups=normalizePickups(input.pickups,cfg);
   migrateDoorRules(cfg,input);
   cfg.interactions=normalizeInteractions(cfg.interactions,cfg);
   if(input.transitions!==undefined)cfg.transitions=normalizeTransitions(input.transitions,cfg);
   validateTransitionLinks(cfg);
+  if(input.edgeExits!==undefined)cfg.edgeExits=normalizeEdgeExits(input.edgeExits,cfg);
   if(input.events!==undefined)cfg.events=normalizeTemporalDefinitions(input.events,cfg);
   validateTemporalReferences(cfg);
   return cfg;

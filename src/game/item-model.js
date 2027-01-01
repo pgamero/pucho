@@ -8,7 +8,7 @@ export const itemTextId=(id,field)=>id==='llave_bronce'?({name:'item.llave.name'
 export function defaultItemDefinitions(){return {version:ITEM_VERSION,revision:0,entries:[{id:'llave_bronce',name:TEXT_SEED['item.llave.name'],description:TEXT_SEED['item.llave.description'],pickupText:TEXT_SEED['dialogue.key.picked'],icon:{kind:'key'}}]};}
 export function normalizeItemDefinitions(input){
   if(input===undefined)return defaultItemDefinitions();
-  if(!input||input.version!==ITEM_VERSION||!Number.isSafeInteger(input.revision)||input.revision<0||!Array.isArray(input.entries)||!input.entries.length||input.entries.length>MAX_ITEMS)throw textError('error.items.catalog');
+  if(!input||input.version!==ITEM_VERSION||!Number.isSafeInteger(input.revision)||input.revision<0||!Array.isArray(input.entries)||input.entries.length>MAX_ITEMS)throw textError('error.items.catalog');
   const ids=new Set(),entries=input.entries.map(row=>{
     if(!row||!validId(row.id)||ids.has(row.id))throw textError('error.items.catalog');ids.add(row.id);
     for(const[field,max]of[['name',160],['description',1000],['pickupText',1000]])if(typeof row[field]!=='string'||!row[field].trim()||row[field].length>max)throw textError('error.items.text');
@@ -17,7 +17,7 @@ export function normalizeItemDefinitions(input){
     if(!icon||!['key','image'].includes(icon.kind))throw textError('error.items.icon');
     return {id:row.id,name:row.name,description:row.description,pickupText:row.pickupText,...(row.documentId?{documentId:row.documentId}:{}),icon:icon.kind==='key'?{kind:'key'}:{kind:'image',...normalizeResourceSource(icon,{maxChars:262144,maxBytes:196608})}};
   });
-  if(!ids.has('llave_bronce'))throw textError('error.items.keyRequired');return {version:ITEM_VERSION,revision:input.revision,entries};
+  return {version:ITEM_VERSION,revision:input.revision,entries};
 }
 export function normalizeCollected(input){
   if(input===undefined)return {version:1,entries:[]};

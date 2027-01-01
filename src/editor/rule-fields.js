@@ -65,7 +65,7 @@ export class RuleFields {
         const read=this.fields(body,row,change,actions);readers.push(read);this.tools.on(type,'change',()=>change({type:type.value}));
         this.button(card,'dev.rules.remove',()=>redraw(readers.map(read=>read()).filter((_,i)=>i!==index)));
       });
-      const add=this.button(root,actions?'dev.rules.addEffect':'dev.rules.addCondition',()=>redraw([...readers.map(read=>read()),{type:types[0]}]));add.disabled=rows.length>=(actions?8:16);onRows?.(rows.length);
+      const add=this.button(root,actions?'dev.rules.addEffect':'dev.rules.addCondition',()=>redraw([...readers.map(read=>read()),{type:types[0]}]));add.disabled=rows.length>=(actions?(root.closest('#interaction-dialog')?64:8):16);onRows?.(rows.length);
     };paint();return ()=>readers.map(read=>read());
   }
   mount(root,rule,draft){

@@ -1,7 +1,7 @@
 import {selectRule,planRule,ruleActions} from './rule-logic.js';
 import {itemTextId} from './item-model.js';
 import {ref} from '../text/bindings.js';
-import {resetVerb} from '../../state.js';
+import {clearItemSelection} from '../../state.js';
 import {interactionTarget,interactionObject,interactionWalk,interactionTextId} from './interactions.js';
 import {gameState,updateActionBar} from '../../state.js';
 import {sceneTextId} from '../text/scene-texts.js';
@@ -74,7 +74,7 @@ export class InteractionRuntime {
           else if(type==='collect')s.sayRef(itemTextId(context().pickup.itemId,'pickupText'));
           else if(['giveItem','removeItem'].includes(type))s.sayRef(type==='giveItem'?'dialogue.inventory.given':'dialogue.inventory.removed',{name:ref(itemTextId(rule.action.itemId,'name'))});
         }
-        if(ruleActions(rule).some(action=>action.type==='setState'))resetVerb();
+        if(ruleActions(rule).some(action=>action.type==='setState'))clearItemSelection();
       }catch(error){this.lastTrace.outcome='error';s.sayRef(error.textId||'error.rules.execution',error.parameters||{});}
     };
     try{const planned=planRule(rule,context());if(planned.code!=='ok'){this.lastTrace.outcome=planned.code;s.itemRuntime.message(planned.code);return true;}}

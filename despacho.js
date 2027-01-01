@@ -1,3 +1,4 @@
+import {EdgeRuntime} from './src/game/edge-runtime.js';
 import {KeypadRuntime} from './src/game/keypad-runtime.js';
 import {TemporalRuntime} from './src/game/temporal-runtime.js';
 import {SequenceRuntime} from './src/game/sequence-runtime.js';
@@ -11,7 +12,8 @@ import {preloadOfficeSign} from './src/scene/office-sign.js';
 import {HotspotHints} from './src/game/hotspot-hints.js';
 import {DocumentReader} from './src/game/document-reader.js';
 import {normalizeDocumentDefinitions,validateDocumentReferences} from './src/game/document-model.js';
-import { gameState, resetVerb, updateActionBar, resetProgress } from './state.js';
+import { gameState, clearItemSelection, updateActionBar, resetProgress } from './state.js';
+import {startup} from './src/startup.js';
 import { findGridPath } from './pathfinding.js';
 import { normalizeScene, buildWalkGrid, perspectiveScale, clone } from './src/scene/model.js';
 import { registerAnimations, createKeyTexture } from './src/scene/animations.js';
@@ -41,7 +43,7 @@ export class DespachoScene extends Phaser.Scene {
     preloadProps(this);preloadOfficeSign(this);
     this.load.image('despacho', builtinSource('despacho'));
     this.load.spritesheet('pucho', builtinSource('pucho'), { frameWidth: 160, frameHeight: 180 });
-    this.load.on('loaderror', file => setText(document.getElementById('boot-status'),ref('error.boot.resource',{url:file.url})));
+    this.load.on('loaderror', file => startup.fail({textId:'error.boot.resource',parameters:{url:file.url}}));
   }
   async create() {
     this.variables=new VariableState(this.initialVariables);
@@ -75,10 +77,10 @@ export class DespachoScene extends Phaser.Scene {
       const install = await this.assets.prepare(this.cfg); install();
       this.renderer.rebuild(); this.setupHotspots();
     } catch (error) {
-      setText(document.getElementById('boot-status'),errorRef(error));
+      startup.fail(error);
       // Keep editing/export available even if an imported image cannot decode.
     }
-    this.travel=new SceneTravel(this);this.editor = new SceneEditor(this);this.temporal=new TemporalRuntime(this,this.initialScenes);this.hotspotHints=new HotspotHints(this);
+    this.travel=new SceneTravel(this);this.edgeTravel=new EdgeRuntime(this);this.editor = new SceneEditor(this);this.temporal=new TemporalRuntime(this,this.initialScenes);this.hotspotHints=new HotspotHints(this);
     this.audio=new AudioRuntime(this);this.events.once('shutdown',()=>this.audio.destroy());
     this.textSubscription=subscribeTexts(()=>{if(textProjectId()!==activeProjectId())return;applySceneTextValues(this.cfg,textCatalogSnapshot());if(this.editor)this.editor.refreshTextContent();});
     this.input.on('pointerdown', (pointer, over) => {
@@ -90,8 +92,7 @@ export class DespachoScene extends Phaser.Scene {
     this.input.on('pointerup', pointer => this.editor.pointerUp(pointer));
     this.input.on('pointerupoutside', pointer => this.editor.pointerUp(pointer));
     this.onGameBlur=()=>{if(this.travel?.presentation.active)this.travel.presentation.pause();else this.stopMovement();};this.game.events.on('blur',this.onGameBlur);
-    this.events.once('shutdown', () => { this.temporal.destroy();this.conversation.destroy();this.travel.destroy();this.textSubscription();this.hotspotHints.destroy();this.documentReader.destroy();this.speech.destroy();this.editor.destroy();this.interactionRuntime.destroy(); this.idleController.destroy();this.renderer.destroy(); this.game.events.off('blur',this.onGameBlur); });
-    document.getElementById('boot-status').hidden = true;
+    this.events.once('shutdown', () => { this.edgeTravel.destroy();this.temporal.destroy();this.conversation.destroy();this.travel.destroy();this.textSubscription();this.hotspotHints.destroy();this.documentReader.destroy();this.speech.destroy();this.editor.destroy();this.interactionRuntime.destroy(); this.idleController.destroy();this.renderer.destroy(); this.game.events.off('blur',this.onGameBlur); });
     window.dispatchEvent(new Event('pucho-ready'));
   }
   snapshot() { return { ...applySceneTextValues(clone(this.cfg),textCatalogSnapshot()), savedGrid: clone(this.walkGrid) }; }
@@ -182,6 +183,7 @@ export class DespachoScene extends Phaser.Scene {
   executeHotspotAction(hs, { verb, item }) {
     this.pucho.setFlipX(!hs.faceRight);
     if(this.interactionRuntime.execute('hotspot',hs.id,{verb,item}))return;
+    if(this.cfg.interactionMode==='rules'){this.sayRef(verb==='Mirar'?sceneTextId(this.cfg.id,'hotspot',hs.id,'description'):'dialogue.interaction.unconfigured');return;}
     switch (hs.behavior) {
       case 'key':
         if (verb === 'Mirar') this.sayRef('dialogue.key.look');
@@ -212,6 +214,7 @@ export class DespachoScene extends Phaser.Scene {
   say(id,parameters={}) { this.sayRef(id,parameters); }
   updatePuchoScale() { this.pucho.setScale(perspectiveScale(this.cfg, this.pucho.y)).setDepth(1000 + this.pucho.y); }
   update(time, delta) {
+    this.edgeTravel?.tick();
     this.sequence?.update(delta);
     this.audio?.update();
     this.temporal?.update();this.conversation?.update(delta);
@@ -219,6 +222,7 @@ export class DespachoScene extends Phaser.Scene {
     this.interactionRuntime?.update();this.hotspotHints?.update();
     this.idleController?.update(Math.min(delta,100));
     if (this.devMode || this.readingDocument || !this.waypoints.length) return;
+    const previousX=this.pucho.x,edgeInteraction=!!this.pendingAction;
     const target = this.waypoints[0], step = 220 * Math.min(delta, 80) / 1000;
     const dx = target.x - this.pucho.x, dy = target.y - this.pucho.y, distance = Math.hypot(dx, dy);
     if (distance <= step) {
@@ -228,6 +232,6 @@ export class DespachoScene extends Phaser.Scene {
       else this.pucho.setFlipX(dx < 0).play('walk', true);
       this.pucho.x += dx / distance * step; this.pucho.y += dy / distance * step;
     }
-    this.updatePuchoScale();
+    this.updatePuchoScale();this.edgeTravel?.afterMove(previousX,edgeInteraction);
   }
 }

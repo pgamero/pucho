@@ -68,12 +68,12 @@ export class TelevisionScreens {
       const matrix = object.getWorldTransformMatrix();
       const world = quad.map(p => matrix.transformPoint(p.x - object.displayOriginX, p.y - object.displayOriginY));
       const points = world.map(p => ({ x: canvas.left - parent.left + p.x * canvas.width / 1152, y: canvas.top - parent.top + p.y * canvas.height / 662 }));
-      const aspect=sign?1:meta.screenAspect*(isBanner(e)||picture?(e.displayWidth||meta.height*meta.screenAspect)/(meta.height*meta.screenAspect)/((e.displayHeight||meta.height)/meta.height):1),width=512,height=512/aspect;
+      const aspect=sign?(meta.signAspect||1):meta.screenAspect*(isBanner(e)||picture?(e.displayWidth||meta.height*meta.screenAspect)/(meta.height*meta.screenAspect)/((e.displayHeight||meta.height)/meta.height):1),width=512,height=512/aspect;
       entry.plane.style.width=width+'px';entry.plane.style.height=height+'px';
       const h = quadHomography(points,width,height); if (!h) { this.pause(entry);entry.outer.hidden = true; continue; }
       entry.plane.style.transform = cssMatrix(h); entry.plane.style.opacity = String(e.opacity);
       entry.outer.style.zIndex = String(Math.round(object.depth*100000));
-      if(entry.picture){const layout=aspect+'/'+displayFit(e);if(entry.pictureLayout!==layout){const im=entry.pictureImage,c=entry.image;c.width=Math.max(4,Math.round(Math.min(256,256*aspect)));c.height=Math.max(4,Math.round(Math.min(256,256/aspect)));const g=c.getContext('2d');g.imageSmoothingEnabled=false;if(im){const fit=displayFit(e),scale=(fit==='cover'?Math.max:Math.min)(c.width/im.width,c.height/im.height),w=fit==='stretch'?c.width:im.width*scale,h=fit==='stretch'?c.height:im.height*scale;g.drawImage(im,(c.width-w)/2,(c.height-h)/2,w,h);}entry.pictureLayout=layout;}}else if(entry.sign){const label=sceneText(s.cfg,'entity',e.id,'signText'),key=label+'/'+this.fontEpoch;if(entry.lastText!==key){this.drawSign(entry.canvas,label,prop);entry.lastText=key;}}
+      if(entry.picture){const layout=aspect+'/'+displayFit(e);if(entry.pictureLayout!==layout){const im=entry.pictureImage,c=entry.image;c.width=Math.max(4,Math.round(Math.min(256,256*aspect)));c.height=Math.max(4,Math.round(Math.min(256,256/aspect)));const g=c.getContext('2d');g.imageSmoothingEnabled=false;if(im){const fit=displayFit(e),scale=(fit==='cover'?Math.max:Math.min)(c.width/im.width,c.height/im.height),w=fit==='stretch'?c.width:im.width*scale,h=fit==='stretch'?c.height:im.height*scale;g.drawImage(im,(c.width-w)/2,(c.height-h)/2,w,h);}entry.pictureLayout=layout;}}else if(entry.sign){const label=sceneText(s.cfg,'entity',e.id,'signText'),key=label+'/'+e.signBackground+'/'+e.signInk+'/'+this.fontEpoch;if(entry.lastText!==key){this.drawSign(entry.canvas,label,prop,e);entry.lastText=key;}}
       else if(entry.canvas){const ch=Math.min(192,Math.max(4,Math.round(96/aspect))),cw=Math.max(4,Math.round(ch*aspect));if(entry.canvas.width!==cw||entry.canvas.height!==ch){entry.canvas.width=cw;entry.canvas.height=ch;entry.lastSignal=null;}if(entry.lastSignal!==Math.floor(time/80)){this.drawSignal(entry.canvas,e.tvSource,time);entry.lastSignal=Math.floor(time/80);}}
       for(const media of [entry.video,entry.image])if(media)media.style.objectFit=displayFit(e)==='stretch'?'fill':displayFit(e);
       if(entry.iframe)this.fitIframe(entry.iframe,width,height,displayFit(e));
@@ -86,7 +86,10 @@ export class TelevisionScreens {
     if(fit!=='stretch')scaleX=scaleY=(fit==='cover'?Math.max:Math.min)(scaleX,scaleY);
     Object.assign(iframe.style,{width:'512px',height:'288px',position:'absolute',left:(width-512*scaleX)/2+'px',top:(height-288*scaleY)/2+'px',transformOrigin:'0 0',transform:`scale(${scaleX},${scaleY})`});
   }
-  drawSign(canvas,value,prop){
+  drawSign(canvas,value,prop,entity){
+    if(prop==='bus_stop_pole'){
+      canvas.width=128;canvas.height=160;const g=canvas.getContext('2d');g.fillStyle=entity.signBackground;g.fillRect(0,0,128,160);g.fillStyle=entity.signInk;const lines=value.split('\n').flatMap(line=>line.match(/.{1,16}/gu)||['']),size=Math.min(22,136/Math.max(1,lines.length),112/Math.max(1,...lines.map(l=>[...l].length))/.65);g.font=`bold ${size}px "Pucho Typewriter",monospace`;g.textAlign='center';g.textBaseline='middle';lines.forEach((line,i)=>g.fillText(line,64,80+(i-(lines.length-1)/2)*size*1.15,112));const pixels=g.getImageData(0,0,128,160);for(let i=0;i<pixels.data.length;i+=4)for(let k=0;k<3;k++)pixels.data[i+k]=Math.round(pixels.data[i+k]/17)*17;g.putImageData(pixels,0,0);return;
+    }
     const g=canvas.getContext('2d');g.clearRect(0,0,64,64);const stop=prop==='sign_stop',size=Math.min(stop?22:36,56/Math.max(1,[...value].length)*1.5);g.font=`bold ${size}px "Pucho Typewriter",monospace`;g.textAlign='center';g.textBaseline='middle';g.fillStyle=stop?'#fff0d2':'#202e32';g.fillText(value,32,34,56);
     if(prop==='sign_no_parking'){g.strokeStyle='#be4438';g.lineWidth=6;g.beginPath();g.moveTo(10,10);g.lineTo(54,54);g.stroke();}
     const pixels=g.getImageData(0,0,64,64);for(let i=3;i<pixels.data.length;i+=4)pixels.data[i]=pixels.data[i]>128?255:0;g.putImageData(pixels,0,0);

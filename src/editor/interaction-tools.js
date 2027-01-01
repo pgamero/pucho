@@ -24,6 +24,7 @@ export class InteractionTools {
   mount(root,kind,object){
     const statesOnly=kind==='entity'&&!interactiveEntity(object);
     const group=fieldGroup(root,ref('dev.interactions.section')),target=interactionTarget(this.editor.scene.cfg,kind,object.id);
+    this.editor.templateTools?.mount(group,kind,object);
     const button=bindText(document.createElement('button'),statesOnly?'dev.rules.states':'dev.interactions.open');button.type='button';button.id='configure-interactions';button.className='field-wide';button.disabled=!!object.locked||this.editor.scene.cfg.layers[this.editor.layer].locked;
     button.addEventListener('click',()=>this.open(kind,object.id,button));group.append(button);
     const hint=document.createElement('p');hint.className='dev-hint field-wide';setText(hint,target?.rules.length?ref('dev.interactions.summary',{count:target.rules.length}):ref(pickupFor(this.editor.scene.cfg,kind,object.id)?.enabled?'dev.items.defaultCollectHint':'dev.interactions.noRules'));group.append(hint);
@@ -49,7 +50,7 @@ export class InteractionTools {
     if(!this.editor.scene.devMode||this.editor.scene.cfg.id!==origin||project!==activeProjectId())return;
     this.kind=kind;this.objectId=id;this.statesOnly=kind==='entity'&&!interactiveEntity(this.object());this.sceneId=this.editor.scene.cfg.id;this.assertContext();
     const object=this.object(),target=this.target(),walk=kind==='hotspot'?object:target||this.suggestWalk(object);
-    this.abort=new AbortController();this.drafts=new Map();this.ruleId=null;this.newRule=false;this.stateId=null;this.verb=target?.rules[0]?.verb||'Mirar';
+    this.abort=new AbortController();this.drafts=new Map();this.pendingForms=new Map();this.ruleId=null;this.newRule=false;this.stateId=null;this.verb=target?.rules[0]?.verb||'Mirar';
     const dialog=document.createElement('dialog');this.dialog=dialog;dialog.id='interaction-dialog';dialog.className='interaction-dialog';dialog.setAttribute('aria-labelledby','interaction-title');
     dialog.innerHTML=`<header><h2 id="interaction-title"></h2><button id="interaction-close" data-text-id="dev.interactions.close"></button></header>
       <div class="interaction-body"><div class="interaction-controls interaction-scroll"><section><h3 data-text-id="dev.interactions.when"></h3><label><span data-text-id="dev.interactions.verb"></span><select id="interaction-verb"></select></label><label class="interaction-check"><input type="checkbox" id="interaction-enabled"><span data-text-id="dev.interactions.enabled"></span></label></section>
@@ -62,13 +63,14 @@ export class InteractionTools {
     this.$('interaction-walk-x').step=this.$('interaction-walk-y').step='any';
     if(kind==='hotspot'){this.$('interaction-walk-x').readOnly=this.$('interaction-walk-y').readOnly=true;this.$('interaction-face').disabled=true;this.$('interaction-take-position').hidden=true;}
     setText(this.$('interaction-walk-hint'),ref(kind==='hotspot'?'dev.interactions.hotspotWalk':'dev.interactions.entityWalk'));
+    for(const event of ['input','change','click'])this.on(dialog,event,e=>{const form=this.$('interaction-form');if(!e.composedPath().includes(form)||['interaction-save','interaction-remove'].includes(e.target.id)||event==='click'&&e.target.tagName!=='BUTTON')return;this.pendingForms.set(this.draftKey(),{verb:this.verb,ruleId:this.ruleId,newRule:this.newRule});this.captureDraft();});
     this.on(this.$('interaction-close'),'click',()=>{if(!this.busy)dialog.close();});this.on(dialog,'cancel',event=>{if(this.busy)event.preventDefault();});
     this.on(dialog,'close',()=>{this.editor.scene.clearStatePreview();this.abort.abort();dialog.remove();this.dialog=null;this.drafts.clear();(opener?.isConnected?opener:document.getElementById('configure-interactions')||document.querySelector('.project-menu>summary'))?.focus();});
     this.on(this.$('interaction-verb'),'change',()=>{this.captureDraft();this.verb=this.$('interaction-verb').value;this.ruleId=null;this.newRule=false;this.renderRule();});
     this.on(this.$('interaction-new-rule'),'click',()=>{this.captureDraft();this.newRule=true;this.ruleId=null;this.renderRule();});
     this.on(this.$('interaction-take-position'),'click',()=>{this.$('interaction-walk-x').value=Math.round(this.editor.scene.pucho.x);this.$('interaction-walk-y').value=Math.round(this.editor.scene.pucho.y);});
     this.on(this.$('interaction-save-settings'),'click',()=>this.run(async()=>{const settings=this.settings();await this.editor.commit(cfg=>Object.assign(this.ensureTarget(cfg),settings));this.status(ref('dev.interactions.settingsSaved'));}));
-    this.on(this.$('interaction-save-scene'),'click',()=>this.run(async()=>{this.assertContext();await this.editor.save();this.status(ref('dev.editor.escena_guardada_en_este_navegador'));}));
+    this.on(this.$('interaction-save-scene'),'click',()=>this.run(async()=>{this.assertContext();await this.savePendingRules();await this.editor.save();this.status(ref('dev.editor.escena_guardada_en_este_navegador'));}));
     subscribeTexts(()=>this.renderList(),{signal:this.abort.signal});this.renderList();this.renderRule();mountObjectStates(this,this.$('object-states'));mountRuleTrace(this,this.$('rule-trace'));this.status(ref('dev.interactions.ready'));if(this.statesOnly){dialog.classList.add('states-only');for(const section of dialog.querySelectorAll('.interaction-controls>section'))section.hidden=section.id!=='object-states';this.$('interaction-form').hidden=true;}refreshTextBindings(dialog);dialog.showModal();
   }
   $(id){return this.dialog.querySelector(`#${id}`);}
@@ -126,6 +128,9 @@ export class InteractionTools {
     const save=bindText(document.createElement('button'),rule?'dev.interactions.save':'dev.interactions.create');save.type='button';save.id='interaction-save';save.className='primary';this.on(save,'click',()=>this.run(()=>this.saveRule()));root.append(save);
     if(rule){const remove=bindText(document.createElement('button'),'dev.interactions.remove');remove.type='button';remove.id='interaction-remove';remove.className='danger';this.on(remove,'click',()=>this.run(async()=>{await this.editor.commit(cfg=>{const target=interactionTarget(cfg,this.kind,this.objectId);target.rules=target.rules.filter(row=>(row.id||row.verb)!==(rule.id||rule.verb));pruneInteractionLines(cfg);});this.drafts.delete(this.draftKey());this.ruleId=null;this.newRule=false;this.renderList();this.renderRule();this.status(ref('dev.interactions.removed'));}));root.append(remove);}
   }
+  async savePendingRules(){
+    this.captureDraft();const draft=this.drafts.get(this.draftKey());if(this.rule()||draft?.initial.trim()||draft?.action!=='say')this.pendingForms.set(this.draftKey(),{verb:this.verb,ruleId:this.ruleId,newRule:this.newRule});for(const[key,context]of [...this.pendingForms]){this.verb=context.verb;this.ruleId=context.ruleId;this.newRule=context.newRule;this.$('interaction-verb').value=this.verb;this.renderRule();await this.saveRule();this.pendingForms.delete(key);}
+  }
   async saveRule(){
     const settings=this.settings(),value=this.$('interaction-speaker').value,speaker=value==='pucho'?{kind:'pucho'}:{kind:'actor',id:value.slice(6)},existing=this.rule(),initial=this.$('interaction-new-text')?.value,type=this.$('interaction-action').value,wantsText=!['finishChapter','changeScene','startConversation','startSequence','openKeypad'].includes(type)&&(type==='say'||this.$('interaction-with-text')?.checked);
     const lineId=wantsText?(existing?.lineId||uid('line')):null;if(wantsText&&!existing?.lineId)validateText(interactionTextId(this.sceneId,lineId),initial);
@@ -136,7 +141,7 @@ export class InteractionTools {
       const target=Object.assign(this.ensureTarget(cfg),settings);if(wantsText&&!existing?.lineId)cfg.interactions.lines.push({id:lineId,value:initial});
       const saved={id:ruleId,verb:this.verb,lineId,speaker,...extra,...(action?{action}:{})};const index=existing?target.rules.findIndex(row=>(row.id||row.verb)===(existing.id||existing.verb)):-1;if(index<0)target.rules.push(saved);else target.rules[index]=saved;pruneInteractionLines(cfg);
     });
-    this.drafts.delete(this.draftKey());this.ruleId=ruleId;this.newRule=false;this.renderList();this.renderRule();this.status(ref('dev.interactions.saved'));
+    this.pendingForms.delete(this.draftKey());this.drafts.delete(this.draftKey());this.ruleId=ruleId;this.newRule=false;this.renderList();this.renderRule();this.status(ref('dev.interactions.saved'));
   }
   destroy(){if(this.dialog){this.editor.scene.statePreview=null;this.abort.abort();this.dialog.remove();this.dialog=null;}}
 }

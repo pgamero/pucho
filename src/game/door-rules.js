@@ -4,7 +4,7 @@ import {VERBS} from './verbs.js';
 // One-time content migration, not a runtime door mechanic. Authors can replace every rule.
 export function migrateDoorRules(cfg,input={}){
   cfg.rulesVersion=1;
-  if(input.rulesVersion===1)return;
+  if(input.rulesVersion===1||input.interactionMode==='rules')return;
   for(const door of cfg.hotspots.filter(row=>row.behavior==='door')){
     door.states??={initial:'closed',entries:[{id:'closed',label:TEXT_SEED['dev.rules.closed'],visual:{}},{id:'open',label:TEXT_SEED['dev.rules.open'],visual:{}}]};
     let target=cfg.interactions.targets.find(row=>row.kind==='hotspot'&&row.objectId===door.id);

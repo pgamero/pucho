@@ -57,19 +57,21 @@ export class AssetLibrary {
     this.scene.anims.remove(`asset-${id}`);for(let view=0;view<12;view++)this.scene.anims.remove(`asset-${id}-${view}`);
     for(const level of [32,64,96,128,192,256]){const key=`detail-${id}-${level}`;if(this.scene.textures.exists(key))this.scene.textures.remove(key);for(let view=0;view<12;view++)this.scene.anims.remove(`asset-${key}-${view}`);}
   }
-  async prepare(cfg,{retainSources=false}={}) {
+  async prepare(cfg,{retainSources=false,maxDecodedBytes=Infinity}={}) {
+    let decodedBytes=0;
     for(const id of new Set(cfg.entities.filter(isPicture).map(e=>e.pictureAssetId).filter(Boolean))){const a=cfg.assets.find(a=>a.id===id);assertStillImage(a.publication?await verifiedResourceBytes(a):embeddedBytes(a.src).data);}
     const decoded = [],images=new Map();
     for (const a of cfg.assets) {
       const signature = JSON.stringify(a);
-      if (this.loaded.get(a.id) === signature){const image=this.scene.textures.get(a.id).getSourceImage();images.set(a.id,image);if(retainSources)decoded.push({a,image,signature});continue;}
+      if (this.loaded.get(a.id) === signature){const image=this.scene.textures.get(a.id).getSourceImage();decodedBytes+=image.width*image.height*4;if(decodedBytes>maxDecodedBytes)return null;images.set(a.id,image);if(retainSources)decoded.push({a,image,signature});continue;}
       const image = await decodeResourceImage(a);
+      decodedBytes+=image.width*image.height*4;if(decodedBytes>maxDecodedBytes)return null;
       if (a.kind === 'sheet') validateSheet(a, image);
       images.set(a.id,image);decoded.push({ a, image, signature });
     }
     validateStateSheets(cfg,images);
-    const mediaBytes=new Map();for(const media of cfg.media)if(media.publication)mediaBytes.set(media.id,await verifiedResourceBytes(media));
-    return () => {
+    const mediaBytes=new Map();for(const media of cfg.media)if(media.publication){decodedBytes+=media.publication.bytes;if(decodedBytes>maxDecodedBytes)return null;mediaBytes.set(media.id,await verifiedResourceBytes(media));}
+    const install=() => {
       this.mediaBytes=mediaBytes;
       // Config application rebuilds sprites; ranges edited out must not leave
       // unbounded animation keys behind while an author tries variants.
@@ -86,6 +88,6 @@ export class AssetLibrary {
         } else this.scene.textures.addImage(a.id, image);
         this.loaded.set(a.id, signature);
       }
-    };
+    };install.decodedBytes=decodedBytes;return install;
   }
 }

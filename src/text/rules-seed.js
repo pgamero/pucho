@@ -31,7 +31,7 @@ export const RULES_TEXTS={
   'dev.rules.lte':'Menor o igual que',
   'dev.rules.action.setVariable':'Modificar variable',
   'dev.rules.action.setState':'Cambiar estado de objeto',
-  'dev.rules.action.finishChapter':'Mostrar fin de esta prueba',
+  'dev.rules.action.finishChapter':'Finalizar capítulo (acción explícita)',
   'dev.rules.operation':'Operación',
   'dev.rules.set':'Asignar',
   'dev.rules.add':'Sumar (admite valores negativos)',

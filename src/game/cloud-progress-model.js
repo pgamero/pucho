@@ -14,7 +14,7 @@ export async function progressFingerprint(input){
   for(const scene of project.scenes){
     for(const row of sceneTextFields(scene))delete row.target[row.field];
     // Art and wording can change without freezing a player's redaction.
-    delete scene.assets;delete scene.media;delete scene.name;delete scene.transitions;delete scene.layers[1].openings;delete scene.layers[1].openingFallback;for(const t of scene.interactions.targets)for(const r of t.rules)if(r.action?.type==='changeScene')delete r.action.transitionId;
+    delete scene.interactionMode;delete scene.edgeExits;delete scene.assets;delete scene.media;delete scene.name;delete scene.transitions;delete scene.layers[1].openings;delete scene.layers[1].openingFallback;for(const t of scene.interactions.targets)for(const r of t.rules)if(r.action?.type==='changeScene')delete r.action.transitionId;
     for(const entity of scene.entities){delete entity.tvUrl;delete entity.zOrder;}
     delete scene.layers[0].weather.storm;
   }

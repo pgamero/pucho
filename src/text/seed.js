@@ -1,3 +1,5 @@
+import {STREET_LINK_TEXTS} from './street-links-seed.js';
+import {CLEANUP_TEXTS} from './cleanup-seed.js';
 import {OPENING_FALLBACK_TEXTS} from './opening-fallback-seed.js';
 import {LAMP_CONE_TEXTS} from './lamp-cone-seed.js';
 import {EXPANSION_K_TEXTS} from './expansion-k-seed.js';
@@ -241,4 +243,6 @@ export const TEXT_SEED = Object.freeze({
   ...EXTERIOR_FX_TEXTS,
   ...STACKING_TEXTS,
   ...PERFORMANCE_TEXTS,
+  ...CLEANUP_TEXTS,
+  ...STREET_LINK_TEXTS,
 });

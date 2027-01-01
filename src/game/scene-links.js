@@ -1,3 +1,4 @@
+import {validateEdgeLinks} from './edge-links.js';
 import {validId} from '../project/ids.js';
 import {textError} from '../text/catalog.js';
 
@@ -19,9 +20,10 @@ export function sceneLinks(scenes){
   return scenes.flatMap(cfg=>cfg.interactions.targets.flatMap(target=>target.rules.filter(rule=>rule.action?.type==='changeScene').map(rule=>({sceneId:cfg.id,kind:target.kind,objectId:target.objectId,ruleId:rule.id||rule.verb,verb:rule.verb,destination:rule.action.sceneId,entranceId:rule.action.entranceId}))));
 }
 export function validateSceneLinks(scenes){
+  validateEdgeLinks(scenes);
   for(const cfg of scenes)for(const entrance of cfg.entrances.entries)walkableEntrance(cfg,entrance);
   for(const link of sceneLinks(scenes)){
     const destination=scenes.find(cfg=>cfg.id===link.destination);if(!destination)throw textError('error.travel.scene',{id:link.destination});entranceAt(destination,link.entranceId);
   }
 }
-export function reidentifyScene(cfg,id){const before=cfg.id;cfg.id=id;for(const target of cfg.interactions.targets)for(const rule of target.rules)if(rule.action?.type==='changeScene'&&rule.action.sceneId===before)rule.action.sceneId=id;return cfg;}
+export function reidentifyScene(cfg,id){const before=cfg.id;cfg.id=id;for(const target of cfg.interactions.targets)for(const rule of target.rules)if(rule.action?.type==='changeScene'&&rule.action.sceneId===before)rule.action.sceneId=id;for(const row of cfg.edgeExits?.entries||[])if(row.sceneId===before)row.sceneId=id;return cfg;}

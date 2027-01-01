@@ -36,10 +36,10 @@ export function fieldGroup(parent, title) {
 export function field(parent, label, value, onChange, options = {}) {
   const wrap = document.createElement('label');setText(wrap,label);
   if(options.wide)wrap.classList.add('field-wide');
-  const input = document.createElement(options.choices ? 'select' : 'input');
+  const input = document.createElement(options.choices ? 'select' : options.multiline?'textarea':'input');
   if (options.choices) for (const [v, label] of options.choices) input.add(textOption(label, v));
   else {
-    input.type = options.type || (typeof value === 'boolean' ? 'checkbox' : typeof value === 'number' ? 'number' : 'text');
+    if(!options.multiline)input.type = options.type || (typeof value === 'boolean' ? 'checkbox' : typeof value === 'number' ? 'number' : 'text');
     for (const prop of ['min', 'max', 'step', 'maxLength']) if (options[prop] != null) input[prop] = options[prop];
   }
   if (typeof value === 'boolean') { input.checked = value; wrap.classList.add('check'); } else input.value = value;

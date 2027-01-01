@@ -8,7 +8,7 @@ import {reconcileCollected} from './pickups.js';
 import {reconcileObjectProgress} from './object-states.js';
 import {reconcileDocumentProgress} from './document-progress.js';
 import {prepareItemIcons} from './item-icons.js';
-import {gameState,resetVerb,renderInventory} from '../../state.js';
+import {gameState,clearItemSelection,renderInventory} from '../../state.js';
 import {activeProjectId,projectInfo} from '../storage/projects.js';
 import {textError} from '../text/catalog.js';
 
@@ -23,9 +23,9 @@ export async function restorePlayerProgress(scene,input,project,guard=()=>{}){
   try{
     apply(next,project.items,variables);
     await scene.applyConfig(cfg,false,project.items,project.documents,project.variables,{install,position:next.position});
-    gameState.inventory=inventory;resetVerb();renderInventory(()=>scene);document.getElementById('chapter-end').hidden=!next.flags.salioDespacho;
+    gameState.inventory=inventory;clearItemSelection();renderInventory(()=>scene);document.getElementById('chapter-end').hidden=!next.flags.salioDespacho;
   }catch(error){
-    apply(old.progress,old.items,old.variables);await scene.applyConfig(old.cfg,false,old.items,old.documents,old.variables.declarations(),{install:rollback,position:old.progress.position});resetVerb();renderInventory(()=>scene);document.getElementById('chapter-end').hidden=!old.progress.flags.salioDespacho;throw error.textId?error:textError('error.playerProgress.restore');
+    apply(old.progress,old.items,old.variables);await scene.applyConfig(old.cfg,false,old.items,old.documents,old.variables.declarations(),{install:rollback,position:old.progress.position});clearItemSelection();renderInventory(()=>scene);document.getElementById('chapter-end').hidden=!old.progress.flags.salioDespacho;throw error.textId?error:textError('error.playerProgress.restore');
   }
   return next;
 }

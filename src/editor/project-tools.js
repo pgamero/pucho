@@ -12,7 +12,7 @@ import { saveProgress, readProgress } from '../storage/progress.js';
 import { normalizeProject, MAX_PROJECT_BYTES } from '../project/model.js';
 import { captureProgress, validateProgressScene } from '../game/progress.js';
 import { restoreInventory } from '../game/items.js';
-import { gameState, resetVerb, renderInventory } from '../../state.js';
+import { gameState, clearItemSelection, renderInventory } from '../../state.js';
 import { text, textError, bindText,setTextCatalog } from '../text/catalog.js';
 import { registerSceneTexts } from '../text/scene-texts.js';
 import {registerVariableTexts} from '../text/variable-texts.js';
@@ -85,7 +85,7 @@ export class ProjectTools {
     await scene.applyConfig(cfg,false,project.items,project.documents);registerItemTexts(project.items);registerDocumentTexts(project.documents);
     gameState.dialogueProgress=normalizeDialogueProgress(progress.dialogueProgress);gameState.sequenceProgress=normalizeSequenceProgress(progress.sequenceProgress);gameState.temporalProgress=progress.temporalProgress;scene.temporal?.configure(project.scenes);gameState.objectProgress=progress.objectProgress;gameState.documentProgress=reconcileDocumentProgress(progress.documentProgress,project.documents);gameState.currentScene=progress.sceneId;gameState.flags={...progress.flags};gameState.inventory=inventory;gameState.collected=progress.collected;gameState.inventoryPage=0;
     scene.variables=variables;
-    resetVerb();renderInventory(()=>scene);
+    clearItemSelection();renderInventory(()=>scene);
     scene.pucho.setPosition(progress.position.x,progress.position.y).setFlipX(!progress.position.faceRight);scene.updatePuchoScale();
     scene.setupHotspots();scene.idleController.reset();this.checkpoint=progress;editor.dirty=false;
     editor.busy=false;editor.toggle(false);document.getElementById('chapter-end').hidden=!progress.flags.salioDespacho;

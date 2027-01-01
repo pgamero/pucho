@@ -1,3 +1,7 @@
+import {EdgeTools} from './edge-tools.js';
+import {CleanupTools} from './cleanup-tools.js';
+import {TemplateTools} from './template-tools.js';
+import {installEditorScene} from '../game/editor-progress.js';
 import {mountBodegonFields} from './bodegon-fields.js';
 import {appendStall,closeStallRow} from '../game/stall-layout.js';
 import {KeypadTools} from './keypad-tools.js';
@@ -82,22 +86,22 @@ export class SceneEditor {
     this.history = new History(); this.dirty = false; this.busy = false;this.operations=new Set();
     this.abort = new AbortController();
     this.graphics = scene.add.graphics().setDepth(8000);
-    this.gizmos=new SceneGizmos(this);this.entranceMarkers=new EntranceMarkers(this);
+    this.templateTools=new TemplateTools(this);this.gizmos=new SceneGizmos(this);this.entranceMarkers=new EntranceMarkers(this);
     mountEditor($('dev-panel'));this.projectTools=new ProjectTools(this);this.connectionsTools=new ConnectionsTools(this);this.textTools=new TextTools(this);this.inlineTexts=new InlineTexts(this);this.devTextPencils=new DevTextPencils(this);this.variableTools=new VariableTools(this);this.interactionTools=new InteractionTools(this);this.itemTools=new ItemTools(this);this.documentTools=new DocumentTools(this); this.bind(); this.render(); this.refreshScenes();
     this.resourceTools=new ResourceTools(this);
     this.drafts=new DraftWorkspace(scene);this.draftTools=new DraftTools(this,this.drafts);this.drafts.start();
     this.publisher=new ReleasePublisher(this);this.releaseTools=new ReleaseTools(this,this.publisher);
     this.sequenceTools=new SequenceTools(this);this.temporalTools=new TemporalTools(this);this.conversationTools=new ConversationTools(this);this.actorClipTools=new ActorClipTools(this);
-    this.studio=new StudioService(this);this.studioTools=new StudioTools(this);this.transitionTools=new TransitionTools(this);this.keypadTools=new KeypadTools(this);
+    this.studio=new StudioService(this);this.studioTools=new StudioTools(this);this.transitionTools=new TransitionTools(this);this.edgeTools=new EdgeTools(this);this.keypadTools=new KeypadTools(this);
     this.textButton($('scene-name'),sceneTextId(scene.cfg.id,'scene',null,'name'),false);
-    this.backgroundTools=new BackgroundTools(this);this.workspace=new EditorWorkspace(this);
+    this.backgroundTools=new BackgroundTools(this);this.cleanupTools=new CleanupTools(this);this.workspace=new EditorWorkspace(this);
     this.offAccess=accessSession.subscribe(state=>{if(!state.canDevelop&&this.scene.devMode)this.revokeAccess();});
   }
   on(target, event, handler) { target.addEventListener(event, handler, { signal: this.abort.signal }); }
   status(text, error = false) { setText($('editor-status'),text); $('editor-status').classList.toggle('error', error); }
   beginOperation(){let done;const operation=new Promise(resolve=>done=resolve);this.operations.add(operation);return()=>{this.operations.delete(operation);done();};}
   async run(action) {
-    if(this.scene.contentInstalling||!accessSession.snapshot().canDevelop||this.drafts?.leaving||this.drafts?.busy)return;
+    if(this.scene.contentInstalling||!accessSession.snapshot().canDevelop||this.drafts?.leaving||(this.drafts?.busy||this.drafts?.saving))return;
     if (this.busy) return;
     const end=this.beginOperation();
     this.busy = true; $('dev-panel').setAttribute('aria-busy', 'true');
@@ -111,10 +115,10 @@ export class SceneEditor {
     await this.scene.applyConfig(clean,false,undefined,undefined,undefined,{guard:()=>{this.requireAccess();if(generation!==accessSession.generation)throw textError('error.auth.developer');}});
     this.history.push(previous); this.changed(); this.render();
   }
-  changed() { this.dirty = true; this.status(ref("dev.editor.cambios_sin_guardar")); this.updateHistory(); }
+  changed() { if(this.drafts?.active&&this.drafts.saveFeedback?.status==='saved'){this.drafts.saveFeedback=null;this.drafts.publish('edited');}this.dirty = true; this.status(ref("dev.editor.cambios_sin_guardar")); this.updateHistory(); }
   updateHistory() { $('undo').disabled = !this.history.past.length; $('redo').disabled = !this.history.future.length; }
   toggle(force) {
-    if (this.scene.travel?.installing||document.getElementById('content-start-status')||this.scene.contentInstalling||this.busy||(this.drafts?.busy&&!this.drafts?.leaving)) return;
+    if (this.scene.travel?.installing||document.getElementById('content-start-status')||this.scene.contentInstalling||this.busy||((this.drafts?.busy||this.drafts?.saving)&&!this.drafts?.leaving)) return;
     this.inlineTexts?.disable();
     const next=force??!this.scene.devMode;
     if(next&&(!accessSession.snapshot().canDevelop||this.drafts?.leaving))return;
@@ -138,13 +142,13 @@ export class SceneEditor {
     requestAnimationFrame(() => this.scene.scale.refresh());
     if(!this.scene.devMode)this.scene.speech.resume();
   }
-  requireAccess(allowPublished=false){if(!accessSession.snapshot().canDevelop||this.drafts?.leaving)throw textError('error.auth.developer');if(this.scene.contentInstalling||this.drafts?.busy)throw textError('error.drafts.busy');if(!allowPublished&&storageScope().startsWith('public:')&&!this.drafts?.active)throw textError('error.content.readOnly');}
+  requireAccess(allowPublished=false){if(!accessSession.snapshot().canDevelop||this.drafts?.leaving)throw textError('error.auth.developer');if(this.scene.contentInstalling||(this.drafts?.busy||this.drafts?.saving))throw textError('error.drafts.busy');if(!allowPublished&&storageScope().startsWith('public:')&&!this.drafts?.active)throw textError('error.content.readOnly');}
   refreshPublishedView(){this.releaseTools?.refresh();}
   revokeAccess(){
     const point=this.projectTools.checkpoint?.sceneId===this.scene.cfg.id?this.projectTools.checkpoint.position:null;
     this.inlineTexts.disable();this.devTextPencils.disable();clearTextPreview();this.scene.documentReader.close({silent:true});
     for(const dialog of document.querySelectorAll('dialog[open]:not(#account-dialog)')){dialog.dispatchEvent(new Event('cancel',{cancelable:true}));if(dialog.open)dialog.close();}
-    for(const tool of[this.transitionTools,this.sequenceTools,this.temporalTools,this.conversationTools,this.actorClipTools,this.releaseTools,this.draftTools,this.resourceTools,this.textTools,this.connectionsTools,this.documentTools,this.itemTools,this.interactionTools,this.variableTools])tool.destroy();
+    for(const tool of[this.cleanupTools,this.templateTools,this.transitionTools,this.sequenceTools,this.temporalTools,this.conversationTools,this.actorClipTools,this.releaseTools,this.draftTools,this.resourceTools,this.textTools,this.connectionsTools,this.documentTools,this.itemTools,this.interactionTools,this.variableTools])tool.destroy();
     this.busy=false;this.toggle(false);if(point&&this.scene.walkGrid[Math.floor(point.y/32)]?.[Math.floor(point.x/32)]===1){this.scene.pucho.setPosition(point.x,point.y).setFlipX(!point.faceRight);this.scene.updatePuchoScale();}
   }
   bind() {
@@ -206,7 +210,7 @@ export class SceneEditor {
       await this.replaceScene(cfg); this.status(ref("dev.editor.escena_importada_como_copia_nueva_guardala_para_conservarla"));
     }));
     this.on($('scene-new'), 'click', () => this.run(async () => {
-      const cfg = defaultScene(); Object.assign(cfg, { id: uid('escena'), name: text("dev.editor.nueva_escena"), hotspots: [], entities: [], assets: [], pickups:{version:1,entries:[]},interactions:{version:1,targets:[],lines:[]},savedGrid: Array.from({ length: 21 }, () => Array(36).fill(0)) });
+      const cfg = defaultScene(); Object.assign(cfg, { id: uid('escena'), name: text("dev.editor.nueva_escena"), interactionMode:'rules',hotspots: [], entities: [], assets: [], pickups:{version:1,entries:[]},interactions:{version:1,targets:[],lines:[]},savedGrid: Array.from({ length: 21 }, () => Array(36).fill(0)) });
       cfg.layers.forEach(l => { l.assetId = null; }); await this.replaceScene(cfg);
     }));
     this.on($('scene-duplicate'), 'click', () => this.run(async () => { const cfg = this.scene.snapshot(); reidentifyScene(cfg,uid('escena')); cfg.name += ref("dev.editor.copia"); await this.replaceScene(cfg); }));
@@ -217,7 +221,7 @@ export class SceneEditor {
     this.on(window, 'blur', () => this.pointerUp());
   }
   editable() {
-    if(this.scene.contentInstalling||storageScope().startsWith('public:')||!accessSession.snapshot().canDevelop||this.drafts?.busy||this.drafts?.leaving)return false;
+    if(this.scene.contentInstalling||storageScope().startsWith('public:')||!accessSession.snapshot().canDevelop||(this.drafts?.busy||this.drafts?.saving)||this.drafts?.leaving)return false;
     const l = this.scene.cfg.layers[this.layer];
     if (l.locked || !l.visible) { this.status(ref("dev.editor.activa_la_visibilidad_y_desbloquea_la_capa_para_editarla"), true); return false; }
     return true;
@@ -231,7 +235,7 @@ export class SceneEditor {
   }
   async save() {
     this.requireAccess();
-    if(this.drafts.active){await this.drafts.save({sceneIds:[this.scene.cfg.id]});this.status(ref('dev.drafts.saved'));return;}
+    if(this.drafts.active){await this.drafts.save({sceneIds:[...new Set([this.scene.cfg.id,...(this.pendingConnectionScenes||[])])]});this.pendingConnectionScenes?.clear();this.status(ref('dev.drafts.saved'));return;}
     await this.scene.travel.saveWorking(); this.dirty = false; this.status(ref("dev.editor.escena_guardada_en_este_navegador")); await this.refreshScenes();
   }
   async editText(id,value){
@@ -259,11 +263,11 @@ export class SceneEditor {
     this.requireAccess();
     if(!dirty)cfg=this.scene.travel.working.get(cfg.id)?.cfg||await readScene(cfg.id)||cfg;
     // Validate links and decode before saving or replacing any authoring data.
-    await projectSnapshot([...this.scene.travel.overrides().filter(row=>row.id!==cfg.id),cfg]);
-    await this.scene.assets.prepare(cfg);
+    const project=await projectSnapshot([...this.scene.travel.overrides().filter(row=>row.id!==cfg.id),cfg]);
+    const install=await this.scene.assets.prepare(cfg);
     if (this.scene.travel.hasDirty()) await this.scene.travel.saveWorking();
     this.scene.travel.working.delete(cfg.id);
-    await this.scene.applyConfig(cfg, true);this.projectTools.checkpoint=null; this.history.clear(); this.dirty = dirty; this.selected = null;this.tool='select';this.openingId=null;
+    await installEditorScene(this.scene,cfg,project,{install}); this.history.clear(); this.dirty = dirty; this.selected = null;this.tool='select';this.openingId=null;
     this.render(); await this.refreshScenes(); this.status(dirty ? ref("dev.editor.escena_lista_guardala_para_conservarla") : ref("dev.editor.escena_cargada"));
   }
   upload(event, background) {
@@ -389,10 +393,11 @@ export class SceneEditor {
       group=fieldGroup(root,ref("dev.editor.punto_de_llegada"));
       add(ref("dev.editor.pies_x"), 'walkX', { min: 0, max: 1151 }); add(ref("dev.editor.pies_y"), 'walkY', { min: 0, max: 661 }); add(ref("dev.editor.mirar_a_la_derecha"), 'faceRight');
       group=fieldGroup(root,ref("dev.editor.respuesta_del_juego"));
-      add(ref("dev.editor.comportamiento"), 'behavior', { choices: [['inspect', ref("dev.editor.mirar_descripcion")], ['key', ref("dev.editor.llave_del_puzzle")], ['door', ref("dev.editor.puerta_del_puzzle")], ['ashtray', ref("dev.editor.cenicero")], ['window', ref("dev.editor.ventana")], ['exit', ref("dev.editor.salida_fin_de_prueba")]] });
+      group.append(bindText(document.createElement('p'),cfg.interactionMode==='rules'?'dev.cleanup.rulesOnly':'dev.cleanup.legacyHint'));
+      if(cfg.interactionMode!=='rules'){const legacy=bindText(document.createElement('button'),'dev.cleanup.convert');legacy.type='button';legacy.onclick=()=>this.cleanupTools.open();group.append(legacy);}
       add(ref("dev.editor.descripcion"), 'description', { maxLength: 1000,wide:true });
       if (hs.behavior === 'key') add(ref("dev.editor.escala_de_la_llave"), 'scale', { min: 0.1, max: 8, step: 0.1 });
-      if(BEHAVIOR_RESPONSES[hs.behavior]){
+      if(cfg.interactionMode!=='rules'&&BEHAVIOR_RESPONSES[hs.behavior]){
         const responses=fieldGroup(root,ref('dev.scene.responses'));
         responses.append(bindText(document.createElement('p'),'dev.scene.responseHint'));responses.lastElementChild.className='dev-hint field-wide';
         for(const responseRef of BEHAVIOR_RESPONSES[hs.behavior]){
@@ -455,7 +460,7 @@ export class SceneEditor {
         const note=document.createElement('p');note.className='dev-hint field-wide';setText(note,ref('dev.videoLink.hint'));group.append(note);
         const formats=document.createElement('p');formats.className='dev-hint field-wide';setText(formats,ref('dev.display.hint'));group.append(formats);
       }
-      if(SIGN_TEXTS[prop]){group=fieldGroup(root,ref('dev.sign.title'));const id=sceneTextId(cfg.id,'entity',e.id,'signText'),input=field(group,ref('dev.sign.content'),sceneText(cfg,'entity',e.id,'signText'),v=>this.run(()=>this.editable()&&!e.locked&&this.editText(id,v)),{wide:true,maxLength:32});this.textButton(input,id);}
+      if(SIGN_TEXTS[prop]){group=fieldGroup(root,ref('dev.sign.title'));const id=sceneTextId(cfg.id,'entity',e.id,'signText'),input=field(group,ref(prop==='bus_stop_pole'?'dev.busStop.text':'dev.sign.content'),sceneText(cfg,'entity',e.id,'signText'),v=>this.run(()=>this.editable()&&!e.locked&&this.editText(id,v)),{wide:true,maxLength:prop==='bus_stop_pole'?120:32,multiline:prop==='bus_stop_pole'});this.textButton(input,id);if(prop==='bus_stop_pole'){input.id='bus-stop-text';add(ref('dev.busStop.background'),'signBackground',{type:'color'});add(ref('dev.busStop.ink'),'signInk',{type:'color'});}}
       if (e.kind === 'light') {
         group=fieldGroup(root,ref("dev.editor.iluminacion"));add(ref("dev.editor.tipo"),'lightStyle',{choices:[['cone',ref("dev.editor.cono")],['halo',ref("dev.editor.halo")],['shaft',ref("dev.editor.haz_de_ventana")],['neon',ref("dev.editor.neon")]]});add(ref("dev.editor.color"),'color',{type:'color'});
         if(e.lightStyle==='halo')add(ref("dev.editor.radio"),'radius',{min:10,max:500});
@@ -571,7 +576,7 @@ export class SceneEditor {
     this.gizmos.draw(g);
     if (this.layer === 2) g.lineStyle(1, 0x70f0e1, 0.6).lineBetween(0, cfg.perspective.farY, 1152, cfg.perspective.farY).lineBetween(0, cfg.perspective.nearY, 1152, cfg.perspective.nearY);
   }
-  destroy() { this.keypadTools.destroy();this.transitionTools.destroy();this.workspace?.destroy();this.studioTools.destroy();this.studio.destroy();this.sequenceTools.destroy();this.temporalTools.destroy();this.conversationTools.destroy();this.actorClipTools.destroy();this.offAccess?.();this.publisher.stop();this.releaseTools.dispose();this.drafts.stop();this.draftTools.dispose();this.resourceTools.destroy();this.entranceMarkers.destroy();this.connectionsTools.destroy();this.documentTools.destroy();this.itemTools.destroy();this.interactionTools.destroy();this.variableTools.destroy();this.devTextPencils.destroy();this.inlineTexts.destroy();this.textTools.destroy();this.abort.abort(); this.graphics.destroy(); }
+  destroy() { this.keypadTools.destroy();this.transitionTools.destroy();this.edgeTools.destroy();this.workspace?.destroy();this.studioTools.destroy();this.studio.destroy();this.sequenceTools.destroy();this.temporalTools.destroy();this.conversationTools.destroy();this.actorClipTools.destroy();this.offAccess?.();this.publisher.stop();this.releaseTools.dispose();this.drafts.stop();this.draftTools.dispose();this.resourceTools.destroy();this.entranceMarkers.destroy();this.connectionsTools.destroy();this.documentTools.destroy();this.itemTools.destroy();this.interactionTools.destroy();this.variableTools.destroy();this.devTextPencils.destroy();this.inlineTexts.destroy();this.textTools.destroy();this.abort.abort(); this.graphics.destroy(); }
 }
 import { gameState, updateActionBar } from '../../state.js';
 function gameHoverClear() { gameState.hoveredTarget = '';gameState.hoveredTextId=''; updateActionBar(); }

@@ -1,7 +1,7 @@
 import {normalizeItemDefinitions,inventoryTransition,itemTextId} from './item-model.js';
 import {pickupFor} from './pickups.js';
 import {restoreInventory} from './items.js';
-import {gameState,resetVerb,renderInventory,updateActionBar} from '../../state.js';
+import {gameState,clearItemSelection,renderInventory,updateActionBar} from '../../state.js';
 import {textError} from '../text/catalog.js';
 import {ref} from '../text/bindings.js';
 
@@ -18,7 +18,7 @@ export class ItemRuntime {
     // Compatibility flag for old saves/tests; collection and visibility use markers.
     if(next.collected.entries.some(row=>row.itemId==='llave_bronce'))gameState.flags.llaveAgarrada=true;
     gameState.hoveredTarget='';gameState.hoveredTextId='';gameState.selectedItem=gameState.inventory.find(row=>row.id===selected)||null;
-    if(reset||(selected&&!gameState.selectedItem))resetVerb();else updateActionBar();renderInventory(()=>this.scene);this.scene.setupHotspots();this.scene.editor?.projectTools.syncInventory();if(!deferCheckpoint)this.scene.playerProgress?.checkpoint();
+    if(reset||(selected&&!gameState.selectedItem))clearItemSelection();else updateActionBar();renderInventory(()=>this.scene);this.scene.setupHotspots();this.scene.editor?.projectTools.syncInventory();if(!deferCheckpoint)this.scene.playerProgress?.checkpoint();
   }
   message(code,lineId,speaker){
     const s=this.scene;if(code!=='ok'){s.sayRef(`dialogue.inventory.${code}`);return;}

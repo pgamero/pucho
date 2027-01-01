@@ -6,7 +6,7 @@ import {sceneTextId} from '../text/scene-texts.js';
 import {conversationTextId} from './conversations.js';
 import {planNpcExit} from './npc-exit.js';
 import {setObjectState} from './object-states.js';
-import {gameState,resetVerb} from '../../state.js';
+import {gameState,clearItemSelection} from '../../state.js';
 import {choiceTextId,choiceAvailable,planChoice} from './dialogue-graph.js';
 import {applyDialogueEffects} from './dialogue-effects.js';
 
@@ -63,7 +63,7 @@ export class ConversationRuntime{
     while(distance>0&&motion.points.length){const next=motion.points[0],dx=next.x-motion.x,dy=next.y-motion.y,length=Math.hypot(dx,dy);if(length<=distance){motion.x=next.x;motion.y=next.y;motion.points.shift();distance-=length;}else{motion.x+=dx/length*distance;motion.y+=dy/length*distance;distance=0;}}
     const actor=this.scene.cfg.entities.find(e=>e.id===motion.actorId);if(actor)this.scene.renderer.sync(actor);if(!motion.points.length)this.completeExit();
   }
-  completeExit(){const s=this.scene,m=this.motion;if(!m)return;try{const next=setObjectState(s.cfg,gameState.objectProgress,'entity',m.actorId,m.stateId);gameState.objectProgress=next;this.cancel();gameState.hoveredTarget='';gameState.hoveredTextId='';resetVerb();s.setupHotspots();s.editor.projectTools.syncObjectStates();s.playerProgress?.checkpoint();}catch(error){this.cancel();s.sayRef(error.textId||'error.npcExit.reference',error.parameters||{});}}
+  completeExit(){const s=this.scene,m=this.motion;if(!m)return;try{const next=setObjectState(s.cfg,gameState.objectProgress,'entity',m.actorId,m.stateId);gameState.objectProgress=next;this.cancel();gameState.hoveredTarget='';gameState.hoveredTextId='';clearItemSelection();s.setupHotspots();s.editor.projectTools.syncObjectStates();s.playerProgress?.checkpoint();}catch(error){this.cancel();s.sayRef(error.textId||'error.npcExit.reference',error.parameters||{});}}
   cancel(){
     if(!this.active)return;const s=this.scene,actors=this.row.actors,focused=this.hadFocus||this.root?.contains(document.activeElement);this.hadFocus=false;this.active=false;this.pendingTopics=[];this.speaker=null;this.motion=null;this.phase=null;this.root?.remove();this.root=null;s.isBusy=false;
     s.pucho?.play('idle',true);for(const id of actors){const e=s.cfg.entities.find(e=>e.id===id);if(e)s.renderer.sync(e);}document.getElementById('scumm-ui').inert=!!s.devMode;if(focused)(this.opener?.isConnected?this.opener:s.game.canvas).focus({preventScroll:true});s.playerProgress?.checkpoint();

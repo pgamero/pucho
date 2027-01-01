@@ -40,7 +40,7 @@ export function normalizeInteractions(input,cfg){
       if(rule.id!==undefined)clean.id=rule.id;
       if(rule.priority!==undefined){if(!Number.isSafeInteger(rule.priority)||Math.abs(rule.priority)>1000)throw textError('error.rules.priority');clean.priority=rule.priority;}
       if(rule.conditions!==undefined)clean.conditions=normalizeConditions(rule.conditions);
-      if(rule.effects!==undefined){if(!Array.isArray(rule.effects)||rule.effects.length>8)throw textError('error.interactions.rule');clean.effects=rule.effects.map(action=>normalizeRuleAction(action,true));}
+      if(rule.effects!==undefined){if(!Array.isArray(rule.effects)||rule.effects.length>64)throw textError('error.interactions.rule');clean.effects=rule.effects.map(action=>normalizeRuleAction(action,true));}
       if(rule.action)clean.action=action;return clean;
     });
     const clean={kind:target.kind,objectId:target.objectId,enabled:target.enabled,rules};

@@ -8,13 +8,13 @@ import {StackTools} from './stack-tools.js';
 const $=id=>document.getElementById(id);
 const titles={inspector:'dev.workspace.elements',environment:'dev.workspace.environment',library:'dev.workspace.add',scenes:'dev.workspace.scenes'};
 const tools={
-  'connections-open':'scene','transitions-open':'scene','conversations-open':'scene','temporal-open':'scene','sequences-open':'scene',
+  'edges-open':'scene','connections-open':'scene','transitions-open':'scene','conversations-open':'scene','temporal-open':'scene','sequences-open':'scene',
   'items-open':'project','documents-open':'project','variables-open':'project','text-catalog-open':'project',
   'studio-open':'team','drafts-open':'team','content-open':'team',
   'performance-open':'scene',
 };
 const dialogScopes={
-  'connections-dialog':'scene','transitions-dialog':'scene','conversations-dialog':'scene','temporal-dialog':'scene','sequences-dialog':'scene',
+  'edges-dialog':'scene','connections-dialog':'scene','transitions-dialog':'scene','conversations-dialog':'scene','temporal-dialog':'scene','sequences-dialog':'scene',
   'interactions-dialog':'scene','interaction-dialog':'scene','actor-clips-dialog':'scene',
   'items-dialog':'project','documents-dialog':'project','variables-dialog':'project','text-catalog':'project',
   'studio-dialog':'project','drafts-dialog':'project','content-dialog':'project','resources-dialog':'project',

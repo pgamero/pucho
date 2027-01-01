@@ -1,3 +1,4 @@
+import {startup} from './src/startup.js';
 import {registerDocumentTexts} from './src/text/document-texts.js';
 import {FIREBASE_CONFIG} from './config/firebase.js';
 import {runtimeEnvironment} from './src/access/policy.js';
@@ -24,10 +25,14 @@ import {PerformanceMonitor} from './src/performance/monitor.js';
 
 async function boot() {
   installTextBindings();
+  startup.start();
   cloudTexts.start();
   let environment,configurationError;
   try{environment=runtimeEnvironment(JSON.parse(document.getElementById('pucho-runtime').textContent),FIREBASE_CONFIG);}catch(error){environment={mode:'firebase',config:null};configurationError=error;console.error(error);}
   void accessSession.start(environment,createFirebaseAdapter);
+  if(environment.mode!=='local'&&environment.config){startup.begin('auth','ui.startup.identity');startup.begin('content','ui.startup.content');}
+  const offStartupAuth=accessSession.subscribe(state=>{if(!state.checking)startup.done('auth');});
+  const offStartupTexts=cloudTexts.subscribe(state=>{if(state.mode==='cloud'&&state.status==='loading')startup.begin('texts','ui.startup.texts');else if(['live','local','error','offline'].includes(state.status)||state.status==='cached'&&navigator.onLine===false)startup.done('texts');});
   if(configurationError)accessSession.deny(configurationError);
   if (!window.Phaser) throw textError('error.boot.phaser');
   const { cfg, notes } = await loadInitialScene();
@@ -35,6 +40,7 @@ async function boot() {
   try{const project=await projectSnapshot(cfg);scenes=project.scenes;variables=project.variables;items=project.items;documents=project.documents;await prepareItemIcons(items);setTextCatalog(activeProjectId(),project.texts);registerSceneTexts(project.scenes);registerVariableTexts(variables);registerItemTexts(items);registerDocumentTexts(documents);}
   catch{setTextCatalog(activeProjectId());notes.push(text('error.text.cache'));}
   if(!await prepareVerbCursors())notes.push(text('error.ui.icons'));
+  window.addEventListener('pucho-ready',()=>startup.done('scene'),{once:true});
   const game = new Phaser.Game({
     type: new URLSearchParams(location.search).get('renderer') === 'canvas' ? Phaser.CANVAS : new URLSearchParams(location.search).get('renderer')==='webgl'?Phaser.WEBGL:Phaser.AUTO,
     parent: 'phaser-container', width: 1152, height: 662, pixelArt: true, backgroundColor: '#101310',
@@ -47,10 +53,10 @@ async function boot() {
   const account=new AccountUI(accessSession,()=>game.scene.getScene('DespachoScene'));
   const progress=new CloudProgress(()=>game.scene.getScene('DespachoScene')),progressUI=new ProgressUI(progress);progress.start();
   const content=new ReleaseRuntime(()=>game.scene.getScene('DespachoScene'));content.start();
-  game.events.once('destroy',()=>{game.performanceMonitor.destroy();content.stop();progress.stop();progressUI.destroy();cloudTexts.stop();account.destroy();accessSession.stop();});
+  game.events.once('destroy',()=>{offStartupAuth();offStartupTexts();game.performanceMonitor.destroy();content.stop();progress.stop();progressUI.destroy();cloudTexts.stop();account.destroy();accessSession.stop();});
   installLayout(game);
   window.addEventListener('pucho-ready', () => { if (notes.length) game.scene.getScene('DespachoScene').editor.status(notes.join(' ')); }, { once: true });
   // Read-only access point for local diagnostics and the browser test harness.
   if (new URLSearchParams(location.search).has('test')) window.__PUCHO_GAME__ = game;
 }
-boot().catch(error => { setText(document.getElementById('boot-status'),errorRef(error)); console.error(error); });
+boot().catch(error => { startup.fail(error); console.error(error); });

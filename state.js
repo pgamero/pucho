@@ -7,7 +7,7 @@ import { setGameCursor,installVerbLabels } from './src/cursors.js';
 import { INITIAL_FLAGS } from './src/game/progress.js';
 import { text,subscribeTexts,bindText,textProjectId } from './src/text/catalog.js';
 import {activeProjectId} from './src/storage/projects.js';
-import { verbLabel } from './src/game/verbs.js';
+import { verbLabel,VERBS } from './src/game/verbs.js';
 import {normalizeCollected} from './src/game/item-model.js';
 export const gameState = {
   currentScene: 'despacho',
@@ -19,13 +19,15 @@ export const gameState = {
   flags: {...INITIAL_FLAGS},dialogueProgress:normalizeDialogueProgress(),sequenceProgress:normalizeSequenceProgress(),temporalProgress:normalizeTemporalProgress(),objectProgress:normalizeObjectProgress(),documentProgress:normalizeDocumentProgress(),collected:normalizeCollected(),inventoryPage:0
 };
 
-export function resetVerb() {
-  gameState.currentVerb = 'Mirar';
+export function syncVerbSelection(){
+  document.querySelectorAll('.verb-btn').forEach(btn=>{const active=btn.dataset.verb===gameState.currentVerb;btn.classList.toggle('active',active);btn.setAttribute('aria-pressed',String(active));});
+}
+export function selectVerb(verb){
+  if(!VERBS.some(row=>row.id===verb))return false;
+  gameState.currentVerb=verb;clearItemSelection();return true;
+}
+export function clearItemSelection() {
   gameState.selectedItem = null;
-  document.querySelectorAll('.verb-btn').forEach(btn => {
-    btn.classList.toggle('active', btn.dataset.verb === 'Mirar');
-    btn.setAttribute('aria-pressed', String(btn.dataset.verb === 'Mirar'));
-  });
   updateActionBar();
   document.querySelectorAll('.inv-slot').forEach(slot => slot.classList.remove('selected'));
 }
@@ -37,7 +39,7 @@ export function resetProgress(getActiveScene) {
   gameState.hoveredTarget = '';
   gameState.hoveredTextId='';
   gameState.flags = {...INITIAL_FLAGS};
-  resetVerb(); renderInventory(getActiveScene);
+  clearItemSelection(); renderInventory(getActiveScene);
 }
 
 export function initUI(getActiveScene) {
@@ -47,13 +49,7 @@ export function initUI(getActiveScene) {
   verbButtons.forEach(btn => {
     btn.addEventListener('click', () => {
       if((getActiveScene()?.sequence?.active||getActiveScene()?.conversation?.active)||getActiveScene()?.devMode||getActiveScene()?.readingDocument)return;
-      verbButtons.forEach(b => { b.classList.remove('active'); b.setAttribute('aria-pressed', 'false'); });
-      btn.classList.add('active');
-      btn.setAttribute('aria-pressed', 'true');
-      gameState.currentVerb = btn.dataset.verb;
-      gameState.selectedItem = null;
-      document.querySelectorAll('.inv-slot').forEach(slot => slot.classList.remove('selected'));
-      updateActionBar();
+      selectVerb(btn.dataset.verb);
     });
   });
 
@@ -64,14 +60,16 @@ export function initUI(getActiveScene) {
 }
 
 export function updateActionBar() {
+  syncVerbSelection();
   setGameCursor(gameState.currentVerb, gameState.selectedItem);
   const bar = document.getElementById('action-bar');
   if (!bar) return;
   const target=gameState.hoveredTextId?text(gameState.hoveredTextId):gameState.hoveredTarget;
 
   if (gameState.selectedItem) {
-    bar.dataset.textTemplate='ui.action.use';
-    bar.textContent = text('ui.action.use',{verb:verbLabel('Usar'),item:gameState.selectedItem.name,target:target||text('ui.action.pending')});
+    const id=gameState.currentVerb==='Usar'?'ui.action.use':gameState.currentVerb==='Dar'?'ui.action.give':'ui.action.withItem';
+    bar.dataset.textTemplate=id;
+    bar.textContent = text(id,{verb:verbLabel(gameState.currentVerb),item:gameState.selectedItem.name,target:target||text('ui.action.pending')});
   } else {
     bar.dataset.textTemplate='ui.action.target';
     bar.textContent = text('ui.action.target',{verb:verbLabel(gameState.currentVerb),target}).trim();
@@ -118,8 +116,6 @@ export function renderInventory(getActiveScene) {
           if(item.documentId)scene?.documentReader.open(item.documentId,{opener:slot});else if (scene) scene.sayRef(item.descriptionRef);
         } else {
           gameState.selectedItem = item;
-          gameState.currentVerb = 'Usar';
-          document.querySelectorAll('.verb-btn').forEach(btn => { const active = btn.dataset.verb === 'Usar'; btn.classList.toggle('active', active); btn.setAttribute('aria-pressed', String(active)); });
           document.querySelectorAll('.inv-slot').forEach(s => s.classList.toggle('selected', s === slot));
           updateActionBar();
         }

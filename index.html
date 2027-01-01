@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#121513">
   <script id="pucho-runtime" type="application/json">{"mode":"published"}</script>
   <title data-text-id="ui.title"></title>
+  <style>body.booting #game-layout{visibility:hidden;pointer-events:none}#startup-overlay{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;background:#101713;color:#e1d6b6;text-align:center}.startup-spinner{width:42px;height:42px;border:3px solid #415047;border-top-color:#d4b971;border-radius:50%}</style>
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="documents.css">
   <link rel="stylesheet" href="src/editor/workspace.css">
@@ -13,12 +14,12 @@
   <script src="vendor/phaser.min.js" defer></script>
   <script type="module" src="main.js"></script>
 </head>
-<body>
+<body class="booting">
+  <section id="startup-overlay" role="status" aria-live="polite"><div class="startup-content"><div class="startup-spinner" aria-hidden="true"></div><p id="boot-status" data-text-id="ui.startup.resources">Preparando recursos…</p><button id="startup-retry" hidden data-text-id="ui.startup.retry"></button></div></section>
   <main id="game-layout">
     <div id="game-surface">
     <div id="game-wrapper">
       <div id="phaser-container" data-text-aria-label="ui.scene.help">
-        <p id="boot-status" role="status" data-text-id="ui.boot.preparing"></p>
       </div>
       <div id="action-bar" role="status" aria-live="polite"></div>
       <div id="scumm-ui">
