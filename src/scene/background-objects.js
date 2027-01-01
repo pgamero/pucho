@@ -12,6 +12,8 @@ export function normalizeOpenings(input){
 }
 export const inOpening=(cfg,x,y)=>cfg.layers[1].openings?.some(o=>o.enabled&&pointInQuad(o.points,x,y))||false;
 const KEY='pucho-interior-openings';
+export function normalizeOpeningFallback(value){if(value!==undefined&&!['original','empty'].includes(value))throw textError('error.background.openingFallback');return value;}
+export const repeatsInteriorBehindOpenings=cfg=>!!(!cfg.layers[0].assetId&&cfg.layers[1].assetId&&cfg.layers[1].openingFallback!=='empty'&&cfg.layers[1].openings?.some(o=>o.enabled));
 export class BackgroundOpenings{
   constructor(scene){this.scene=scene;this.mask=document.createElement('canvas');this.mask.width=288;this.mask.height=166;}
   texture(layer){

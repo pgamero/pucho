@@ -7,7 +7,7 @@ import {isPicture,validatePictureReferences} from './picture-model.js';
 import {normalizeResourceSource} from '../project/resource-source.js';
 import {normalizeEntrances} from '../game/scene-links.js';
 import {normalizeTransitions,validateTransitionLinks} from '../game/transition-model.js';
-import {normalizeOpenings} from './background-objects.js';
+import {normalizeOpenings,normalizeOpeningFallback} from './background-objects.js';
 import {PROP_STATES,normalizePropState} from './prop-state-model.js';
 import {migrateDoorRules} from '../game/door-rules.js';
 import {normalizeObjectStates} from '../game/object-states.js';
@@ -77,6 +77,7 @@ export function normalizeScene(input) {
     if(id===0){const w=layer.weather||{},d=defaultWeather();cleanLayer.weather={enabled:boolean(w.enabled,false),type:choice(w.type,['rain','snow','fog','dust',...STORM_TYPES],'rain'),coverage:choice(w.coverage,['background','window'],'window'),density:num(w.density,.5,0,1),speed:num(w.speed,160,5,500),wind:num(w.wind,12,-150,150),opacity:num(w.opacity,.65,0,1),color:/^#[0-9a-f]{6}$/i.test(w.color)?w.color:d.color,area:{x:num(w.area?.x,d.area.x,0,WIDTH-1),y:num(w.area?.y,d.area.y,0,HEIGHT-1),w:num(w.area?.w,d.area.w,8,WIDTH),h:num(w.area?.h,d.area.h,8,HEIGHT)}};if(w.storm!==undefined)cleanLayer.weather.storm=normalizeStorm(w.storm);}
     if(id===1){const a=layer.ambient||{};cleanLayer.ambient={enabled:boolean(a.enabled,false),level:num(a.level,1,0,1),tint:/^#[0-9a-f]{6}$/i.test(a.tint)?a.tint:'#03060b',affectBackground:boolean(a.affectBackground,false)};}
     if(id===1&&layer.openings!==undefined)cleanLayer.openings=normalizeOpenings(layer.openings);
+    if(id===1&&layer.openingFallback!==undefined)cleanLayer.openingFallback=normalizeOpeningFallback(layer.openingFallback);
     cfg.layers.push(cleanLayer);
     if(id===0&&layer.weather?.area?.points!=null){const points=layer.weather.area.points;if(!validQuad(points)||points.some(p=>p.x<0||p.y<0||p.x>WIDTH||p.y>HEIGHT))throw textError("error.model.la_ventana_debe_tener_cuatro_esquinas_validas_dentro_del_lienzo");cleanLayer.weather.area.points=clone(points);Object.assign(cleanLayer.weather.area,quadBounds(points));}
   }

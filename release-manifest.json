@@ -1,7 +1,7 @@
 {
   "format": "pucho.pages",
   "version": 1,
-  "appVersion": "0.45.0",
+  "appVersion": "0.47.0",
   "files": [
     {
       "path": "assets/audio/door-knocks-v1.wav",
@@ -72,6 +72,10 @@
       "bytes": 723051
     },
     {
+      "path": "assets/imported/f572feb5e855e90889f19d17cd1cda0bd8393acdedd19bfbf86a8188120b080a.jpg",
+      "bytes": 573177
+    },
+    {
       "path": "assets/imported/manifests/6a1cda2ae763df3ab313c99c2c54f679f591a28b19b5f973405660065a3da1a2.json",
       "bytes": 388
     },
@@ -81,6 +85,10 @@
     },
     {
       "path": "assets/imported/manifests/76470b6b3c3ef8cee2010d83191aef16fd781300479393be92c985053baf09b9.json",
+      "bytes": 390
+    },
+    {
+      "path": "assets/imported/manifests/9a3e8af3d1bab932e62a3ef004b89e46029c7a7c7e795b6fb8cff6d7ffd5c862.json",
       "bytes": 390
     },
     {
@@ -101,7 +109,7 @@
     },
     {
       "path": "assets/imported/studio-index.json",
-      "bytes": 1441
+      "bytes": 1788
     },
     {
       "path": "assets/paper/envelope-back-v1.png",
@@ -156,6 +164,30 @@
       "bytes": 210827
     },
     {
+      "path": "assets/props-vga/aperitif_red-192.png",
+      "bytes": 120790
+    },
+    {
+      "path": "assets/props-vga/aperitif_red-256.png",
+      "bytes": 184892
+    },
+    {
+      "path": "assets/props-vga/aperitif_red-32.png",
+      "bytes": 7077
+    },
+    {
+      "path": "assets/props-vga/aperitif_red-64.png",
+      "bytes": 22020
+    },
+    {
+      "path": "assets/props-vga/aperitif_red-96.png",
+      "bytes": 41911
+    },
+    {
+      "path": "assets/props-vga/aperitif_red.png",
+      "bytes": 66677
+    },
+    {
       "path": "assets/props-vga/ashtray-192.png",
       "bytes": 615841
     },
@@ -181,7 +213,7 @@
     },
     {
       "path": "assets/props-vga/atlas.json",
-      "bytes": 2668348
+      "bytes": 2890795
     },
     {
       "path": "assets/props-vga/banner_circle-192.png",
@@ -854,6 +886,30 @@
     {
       "path": "assets/props-vga/brass_key.png",
       "bytes": 37881
+    },
+    {
+      "path": "assets/props-vga/bread_basket-192.png",
+      "bytes": 205511
+    },
+    {
+      "path": "assets/props-vga/bread_basket-256.png",
+      "bytes": 317229
+    },
+    {
+      "path": "assets/props-vga/bread_basket-32.png",
+      "bytes": 10523
+    },
+    {
+      "path": "assets/props-vga/bread_basket-64.png",
+      "bytes": 36091
+    },
+    {
+      "path": "assets/props-vga/bread_basket-96.png",
+      "bytes": 70993
+    },
+    {
+      "path": "assets/props-vga/bread_basket.png",
+      "bytes": 110964
     },
     {
       "path": "assets/props-vga/button_green-192.png",
@@ -1600,6 +1656,30 @@
       "bytes": 287170
     },
     {
+      "path": "assets/props-vga/fernet_bottle-192.png",
+      "bytes": 64479
+    },
+    {
+      "path": "assets/props-vga/fernet_bottle-256.png",
+      "bytes": 91235
+    },
+    {
+      "path": "assets/props-vga/fernet_bottle-32.png",
+      "bytes": 4077
+    },
+    {
+      "path": "assets/props-vga/fernet_bottle-64.png",
+      "bytes": 11909
+    },
+    {
+      "path": "assets/props-vga/fernet_bottle-96.png",
+      "bytes": 22867
+    },
+    {
+      "path": "assets/props-vga/fernet_bottle.png",
+      "bytes": 34555
+    },
+    {
       "path": "assets/props-vga/flashlight-192.png",
       "bytes": 148772
     },
@@ -1672,6 +1752,30 @@
       "bytes": 40161
     },
     {
+      "path": "assets/props-vga/fluorescent_ceiling-192.png",
+      "bytes": 75756
+    },
+    {
+      "path": "assets/props-vga/fluorescent_ceiling-256.png",
+      "bytes": 126089
+    },
+    {
+      "path": "assets/props-vga/fluorescent_ceiling-32.png",
+      "bytes": 4140
+    },
+    {
+      "path": "assets/props-vga/fluorescent_ceiling-64.png",
+      "bytes": 14042
+    },
+    {
+      "path": "assets/props-vga/fluorescent_ceiling-96.png",
+      "bytes": 26698
+    },
+    {
+      "path": "assets/props-vga/fluorescent_ceiling.png",
+      "bytes": 39680
+    },
+    {
       "path": "assets/props-vga/food_milanesa-192.png",
       "bytes": 140333
     },
@@ -1742,6 +1846,30 @@
     {
       "path": "assets/props-vga/food_tortilla.png",
       "bytes": 96087
+    },
+    {
+      "path": "assets/props-vga/gin_bottle-192.png",
+      "bytes": 126464
+    },
+    {
+      "path": "assets/props-vga/gin_bottle-256.png",
+      "bytes": 189472
+    },
+    {
+      "path": "assets/props-vga/gin_bottle-32.png",
+      "bytes": 7916
+    },
+    {
+      "path": "assets/props-vga/gin_bottle-64.png",
+      "bytes": 23781
+    },
+    {
+      "path": "assets/props-vga/gin_bottle-96.png",
+      "bytes": 43671
+    },
+    {
+      "path": "assets/props-vga/gin_bottle.png",
+      "bytes": 70191
     },
     {
       "path": "assets/props-vga/glass_empty-192.png",
@@ -1934,6 +2062,102 @@
     {
       "path": "assets/props-vga/lamp.png",
       "bytes": 136767
+    },
+    {
+      "path": "assets/props-vga/lantern_floor-192.png",
+      "bytes": 72430
+    },
+    {
+      "path": "assets/props-vga/lantern_floor-256.png",
+      "bytes": 110818
+    },
+    {
+      "path": "assets/props-vga/lantern_floor-32.png",
+      "bytes": 3647
+    },
+    {
+      "path": "assets/props-vga/lantern_floor-64.png",
+      "bytes": 11186
+    },
+    {
+      "path": "assets/props-vga/lantern_floor-96.png",
+      "bytes": 22488
+    },
+    {
+      "path": "assets/props-vga/lantern_floor.png",
+      "bytes": 36474
+    },
+    {
+      "path": "assets/props-vga/lantern_wall-192.png",
+      "bytes": 109443
+    },
+    {
+      "path": "assets/props-vga/lantern_wall-256.png",
+      "bytes": 185234
+    },
+    {
+      "path": "assets/props-vga/lantern_wall-32.png",
+      "bytes": 6159
+    },
+    {
+      "path": "assets/props-vga/lantern_wall-64.png",
+      "bytes": 19185
+    },
+    {
+      "path": "assets/props-vga/lantern_wall-96.png",
+      "bytes": 37564
+    },
+    {
+      "path": "assets/props-vga/lantern_wall.png",
+      "bytes": 60955
+    },
+    {
+      "path": "assets/props-vga/liqueur_coffee-192.png",
+      "bytes": 97862
+    },
+    {
+      "path": "assets/props-vga/liqueur_coffee-256.png",
+      "bytes": 152324
+    },
+    {
+      "path": "assets/props-vga/liqueur_coffee-32.png",
+      "bytes": 7116
+    },
+    {
+      "path": "assets/props-vga/liqueur_coffee-64.png",
+      "bytes": 22212
+    },
+    {
+      "path": "assets/props-vga/liqueur_coffee-96.png",
+      "bytes": 35342
+    },
+    {
+      "path": "assets/props-vga/liqueur_coffee.png",
+      "bytes": 53729
+    },
+    {
+      "path": "assets/props-vga/liqueur_orange-192.png",
+      "bytes": 128744
+    },
+    {
+      "path": "assets/props-vga/liqueur_orange-256.png",
+      "bytes": 197039
+    },
+    {
+      "path": "assets/props-vga/liqueur_orange-32.png",
+      "bytes": 8346
+    },
+    {
+      "path": "assets/props-vga/liqueur_orange-64.png",
+      "bytes": 26470
+    },
+    {
+      "path": "assets/props-vga/liqueur_orange-96.png",
+      "bytes": 48027
+    },
+    {
+      "path": "assets/props-vga/liqueur_orange.png",
+      "bytes": 74095
     },
     {
       "path": "assets/props-vga/manila_envelope-192.png",
@@ -2704,6 +2928,30 @@
       "bytes": 100843
     },
     {
+      "path": "assets/props-vga/rum_dark-192.png",
+      "bytes": 121429
+    },
+    {
+      "path": "assets/props-vga/rum_dark-256.png",
+      "bytes": 187906
+    },
+    {
+      "path": "assets/props-vga/rum_dark-32.png",
+      "bytes": 8047
+    },
+    {
+      "path": "assets/props-vga/rum_dark-64.png",
+      "bytes": 24663
+    },
+    {
+      "path": "assets/props-vga/rum_dark-96.png",
+      "bytes": 44718
+    },
+    {
+      "path": "assets/props-vga/rum_dark.png",
+      "bytes": 67172
+    },
+    {
       "path": "assets/props-vga/side_table_tall-192.png",
       "bytes": 253266
     },
@@ -3304,6 +3552,30 @@
       "bytes": 68525
     },
     {
+      "path": "assets/props-vga/vodka_bottle-192.png",
+      "bytes": 73689
+    },
+    {
+      "path": "assets/props-vga/vodka_bottle-256.png",
+      "bytes": 112543
+    },
+    {
+      "path": "assets/props-vga/vodka_bottle-32.png",
+      "bytes": 4331
+    },
+    {
+      "path": "assets/props-vga/vodka_bottle-64.png",
+      "bytes": 12744
+    },
+    {
+      "path": "assets/props-vga/vodka_bottle-96.png",
+      "bytes": 25653
+    },
+    {
+      "path": "assets/props-vga/vodka_bottle.png",
+      "bytes": 37193
+    },
+    {
       "path": "assets/props-vga/wall_faucet_dual-192.png",
       "bytes": 149346
     },
@@ -3374,6 +3646,78 @@
     {
       "path": "assets/props-vga/wall_switch.png",
       "bytes": 23331
+    },
+    {
+      "path": "assets/props-vga/whisky_blended-192.png",
+      "bytes": 99359
+    },
+    {
+      "path": "assets/props-vga/whisky_blended-256.png",
+      "bytes": 153252
+    },
+    {
+      "path": "assets/props-vga/whisky_blended-32.png",
+      "bytes": 6303
+    },
+    {
+      "path": "assets/props-vga/whisky_blended-64.png",
+      "bytes": 18542
+    },
+    {
+      "path": "assets/props-vga/whisky_blended-96.png",
+      "bytes": 34503
+    },
+    {
+      "path": "assets/props-vga/whisky_blended.png",
+      "bytes": 53548
+    },
+    {
+      "path": "assets/props-vga/whisky_bourbon-192.png",
+      "bytes": 103060
+    },
+    {
+      "path": "assets/props-vga/whisky_bourbon-256.png",
+      "bytes": 153165
+    },
+    {
+      "path": "assets/props-vga/whisky_bourbon-32.png",
+      "bytes": 7841
+    },
+    {
+      "path": "assets/props-vga/whisky_bourbon-64.png",
+      "bytes": 21372
+    },
+    {
+      "path": "assets/props-vga/whisky_bourbon-96.png",
+      "bytes": 41467
+    },
+    {
+      "path": "assets/props-vga/whisky_bourbon.png",
+      "bytes": 59544
+    },
+    {
+      "path": "assets/props-vga/whisky_malt-192.png",
+      "bytes": 70398
+    },
+    {
+      "path": "assets/props-vga/whisky_malt-256.png",
+      "bytes": 106129
+    },
+    {
+      "path": "assets/props-vga/whisky_malt-32.png",
+      "bytes": 4076
+    },
+    {
+      "path": "assets/props-vga/whisky_malt-64.png",
+      "bytes": 13196
+    },
+    {
+      "path": "assets/props-vga/whisky_malt-96.png",
+      "bytes": 24221
+    },
+    {
+      "path": "assets/props-vga/whisky_malt.png",
+      "bytes": 35816
     },
     {
       "path": "assets/props-vga/wine_bottle-192.png",
@@ -3629,7 +3973,7 @@
     },
     {
       "path": "src/editor/background-tools.js",
-      "bytes": 4136
+      "bytes": 4930
     },
     {
       "path": "src/editor/bodegon-fields.js",
@@ -3677,7 +4021,7 @@
     },
     {
       "path": "src/editor/expansion-d-fields.js",
-      "bytes": 3781
+      "bytes": 3891
     },
     {
       "path": "src/editor/gizmos.js",
@@ -3706,6 +4050,10 @@
     {
       "path": "src/editor/keypad-tools.js",
       "bytes": 4781
+    },
+    {
+      "path": "src/editor/linked-light-fields.js",
+      "bytes": 1630
     },
     {
       "path": "src/editor/object-state-fields.js",
@@ -3809,7 +4157,7 @@
     },
     {
       "path": "src/game/cloud-progress-model.js",
-      "bytes": 3349
+      "bytes": 3388
     },
     {
       "path": "src/game/cloud-progress-service.js",
@@ -3873,7 +4221,15 @@
     },
     {
       "path": "src/game/expansion-d-templates.js",
-      "bytes": 4054
+      "bytes": 4264
+    },
+    {
+      "path": "src/game/expansion-k-lamps.js",
+      "bytes": 833
+    },
+    {
+      "path": "src/game/fluorescent-cone.js",
+      "bytes": 2464
     },
     {
       "path": "src/game/hotspot-hint-targets.js",
@@ -4057,7 +4413,7 @@
     },
     {
       "path": "src/project/release-model.js",
-      "bytes": 9802
+      "bytes": 10037
     },
     {
       "path": "src/project/release-publisher.js",
@@ -4117,7 +4473,7 @@
     },
     {
       "path": "src/scene/background-objects.js",
-      "bytes": 2387
+      "bytes": 2746
     },
     {
       "path": "src/scene/book-prop-baker.js",
@@ -4125,7 +4481,7 @@
     },
     {
       "path": "src/scene/catalog.js",
-      "bytes": 4119
+      "bytes": 4177
     },
     {
       "path": "src/scene/chroma-source.js",
@@ -4141,7 +4497,7 @@
     },
     {
       "path": "src/scene/effects.js",
-      "bytes": 3167
+      "bytes": 3399
     },
     {
       "path": "src/scene/expansion-g-props.js",
@@ -4157,7 +4513,11 @@
     },
     {
       "path": "src/scene/expansion-j-props.js",
-      "bytes": 1879
+      "bytes": 1947
+    },
+    {
+      "path": "src/scene/expansion-k-props.js",
+      "bytes": 2071
     },
     {
       "path": "src/scene/hotspots.js",
@@ -4193,7 +4553,7 @@
     },
     {
       "path": "src/scene/model.js",
-      "bytes": 18169
+      "bytes": 18318
     },
     {
       "path": "src/scene/npc-americo-asset.js",
@@ -4233,7 +4593,7 @@
     },
     {
       "path": "src/scene/props.js",
-      "bytes": 12791
+      "bytes": 12873
     },
     {
       "path": "src/scene/quad.js",
@@ -4245,7 +4605,7 @@
     },
     {
       "path": "src/scene/renderer.js",
-      "bytes": 10209
+      "bytes": 10286
     },
     {
       "path": "src/scene/sheet-states.js",
@@ -4437,7 +4797,7 @@
     },
     {
       "path": "src/text/expansion-g-seed.js",
-      "bytes": 3119
+      "bytes": 3198
     },
     {
       "path": "src/text/expansion-h-seed.js",
@@ -4450,6 +4810,10 @@
     {
       "path": "src/text/expansion-j-seed.js",
       "bytes": 1720
+    },
+    {
+      "path": "src/text/expansion-k-seed.js",
+      "bytes": 993
     },
     {
       "path": "src/text/exterior-fx-seed.js",
@@ -4470,6 +4834,14 @@
     {
       "path": "src/text/items-seed.js",
       "bytes": 5492
+    },
+    {
+      "path": "src/text/lamp-cone-seed.js",
+      "bytes": 494
+    },
+    {
+      "path": "src/text/opening-fallback-seed.js",
+      "bytes": 697
     },
     {
       "path": "src/text/paper-art-seed.js",
@@ -4501,7 +4873,7 @@
     },
     {
       "path": "src/text/seed.js",
-      "bytes": 12997
+      "bytes": 13249
     },
     {
       "path": "src/text/sequences-seed.js",
@@ -4584,5 +4956,5 @@
       "bytes": 1181917
     }
   ],
-  "contentBytes": 94953259
+  "contentBytes": 101186015
 }

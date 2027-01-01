@@ -1,3 +1,4 @@
+import {mountLinkedLightFields} from './linked-light-fields.js';
 import {bindText} from '../text/catalog.js';
 import {ref} from '../text/bindings.js';
 import {fieldGroup,field} from './ui.js';
@@ -22,7 +23,7 @@ export function mountExpansionD(editor,root,object){
       if(binding){field(grid,ref('dev.audio.volume'),binding.volume,volume=>save({volume}),{min:0,max:1,step:.05});field(grid,ref('dev.audio.loop'),binding.loop,loop=>save({loop}));button(grid,'dev.audio.preview',()=>editor.scene.audio.preview(binding));button(grid,'dev.audio.stop',()=>editor.scene.audio.stop());}
     }
   }
-  if(isLamp(object)){const group=fieldGroup(root,ref('dev.lamp.title'));button(group,'dev.lamp.create',()=>run(c=>createLampLight(c,object.id,uid))).id='lamp-create-light';group.append(bindText(document.createElement('p'),'dev.lamp.hint'));}
+  if(isLamp(object)){const group=fieldGroup(root,ref('dev.lamp.title'));button(group,'dev.lamp.create',()=>run(c=>createLampLight(c,object.id,uid))).id='lamp-create-light';mountLinkedLightFields(editor,group,object);group.append(bindText(document.createElement('p'),'dev.lamp.hint'));}
   if(object.kind==='light'){
     const group=fieldGroup(root,ref('dev.lamp.title')),sources=cfg.entities.filter(e=>e.kind!=='light'&&e.states);
     field(group,ref('dev.lamp.source'),object.activation?.objectId||'',value=>run(c=>{const light=c.entities.find(e=>e.id===object.id);if(!value)delete light.activation;else light.activation={objectId:value,stateId:c.entities.find(e=>e.id===value).states.initial};}),{wide:true,choices:[['',ref('dev.lamp.none')],...sources.map(e=>[e.id,ref(sceneTextId(cfg.id,'entity',e.id,'label'))])]});

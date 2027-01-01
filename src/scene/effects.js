@@ -6,8 +6,10 @@ export function drawLight(g,e) {
     let previous=0;
     for(let i=40;i>0;i--){const r=e.radius*i/40,target=Math.min(.85,e.intensity*.4*lightEnvelope(e,r,e.radius));const alpha=Math.max(0,(target-previous)/(1-previous));g.fillStyle(color,alpha).fillCircle(0,0,r);previous=target;}
   } else if(e.lightStyle==='neon') {
-    for(let i=16;i>0;i--){const distance=i*e.radius/16;g.lineStyle(e.startWidth+distance*2,color,Math.min(.6,e.intensity*lightEnvelope(e,distance,e.radius)/18)).lineBetween(0,0,0,e.length);}
-    g.lineStyle(Math.max(1,e.startWidth),0xfff3dc,.85).lineBetween(0,0,0,e.length);
+    // Round both ends of each glow band: butt-ended wide strokes form a hard
+    // rectangular slab, especially when the source is turned horizontally.
+    for(let i=16;i>0;i--){const distance=i*e.radius/16,width=e.startWidth+distance*2,r=width/2;g.fillStyle(color,Math.min(.6,e.intensity*lightEnvelope(e,distance,e.radius)/18)).fillRoundedRect(-r,-r,width,e.length+width,r);}
+    const core=Math.max(1,e.startWidth);g.fillStyle(0xfff3dc,.85).fillRoundedRect(-core/2,-core/2,core,e.length+core,core/2);
   } else {
     const q=lightQuad(e),source=midpoint(q[0],q[1]);
     const at=(a,b,t)=>({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t});

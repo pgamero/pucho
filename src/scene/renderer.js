@@ -1,9 +1,10 @@
+import {K_LAMP_IDS} from './expansion-k-props.js';
 import {mechanismFrame} from './mechanism-motion.js';
 import {isPicture} from './picture-model.js';
 import {propFrameIndex} from './prop-state-model.js';
 import {sheetPlayback} from './sheet-states.js';
 import {OfficeSign} from './office-sign.js';
-import {BackgroundOpenings} from './background-objects.js';
+import {BackgroundOpenings,repeatsInteriorBehindOpenings} from './background-objects.js';
 import { entityDepth, perspectiveScale, PARTICLE_KINDS } from './model.js';
 import { PROPS, propOf, directionIndex, detailLevel, propVariant } from './props.js';
 import { drawLight, drawParticles } from './effects.js';
@@ -21,7 +22,7 @@ export class SceneRenderer {
   clear() {this.backgrounds.forEach(o=>o.destroy());this.objects.forEach(o=>o.destroy());this.backgrounds=[];this.objects.clear();this.effects=[];this.openings?.clear();}
   rebuild() {
     this.clear();const s=this.scene,cfg=s.cfg;this.canvasRect=s.game.canvas.getBoundingClientRect();this.televisions.candidateCfg=null;
-    this.openings??=new BackgroundOpenings(s);if(!cfg.layers[0].assetId&&cfg.layers[1].assetId&&cfg.layers[1].openings?.some(o=>o.enabled))this.backgrounds.push(s.add.image(0,0,cfg.layers[1].assetId).setOrigin(0).setDisplaySize(1152,662).setDepth(0).setVisible(cfg.layers[0].visible&&cfg.layers[1].visible));
+    this.openings??=new BackgroundOpenings(s);if(repeatsInteriorBehindOpenings(cfg))this.backgrounds.push(s.add.image(0,0,cfg.layers[1].assetId).setOrigin(0).setDisplaySize(1152,662).setDepth(0).setVisible(cfg.layers[0].visible&&cfg.layers[1].visible));
     for(const l of cfg.layers.slice(0,2))if(l.assetId)this.backgrounds.push(s.add.image(0,0,l.id===1?this.openings.texture(l):l.assetId).setOrigin(0).setDisplaySize(1152,662).setDepth(l.id*100).setVisible(l.visible));
     for(const e of cfg.entities){
       const prop=propOf(e);let obj;
@@ -97,7 +98,7 @@ export class SceneRenderer {
           else if(prop==='lamp'||prop==='radio')obj.setTint(Phaser.Display.Color.GetColor(255,248+Math.round(Math.sin(time*.003*e.animationSpeed)*7),231+Math.round(Math.sin(time*.003*e.animationSpeed)*20)));
           else if(prop==='plant')obj.x=e.x+Math.sin(time*.001*e.animationSpeed)*.5;
         }
-        if(['lamp','floor_lamp','ceiling_lamp',...STREET_LAMP_IDS].includes(prop)&&e.states?.entries.some(s=>s.visual.powered!==undefined))obj.setTint(e.powered?0xffedbd:0x898b90);
+        if(['lamp','floor_lamp','ceiling_lamp',...STREET_LAMP_IDS,...K_LAMP_IDS].includes(prop)&&e.states?.entries.some(s=>s.visual.powered!==undefined))obj.setTint(e.powered?(prop==='fluorescent_ceiling'?0xe4edff:0xffedbd):0x898b90);
         continue;
       }
       if(e.kind==='light'){

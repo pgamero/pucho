@@ -1,7 +1,9 @@
+import {K_LAMP_IDS} from '../scene/expansion-k-props.js';
+import {barLampProfile} from './expansion-k-lamps.js';
 import {text,textError} from '../text/catalog.js';
 import {propOf,PROPS} from '../scene/props.js';
 import {STREET_LAMP_IDS} from '../scene/display-model.js';
-export const isLamp=e=>['lamp','floor_lamp','ceiling_lamp',...STREET_LAMP_IDS].includes(propOf(e));
+export const isLamp=e=>['lamp','floor_lamp','ceiling_lamp',...STREET_LAMP_IDS,...K_LAMP_IDS].includes(propOf(e));
 const selfState=(id,stateId)=>({type:'state',kind:'entity',objectId:id,stateId,is:true});
 const setState=(id,stateId)=>({type:'setState',kind:'entity',objectId:id,stateId});
 function targetFor(cfg,object){let target=cfg.interactions.targets.find(t=>t.kind==='entity'&&t.objectId===object.id);if(!target){target={kind:'entity',objectId:object.id,enabled:true,walkX:cfg.puchoStart.x,walkY:cfg.puchoStart.y,faceRight:true,rules:[]};cfg.interactions.targets.push(target);}return target;}
@@ -21,7 +23,7 @@ export function createLampLight(cfg,id,makeId){
   const prop=propOf(object),street=STREET_LAMP_IDS.includes(prop),height=street?PROPS[prop].height*.94:prop==='floor_lamp'?200:prop==='ceiling_lamp'?50:60;
   const offset=prop==='street_lamp_high'?Math.sin((object.rotation||0)*Math.PI/180)*PROPS[prop].height*.23*(object.scale||1):0;
   const light={id:makeId('light'),label:text('dev.lamp.lightName',{name:object.label}),kind:'light',layer:3,x:Math.max(0,Math.min(1151,object.x+offset)),y:Math.max(0,object.y-height*(object.scale||1)),lightStyle:prop==='street_lamp_medium'?'halo':'cone',radius:150,color:'#ffdc9b',length:street?400:260,startWidth:20,endWidth:street?280:190,intensity:.85,falloff:'inverse-square',referenceDistance:90,rangeFeather:.3,illuminate:true,activation:{objectId:id,stateId:'on'}};
-  cfg.entities.push(light);return light;
+  light.layer=object.layer===0?0:3;Object.assign(light,barLampProfile(cfg,object));cfg.entities.push(light);return light;
 }
 export function duplicateAttachments(cfg,oldId,newId,makeId){
   const source=cfg.entities.find(e=>e.id===oldId),copy=cfg.entities.find(e=>e.id===newId),dx=copy.x-source.x,dy=copy.y-source.y;

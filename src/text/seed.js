@@ -1,3 +1,6 @@
+import {OPENING_FALLBACK_TEXTS} from './opening-fallback-seed.js';
+import {LAMP_CONE_TEXTS} from './lamp-cone-seed.js';
+import {EXPANSION_K_TEXTS} from './expansion-k-seed.js';
 import {EXPANSION_J_TEXTS} from './expansion-j-seed.js';
 import {PERFORMANCE_TEXTS} from './performance-seed.js';
 import {STACKING_TEXTS} from './stacking-seed.js';
@@ -38,6 +41,9 @@ import {INTERACTIONS_TEXT_SEED} from './interactions-seed.js';
 import {ITEMS_TEXT_SEED} from './items-seed.js';
 // Shared defaults. Coverage is tracked in TEXTOS-COBERTURA.md.
 export const TEXT_SEED = Object.freeze({
+  ...OPENING_FALLBACK_TEXTS,
+  ...LAMP_CONE_TEXTS,
+  ...EXPANSION_K_TEXTS,
   ...EXPANSION_J_TEXTS,
   ...STUDIO_TEXTS,
   'ui.system.controls':'Controles del sistema',
