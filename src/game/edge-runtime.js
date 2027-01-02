@@ -1,7 +1,13 @@
 import {activeProjectId} from '../storage/projects.js';
 import {edgeTransition,inEdge} from './edge-links.js';
 
-// Decoded neighbours are bounded to the two exits and never installed early.
+export function neighbourSceneIds(cfg){
+ const edges=(cfg.edgeExits?.entries||[]).filter(e=>e.enabled).map(e=>e.sceneId);
+ const doors=(cfg.interactions?.targets||[]).filter(t=>t.enabled).flatMap(t=>t.rules.filter(r=>r.action?.type==='changeScene').map(r=>r.action.sceneId));
+ return [...new Set([...edges,...doors])].filter(id=>id!==cfg.id).slice(0,2);
+}
+// Up to two neighbours: street edges first, then ordinary doors. Prepared
+// closures retain decoded sources for atomic installation, never live sprites.
 export class EdgeRuntime{
  constructor(scene){this.scene=scene;this.cache=new Map();this.serial=0;}
  reset(){this.serial++;clearTimeout(this.timer);this.cfg=null;this.cache.clear();this.blocked=null;}
@@ -12,9 +18,9 @@ export class EdgeRuntime{
  }
  async warm(token,project){
   const valid=()=>token===this.serial&&project===activeProjectId()&&!this.scene.devMode;
-  try{const rows=(this.cfg.edgeExits?.entries||[]).filter(e=>e.enabled);if(!rows.length)return;const scenes=await this.scene.travel.sceneConfigs();
+  try{const ids=neighbourSceneIds(this.cfg);if(!ids.length)return;const scenes=await this.scene.travel.sceneConfigs();
    let budget=32*1024*1024;
-   for(const id of new Set(rows.map(e=>e.sceneId))){if(!valid())return;const cfg=scenes.find(c=>c.id===id);if(!cfg)continue;try{const install=await this.scene.assets.prepare(cfg,{retainSources:true,maxDecodedBytes:budget});if(valid()&&install){budget-=install.decodedBytes;this.cache.set(id,{stamp:JSON.stringify(cfg),install});}}catch{/* Crossing retries through the ordinary travel error path. */}}
+   for(const id of ids){if(!valid())return;const cfg=scenes.find(c=>c.id===id);if(!cfg)continue;try{const install=await this.scene.assets.prepare(cfg,{runtime:true,maxDecodedBytes:budget});if(valid()&&install){budget-=install.decodedBytes;this.cache.set(id,{stamp:JSON.stringify(cfg),install});}}catch{/* Crossing retries through the ordinary travel error path. */}}
   }catch{/* Prefetch is optional; it cannot interrupt play. */}
  }
  prepared(cfg){const row=this.cache.get(cfg.id);return row?.stamp===JSON.stringify(cfg)?row.install:null;}

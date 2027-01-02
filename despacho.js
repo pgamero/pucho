@@ -74,7 +74,7 @@ export class DespachoScene extends Phaser.Scene {
     this.keypad=new KeypadRuntime(this);this.events.once('shutdown',()=>this.keypad.destroy());
     this.sequence=new SequenceRuntime(this);this.events.once('shutdown',()=>this.sequence.destroy());
     try {
-      const install = await this.assets.prepare(this.cfg); install();
+      const install = await this.assets.prepare(this.cfg,{runtime:true}); install();
       this.renderer.rebuild(); this.setupHotspots();
     } catch (error) {
       startup.fail(error);

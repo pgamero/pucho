@@ -1,12 +1,12 @@
 import {bindText,bindTextAttribute,hasText} from '../text/catalog.js';
 import {transitionTextId} from './transition-model.js';
-import {verifiedResourceBytes} from '../project/resource-fetch.js';
+import {cachedResourceBytes} from '../project/resource-fetch.js';
 import {decodeResourceImage} from '../scene/assets.js';
 
 // Presentation has no authority over inventory, variables or scene installation.
 export class TransitionPresentation{
   constructor(scene){this.scene=scene;}
-  async start(row,cfg,{preview=false}={}){
+  async start(row,cfg,{preview=false,prepareInBackground=false}={}){
     this.stop();this.row=row;this.cfg=cfg;this.preview=preview;this.active=true;this.mediaFailed=false;this.phase='loading';this.skipped=false;this.paused=document.hidden;this.abort=new AbortController();this.urls=[];const signal=this.abort.signal,generation=this.generation;
     this.opener=document.activeElement;this.inert=[];for(const id of['phaser-container','scumm-ui','action-bar']){const el=document.getElementById(id);if(el){this.inert.push([el,el.inert]);el.inert=true;}}
     const root=document.createElement('section');root.id='scene-transition';root.className='scene-transition';root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');root.tabIndex=-1;bindTextAttribute(root,'aria-label','ui.transition.region');this.root=root;
@@ -25,13 +25,17 @@ export class TransitionPresentation{
     if(row.mode==='card'){
       this.message=document.createElement('p');this.message.className='transition-message';this.message.style.color=row.textColor||'#f4e8c6';this.message.setAttribute('aria-live','polite');const id=transitionTextId(cfg.id,row.id,'message');if(hasText(id))bindText(this.message,id);else this.message.textContent=row.message;content.append(this.message);
     }
+    this.ready=this.loadContent(row,cfg,generation,signal);if(!prepareInBackground)await this.ready;
+  }
+  async loadContent(row,cfg,generation,signal){
+    const content=this.content;
     try{
       if(row.mode==='sheet'){
-        this.asset=cfg.assets.find(a=>a.id===row.assetId);this.sheet=await decodeResourceImage(this.asset);if(!this.active||generation!==this.generation)return;
+        this.asset=cfg.assets.find(a=>a.id===row.assetId);const sheet=await decodeResourceImage(this.asset);if(!this.active||generation!==this.generation)return;this.sheet=sheet;
         const canvas=document.createElement('canvas');canvas.width=this.asset.frameWidth;canvas.height=this.asset.frameHeight;canvas.className='transition-sheet';canvas.style.objectFit=row.fit;bindTextAttribute(canvas,'aria-label','ui.transition.animation');canvas.setAttribute('role','img');this.canvas=canvas;content.append(canvas);
       }
       if(row.mode==='media'){
-        const media=cfg.media.find(m=>m.id===row.mediaId);let src=media.src;if(media.publication){const bytes=await verifiedResourceBytes(media,{signal});if(!this.active||generation!==this.generation)return;src=URL.createObjectURL(new Blob([bytes],{type:media.type}));this.urls.push(src);}
+        const media=cfg.media.find(m=>m.id===row.mediaId);let src=media.src;if(media.publication){const bytes=await cachedResourceBytes(media);if(!this.active||generation!==this.generation)return;src=URL.createObjectURL(new Blob([bytes],{type:media.type}));this.urls.push(src);}
         const element=media.type.startsWith('video/')?document.createElement('video'):new Image();element.className='transition-media';element.style.objectFit=row.fit;content.append(element);
         if(element instanceof HTMLVideoElement){this.video=element;element.playsInline=true;element.preload='auto';element.muted=!row.audio||!!this.scene.audio?.muted;element.loop=row.completion==='time';bindTextAttribute(element,'aria-label','ui.transition.video');element.addEventListener('pause',()=>{if(this.active&&generation===this.generation&&this.phase==='content'&&!this.paused&&!this.skipped&&!this.advance&&!element.ended&&!this.mediaFailed)this.play.hidden=false;},{signal});}
         else{element.alt='';this.image=element;}
@@ -63,7 +67,7 @@ export class TransitionPresentation{
   }
   async outgoing(){if(!this.active)return false;this.phase='out';return this.wait(this.row.out==='none'?0:this.row.outMs,p=>this.cover(p,this.row.out));}
   async middle(){
-    if(!this.active)return false;this.phase='content';this.cover(1);this.content.hidden=false;this.advance=false;
+    await this.ready;if(!this.active)return false;this.phase='content';this.cover(1);this.content.hidden=false;this.advance=false;
     this.next.hidden=!(this.row.completion==='continue'||this.mediaFailed);if(this.video&&!this.skipped&&!this.mediaFailed)void this.playVideo();
     let duration=this.row.durationMs;if(this.row.mode==='sheet'&&this.row.completion==='end')duration=(this.row.end-this.row.start+1)/this.row.fps*1000;
     const ok=await this.wait(duration,(_,elapsed)=>{if(!this.canvas)return;const {frameWidth:w,frameHeight:h}=this.asset,frame=this.row.start+Math.min(this.row.end-this.row.start,Math.floor(elapsed*this.row.fps/1000)%(this.row.end-this.row.start+1)),cols=this.sheet.width/w,ctx=this.canvas.getContext('2d');ctx.imageSmoothingEnabled=false;ctx.clearRect(0,0,w,h);ctx.drawImage(this.sheet,(frame%cols)*w,Math.floor(frame/cols)*h,w,h,0,0,w,h);},{content:true});
@@ -71,7 +75,7 @@ export class TransitionPresentation{
   }
   async incoming(){if(!this.active)return false;this.phase='in';return this.wait(this.row.in==='none'?0:this.row.inMs,p=>this.cover(1-p,this.row.in));}
   stop(){
-    const wasActive=this.active;this.generation=(this.generation||0)+1;this.active=false;this.abort?.abort();this.video?.pause();if(this.video){this.video.removeAttribute('src');this.video.load();}this.video=this.image=this.canvas=null;this.root?.remove();this.root=null;
+    const wasActive=this.active;this.generation=(this.generation||0)+1;this.active=false;this.abort?.abort();this.video?.pause();if(this.video){this.video.removeAttribute('src');this.video.load();}this.video=this.image=this.canvas=this.sheet=this.asset=this.ready=null;this.root?.remove();this.root=null;
     for(const[el,inert]of this.inert||[])el.inert=inert;this.inert=[];for(const url of this.urls||[])URL.revokeObjectURL(url);this.urls=[];
     // Let an outstanding wait settle on its next frame; cancelling that frame would strand its promise.
     if(wasActive&&this.opener?.isConnected&&!this.opener.closest('[hidden]')&&!this.scene.devMode)this.opener.focus?.({preventScroll:true});this.opener=null;

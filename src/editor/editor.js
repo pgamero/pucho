@@ -139,6 +139,7 @@ export class SceneEditor {
     $('scumm-ui').inert = this.scene.devMode;
     gameHoverClear(); this.scene.setupHotspots();this.entranceMarkers.update();
     this.render();
+    if(next&&this.sceneChangedInPlay){this.sceneChangedInPlay=false;void this.refreshScenes();}
     if (this.scene.devMode) $('dev-close').focus(); else (accessSession.snapshot().canDevelop?$('dev-toggle-btn'):$('account-open'))?.focus();
     requestAnimationFrame(() => this.scene.scale.refresh());
     if(!this.scene.devMode)this.scene.speech.resume();

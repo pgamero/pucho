@@ -37,6 +37,7 @@ export const TRAVEL_TEXTS={
   'dev.travel.count':'{count} conexiones',
   'dev.travel.loading':'Preparando {name}…',
   'ui.travel.loading':'Preparando {name}…',
+  'ui.travel.wait':'Preparando la escena',
   'dev.rules.outcome.loading':'Preparando el cambio de escena; todavía no se aplicaron costos.',
   'dev.rules.outcome.travelFailed':'No se pudo cambiar de escena; la partida se conserva.',
   'dev.texts.kind.entrance':'Entrada de escena',

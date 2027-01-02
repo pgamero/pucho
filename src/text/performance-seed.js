@@ -33,4 +33,6 @@ export const PERFORMANCE_TEXTS=Object.freeze({
  'dev.performance.longTasks':'Tareas largas del navegador: {count}',
  'dev.performance.unavailable':'No disponible',
  'dev.performance.textures':'Texturas cargadas: {count}',
+ 'dev.performance.travel':'Último cambio: {total} ms · recursos: {resources} ms · instalación: {install} ms',
+ 'dev.performance.noTravel':'Todavía no se midió un cambio de escena.',
 });

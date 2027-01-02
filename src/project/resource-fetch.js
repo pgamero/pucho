@@ -1,5 +1,6 @@
 import {normalizePublication,sha256} from './resource-source.js';
 import {textError} from '../text/catalog.js';
+import {AsyncResourceCache} from './async-resource-cache.js';
 
 // No arbitrary hosts, redirects, HTML error pages or unbounded response bodies.
 export async function fetchResourceBytes(path,{baseURL=globalThis.document?.baseURI,fetcher=globalThis.fetch,signal,maxBytes=26_000_000,cache='no-store',cacheBust,timeoutMs=20000}={}){
@@ -22,3 +23,11 @@ export async function verifiedResourceBytes(resource,options={}){
   if(data.length!==p.bytes||await sha256(data)!==p.sha256)throw textError('error.resources.integrity',{path:p.path});
   return data;
 }
+
+const runtimeBytes=new AsyncResourceCache(16*1024*1024,64);
+export function resourceCacheKey(resource){const p=normalizePublication(resource.publication);return new URL(p.path,globalThis.document?.baseURI||'http://localhost/').href+'|'+p.sha256+'|'+p.bytes+'|'+p.mime;}
+// Only immutable, hash-addressed media use this cache. Publication checks keep
+// verifiedResourceBytes and their explicit no-store/cache-busting behaviour.
+export function cachedResourceBytes(resource){return runtimeBytes.get(resourceCacheKey(resource),()=>verifiedResourceBytes(resource,{cache:'force-cache'}),data=>data.byteLength);}
+export function clearRuntimeResourceCache(){runtimeBytes.clear();}
+export function runtimeResourceCacheStats(){return runtimeBytes.snapshot();}

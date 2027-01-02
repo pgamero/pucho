@@ -11,4 +11,10 @@
 .transition-status {position:absolute;inset:15px 6% auto;color:#fff;background:#121c16e8;font:12px/1.5 system-ui,sans-serif;z-index:3;}
 .transition-status:empty {display:none;}
 .transition-preview-tag {position:absolute;top:8px;left:8px;padding:5px 8px;background:#203026dd;color:#e7d59e;font:10px system-ui,sans-serif;z-index:2;}
+.scene-travel-progress {position:absolute;right:12px;top:12px;width:36px;height:36px;display:grid;place-items:center;background:#111b17ed;border:1px solid #b5a36b;border-radius:8px;z-index:12002;pointer-events:none;}
+.scene-travel-progress[hidden] {display:none;}
+.travel-progress-ring {width:17px;height:17px;border:2px solid #e6d79e40;border-top-color:#e6d79e;border-radius:50%;animation:travel-progress-spin .8s linear infinite;}
+.travel-progress-label {position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
+@keyframes travel-progress-spin {to{transform:rotate(360deg);}}
+@media(prefers-reduced-motion:reduce){.travel-progress-ring{animation:none;border-right-color:#e6d79e;}}
 @media(pointer:coarse){.transition-controls button{min-height:44px;}}

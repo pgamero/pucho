@@ -1,7 +1,7 @@
 {
   "format": "pucho.pages",
   "version": 1,
-  "appVersion": "0.50.0",
+  "appVersion": "0.50.1",
   "files": [
     {
       "path": "assets/audio/door-knocks-v1.wav",
@@ -4237,7 +4237,7 @@
     },
     {
       "path": "despacho.js",
-      "bytes": 16933
+      "bytes": 16948
     },
     {
       "path": "documents.css",
@@ -4341,7 +4341,7 @@
     },
     {
       "path": "src/editor/editor.js",
-      "bytes": 63486
+      "bytes": 63583
     },
     {
       "path": "src/editor/entrance-markers.js",
@@ -4557,7 +4557,7 @@
     },
     {
       "path": "src/game/edge-runtime.js",
-      "bytes": 2315
+      "bytes": 2685
     },
     {
       "path": "src/game/editor-progress.js",
@@ -4669,7 +4669,7 @@
     },
     {
       "path": "src/game/scene-travel.js",
-      "bytes": 8331
+      "bytes": 9334
     },
     {
       "path": "src/game/sequence-model.js",
@@ -4713,11 +4713,15 @@
     },
     {
       "path": "src/game/transition-runtime.js",
-      "bytes": 10314
+      "bytes": 10580
     },
     {
       "path": "src/game/transitions.css",
-      "bytes": 1581
+      "bytes": 2314
+    },
+    {
+      "path": "src/game/travel-feedback.js",
+      "bytes": 827
     },
     {
       "path": "src/game/variables.js",
@@ -4737,7 +4741,11 @@
     },
     {
       "path": "src/performance/monitor.js",
-      "bytes": 10802
+      "bytes": 11148
+    },
+    {
+      "path": "src/project/async-resource-cache.js",
+      "bytes": 1779
     },
     {
       "path": "src/project/draft-model.js",
@@ -4781,7 +4789,7 @@
     },
     {
       "path": "src/project/resource-fetch.js",
-      "bytes": 2202
+      "bytes": 3026
     },
     {
       "path": "src/project/resource-package.js",
@@ -4833,7 +4841,7 @@
     },
     {
       "path": "src/scene/assets.js",
-      "bytes": 7403
+      "bytes": 8185
     },
     {
       "path": "src/scene/background-objects.js",
@@ -4978,6 +4986,10 @@
     {
       "path": "src/scene/renderer.js",
       "bytes": 10286
+    },
+    {
+      "path": "src/scene/scene-resource-usage.js",
+      "bytes": 742
     },
     {
       "path": "src/scene/sheet-states.js",
@@ -5237,7 +5249,7 @@
     },
     {
       "path": "src/text/performance-seed.js",
-      "bytes": 2242
+      "bytes": 2430
     },
     {
       "path": "src/text/player-progress-seed.js",
@@ -5289,7 +5301,7 @@
     },
     {
       "path": "src/text/travel-seed.js",
-      "bytes": 3481
+      "bytes": 3525
     },
     {
       "path": "src/text/variable-texts.js",
@@ -5348,5 +5360,5 @@
       "bytes": 1181917
     }
   ],
-  "contentBytes": 115407502
+  "contentBytes": 115415518
 }

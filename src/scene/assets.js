@@ -2,7 +2,9 @@ import {advertisingImageIds} from './advertising-model.js';
 import {isPicture,assertStillImage} from './picture-model.js';
 import {embeddedBytes} from '../project/resource-source.js';
 import {validateStateSheets} from './sheet-states.js';
-import {verifiedResourceBytes} from '../project/resource-fetch.js';
+import {cachedResourceBytes,resourceCacheKey} from '../project/resource-fetch.js';
+import {AsyncResourceCache,mapConcurrent} from '../project/async-resource-cache.js';
+import {sceneResourceUsage} from './scene-resource-usage.js';
 import {textError} from '../text/catalog.js';
 import { uid } from './model.js';
 
@@ -12,10 +14,16 @@ export async function decodeImage(src) {
   if (image.width > 4096 || image.height > 4096) throw textError("error.assets.la_imagen_supera_4096_4096_pixeles_reducila_antes_de_subirla");
   return image;
 }
-export async function decodeResourceImage(resource){
-  if(!resource.publication)return decodeImage(resource.src);
-  const bytes=await verifiedResourceBytes(resource),url=URL.createObjectURL(new Blob([bytes],{type:resource.publication.mime}));
-  try{return await decodeImage(url);}finally{URL.revokeObjectURL(url);}
+const decodedImages=new AsyncResourceCache(48*1024*1024,32);
+export function clearDecodedImageCache(){decodedImages.clear();}
+export function decodedImageCacheStats(){return decodedImages.snapshot();}
+export function decodeResourceImage(resource){
+  const key=resource.publication?resourceCacheKey(resource):resource.src;
+  return decodedImages.get(key,async()=>{
+    if(!resource.publication)return decodeImage(resource.src);
+    const bytes=await cachedResourceBytes(resource),url=URL.createObjectURL(new Blob([bytes],{type:resource.publication.mime}));
+    try{return await decodeImage(url);}finally{URL.revokeObjectURL(url);}
+  },image=>image.width*image.height*4);
 }
 export async function importImage(file, sheet = null) {
   if (!file || !['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) throw textError("error.assets.elegi_una_imagen_png_jpeg_o_webp");
@@ -58,37 +66,43 @@ export class AssetLibrary {
     this.scene.anims.remove(`asset-${id}`);for(let view=0;view<12;view++)this.scene.anims.remove(`asset-${id}-${view}`);
     for(const level of [32,64,96,128,192,256]){const key=`detail-${id}-${level}`;if(this.scene.textures.exists(key))this.scene.textures.remove(key);for(let view=0;view<12;view++)this.scene.anims.remove(`asset-${key}-${view}`);}
   }
-  async prepare(cfg,{retainSources=false,maxDecodedBytes=Infinity}={}) {
-    let decodedBytes=0;
-    for(const id of new Set(cfg.entities.filter(isPicture).flatMap(advertisingImageIds).filter(Boolean))){const a=cfg.assets.find(a=>a.id===id);assertStillImage(a.publication?await verifiedResourceBytes(a):embeddedBytes(a.src).data);}
-    const decoded = [],images=new Map();
-    for (const a of cfg.assets) {
-      const signature = JSON.stringify(a);
-      if (this.loaded.get(a.id) === signature){const image=this.scene.textures.get(a.id).getSourceImage();decodedBytes+=image.width*image.height*4;if(decodedBytes>maxDecodedBytes)return null;images.set(a.id,image);if(retainSources)decoded.push({a,image,signature});continue;}
-      const image = await decodeResourceImage(a);
-      decodedBytes+=image.width*image.height*4;if(decodedBytes>maxDecodedBytes)return null;
-      if (a.kind === 'sheet') validateSheet(a, image);
-      images.set(a.id,image);decoded.push({ a, image, signature });
+  capture(){
+    const rows=[...this.loaded].map(([id,signature])=>({a:JSON.parse(signature),signature,image:this.scene.textures.get(id).getSourceImage()}));
+    const media=new Map(this.mediaBytes);return()=>this.install(rows,media);
+  }
+  install(rows,mediaBytes){
+    this.mediaBytes=mediaBytes;
+    for(const id of this.scene.stateSheetAnimations?.keys()||[])this.removeStateAnimations(id);
+    const ids=new Set(rows.map(row=>row.a.id));
+    for(const[id]of this.loaded)if(!ids.has(id)){this.scene.textures.remove(id);this.removeAnimations(id);this.loaded.delete(id);}
+    for(const{a,image,signature}of rows){
+      if(this.loaded.get(a.id)===signature&&this.scene.textures.exists(a.id))continue;
+      if(this.scene.textures.exists(a.id))this.scene.textures.remove(a.id);this.removeAnimations(a.id);
+      if(a.kind==='sheet'){
+        this.scene.textures.addSpriteSheet(a.id,image,{frameWidth:a.frameWidth,frameHeight:a.frameHeight});
+        for(let view=0;view<(a.views||1);view++)this.scene.anims.create({key:`asset-${a.id}-${view}`,frames:this.scene.anims.generateFrameNumbers(a.id,{start:a.start+view*(a.end-a.start+1),end:a.end+view*(a.end-a.start+1)}),frameRate:a.fps,repeat:-1});
+      }else this.scene.textures.addImage(a.id,image);
+      this.loaded.set(a.id,signature);
     }
+  }
+  async prepare(cfg,{maxDecodedBytes=Infinity,runtime=false}={}) {
+    let decodedBytes=0,exceeded=false;
+    const usage=runtime?sceneResourceUsage(cfg):null,assets=cfg.assets.filter(a=>!usage||usage.assets.has(a.id));
+    const pictures=new Set(cfg.entities.filter(isPicture).flatMap(advertisingImageIds).filter(Boolean));
+    const rows=await mapConcurrent(assets,Number.isFinite(maxDecodedBytes)?2:4,async a=>{
+      if(exceeded)return null;
+      if(pictures.has(a.id))assertStillImage(a.publication?await cachedResourceBytes(a):embeddedBytes(a.src).data);
+      const signature = JSON.stringify(a);
+      const image=this.loaded.get(a.id)===signature?this.scene.textures.get(a.id).getSourceImage():await decodeResourceImage(a);
+      decodedBytes+=image.width*image.height*4;if(decodedBytes>maxDecodedBytes){exceeded=true;return null;}
+      if (a.kind === 'sheet') validateSheet(a, image);
+      return{a,image,signature};
+    });
+    if(exceeded)return null;
+    const images=new Map(rows.map(row=>[row.a.id,row.image]));
     validateStateSheets(cfg,images);
-    const mediaBytes=new Map();for(const media of cfg.media)if(media.publication){decodedBytes+=media.publication.bytes;if(decodedBytes>maxDecodedBytes)return null;mediaBytes.set(media.id,await verifiedResourceBytes(media));}
-    const install=() => {
-      this.mediaBytes=mediaBytes;
-      // Config application rebuilds sprites; ranges edited out must not leave
-      // unbounded animation keys behind while an author tries variants.
-      for(const id of this.scene.stateSheetAnimations?.keys()||[])this.removeStateAnimations(id);
-      for (const [id] of this.loaded) {
-        if (!cfg.assets.some(a => a.id === id)) { this.scene.textures.remove(id); this.removeAnimations(id); this.loaded.delete(id); }
-      }
-      for (const { a, image, signature } of decoded) {
-        if (this.scene.textures.exists(a.id)) this.scene.textures.remove(a.id);
-        this.removeAnimations(a.id);
-        if (a.kind === 'sheet') {
-          this.scene.textures.addSpriteSheet(a.id, image, { frameWidth: a.frameWidth, frameHeight: a.frameHeight });
-          for(let view=0;view<(a.views||1);view++)this.scene.anims.create({ key: `asset-${a.id}-${view}`, frames: this.scene.anims.generateFrameNumbers(a.id, { start: a.start+view*(a.end-a.start+1), end: a.end+view*(a.end-a.start+1) }), frameRate: a.fps, repeat: -1 });
-        } else this.scene.textures.addImage(a.id, image);
-        this.loaded.set(a.id, signature);
-      }
-    };install.decodedBytes=decodedBytes;return install;
+    const media=cfg.media.filter(m=>m.publication&&(!usage||usage.media.has(m.id)));decodedBytes+=media.reduce((n,m)=>n+m.publication.bytes,0);if(decodedBytes>maxDecodedBytes)return null;
+    const mediaBytes=new Map(await mapConcurrent(media,4,async m=>[m.id,await cachedResourceBytes(m)]));
+    const install=()=>this.install(rows,mediaBytes);install.decodedBytes=decodedBytes;return install;
   }
 }
