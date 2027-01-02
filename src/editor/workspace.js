@@ -4,6 +4,7 @@ import {storageScope} from '../storage/database.js';
 import {EditorCopyReview} from './copy-review.js';
 import {orderedEntities} from '../scene/render-order.js';
 import {StackTools} from './stack-tools.js';
+import {APP_VERSION} from '../version.js';
 
 const $=id=>document.getElementById(id);
 const titles={inspector:'dev.workspace.elements',environment:'dev.workspace.environment',library:'dev.workspace.add',scenes:'dev.workspace.scenes'};
@@ -24,6 +25,7 @@ const node=(tag,cls)=>Object.assign(document.createElement(tag),{className:cls||
 // Reuses the original controls and their guards. This module owns presentation only.
 export class EditorWorkspace{
   constructor(editor){
+    this.version=bindText(node('small','dev-build-version'),'dev.workspace.version',{version:APP_VERSION});this.version.id='dev-build-version';bindTextAttribute(this.version,'aria-label','dev.workspace.versionLabel',{version:APP_VERSION});document.querySelector('.dev-header strong').after(this.version);
     this.editor=editor;this.view='inspector';this.tab='properties';this.lastSelection=editor.selected;this.lastScene=editor.scene.cfg.id;
     this.abort=new AbortController();this.copyReview=new EditorCopyReview(editor);
     const performanceButton=bindText(node('button'),'dev.performance.open');performanceButton.id='performance-open';performanceButton.type='button';performanceButton.onclick=()=>editor.scene.game.performanceMonitor?.open();document.querySelector('.project-popover').append(performanceButton);

@@ -1,3 +1,4 @@
+import {waitForStudioPublication} from './studio-publication.js';
 import {RESOURCE_PUBLISHER} from '../../config/resource-publisher.js';
 import {accessSession} from '../access/session.js';
 import {activeProjectId} from '../storage/projects.js';
@@ -5,12 +6,10 @@ import {storageScope} from '../storage/database.js';
 import {studioRecords,putStudioRecord,bindStudioResources} from '../storage/studio.js';
 import {normalizeLibraryEntry,registerLibraryTexts,libraryTextId,libraryLabel,instantiateLibraryResource} from './studio-model.js';
 import {embeddedBytes,normalizePublication,sha256} from './resource-source.js';
-import {verifiedResourceBytes} from './resource-fetch.js';
 import {textError,text} from '../text/catalog.js';
 import {ref} from '../text/bindings.js';
 import {gameState,renderInventory} from '../../state.js';
 import {restoreInventory} from '../game/items.js';
-const pause=(ms,signal)=>new Promise((resolve,reject)=>{const stop=()=>{clearTimeout(timer);reject(textError('error.studio.context'));};const timer=setTimeout(()=>{signal?.removeEventListener('abort',stop);resolve();},ms);signal?.addEventListener('abort',stop,{once:true});});
 export class StudioService{
   constructor(editor,{access=accessSession,config=RESOURCE_PUBLISHER,fetcher=fetch}={}){this.editor=editor;this.access=access;this.config=config;this.fetcher=(...args)=>fetcher(...args);this.rows=[];this.jobs=[];this.listeners=new Set();this.epoch=0;this.last='dev.studio.local';this.offAccess=access.subscribe(()=>void this.bind().catch(e=>this.report(e.textId||'error.studio.network')));this.timer=setInterval(()=>void this.pulse(),800);this.onOnline=()=>void this.retry();window.addEventListener('online',this.onOnline);}
   context(){const a=this.access.snapshot();if(!a.canDevelop)throw textError('error.studio.permission');return {epoch:this.epoch,project:activeProjectId(),scope:storageScope(),uid:a.user?.uid||'local',mode:a.mode,adapter:this.access.adapter};}
@@ -54,8 +53,9 @@ export class StudioService{
     if(!response.ok)throw textError(response.status===401||response.status===403?'error.studio.permission':response.status===503?'error.studio.setup':response.status===429?'error.studio.network':'error.studio.publisher');
     const result=await response.json(),publication=normalizePublication(result.publication,undefined,25_500_000);if(publication.sha256!==hash||publication.bytes!==data.length||publication.mime!==mime)throw textError('error.studio.file');
     job.publication=publication;job.status='deploying';await putStudioRecord(job);this.report('dev.studio.deploying',{name:job.row.label});
-    const resource={...job.row.resource,src:publication.path,publication};let ready=false;for(let attempt=0;attempt<45;attempt++){this.guard(ctx);try{await verifiedResourceBytes(resource,{signal,baseURL:this.config.siteURL||document.baseURI,cache:'reload'});ready=true;break;}catch(error){if(signal.aborted)throw textError('error.studio.context');if(attempt===44)throw textError('error.studio.timeout');await pause(attempt<5?1500:4000,signal);}}
-    if(!ready)throw textError('error.studio.timeout');this.guard(ctx);const row=normalizeLibraryEntry({...job.row,status:'ready',resource:{...job.row.resource,src:publication.path,publication}});await this.saveRow(row,ctx);job.row=row;job.status='ready';job.errorId=null;job.retryAt=null;job.attempts=0;await putStudioRecord(job);this.needsBinding=true;this.report('dev.studio.available',{name:row.label});this.refresh();
+    const resource={...job.row.resource,src:publication.path,publication};
+    await waitForStudioPublication(resource,{...this.publicationOptions,signal,baseURL:this.config.siteURL||document.baseURI,commit:typeof result.commit==='string'?result.commit:'',fetcher:this.siteFetcher||globalThis.fetch,onProgress:()=>this.guard(ctx)});
+    this.guard(ctx);const row=normalizeLibraryEntry({...job.row,status:'ready',resource:{...job.row.resource,src:publication.path,publication}});await this.saveRow(row,ctx);job.row=row;job.status='ready';job.errorId=null;job.retryAt=null;job.attempts=0;await putStudioRecord(job);this.needsBinding=true;this.report('dev.studio.available',{name:row.label});this.refresh();
   }
   async retry(){try{await this.bind();const ctx=this.context();for(const j of this.jobs.filter(j=>j.status!=='ready')){j.errorId=null;j.status='pending';await putStudioRecord(j);}this.guard(ctx);await this.drain();}catch(error){this.report(error.textId||'error.studio.network');}}
   async ensurePublished(){await this.bind();if(this.context().mode==='local')return;await this.drain();if(this.jobs.some(j=>j.status!=='ready'))throw textError(this.jobs.find(j=>j.errorId)?.errorId||'error.studio.pending');await this.flush(true);}

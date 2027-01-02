@@ -2,12 +2,13 @@ import {normalizePublication,sha256} from './resource-source.js';
 import {textError} from '../text/catalog.js';
 
 // No arbitrary hosts, redirects, HTML error pages or unbounded response bodies.
-export async function fetchResourceBytes(path,{baseURL=globalThis.document?.baseURI,fetcher=globalThis.fetch,signal,maxBytes=26_000_000}={}){
+export async function fetchResourceBytes(path,{baseURL=globalThis.document?.baseURI,fetcher=globalThis.fetch,signal,maxBytes=26_000_000,cache='no-store',cacheBust,timeoutMs=20000}={}){
   const base=new URL('./',baseURL),url=new URL(path,base);
   if(url.origin!==base.origin||!url.pathname.startsWith(base.pathname+'assets/imported/')||!['http:','https:'].includes(url.protocol))throw textError('error.resources.source');
-  const controller=new AbortController(),cancel=()=>controller.abort(),timer=setTimeout(cancel,20000);signal?.addEventListener('abort',cancel,{once:true});if(signal?.aborted)cancel();
+  if(cacheBust!==undefined)url.searchParams.set('pucho_verify',String(cacheBust).slice(0,100));
+  const controller=new AbortController(),cancel=()=>controller.abort(),timer=setTimeout(cancel,Math.max(1,Math.min(20000,timeoutMs)));signal?.addEventListener('abort',cancel,{once:true});if(signal?.aborted)cancel();
   try{
-    const response=await fetcher(url.href,{cache:'no-store',credentials:'omit',redirect:'error',signal:controller.signal});
+    const response=await fetcher(url.href,{cache,credentials:'omit',redirect:'error',signal:controller.signal});
     if(!response.ok||Number(response.headers.get('content-length'))>maxBytes){await response.body?.cancel();throw textError('error.resources.unavailable',{path});}
     const reader=response.body?.getReader();if(!reader)throw textError('error.resources.unavailable',{path});
     const chunks=[];let size=0;

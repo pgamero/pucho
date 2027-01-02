@@ -1,5 +1,7 @@
 // Editor navigation labels are independent of tool IDs and authoring data.
 export const WORKSPACE_TEXTS=Object.freeze({
+  'dev.workspace.version':'v{version}',
+  'dev.workspace.versionLabel':'Versión del juego: {version}',
   'dev.workspace.title':'Explorador del proyecto',
   'dev.workspace.scene':'Escena actual',
   'dev.workspace.project':'Proyecto',

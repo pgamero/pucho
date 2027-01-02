@@ -1,5 +1,7 @@
 export const STREET_LINK_TEXTS={
  'dev.save.preparing':'Preparando recursos del borrador…',
+ 'dev.save.uploading':'Subiendo {name}… · {seconds} s',
+ 'dev.save.publishing':'Esperando publicación de {name} en Pages… · {seconds} s',
  'dev.save.saving':'Guardando borrador compartido…',
  'dev.save.saved':'Borrador guardado · revisión {revision}',
  'dev.edges.open':'Salidas por los bordes',

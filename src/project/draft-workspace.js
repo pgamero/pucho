@@ -72,7 +72,8 @@ export class DraftWorkspace{
   async save(options={}){
     if(this.saving||this.busy)throw textError('error.drafts.busy');
     this.saving=true;this.saveFeedback={status:'preparing'};this.publish();
-    try{await this.scene.editor.studio?.ensurePublished();this.saveFeedback={status:'saving'};await this.run(async()=>{
+    const studio=this.scene.editor.studio,started=Date.now(),progress=()=>{if(!this.saving||this.busy)return;const job=studio?.jobs?.find(j=>['uploading','deploying'].includes(j.status));this.saveFeedback=job?{status:job.status==='uploading'?'uploading':'publishing',name:job.row.label,seconds:Math.floor((Date.now()-started)/1000)}:{status:'preparing'};this.publish();},off=studio?.subscribe?.(progress),clock=setInterval(progress,1000);
+    try{await studio?.ensurePublished();clearInterval(clock);off?.();this.saveFeedback={status:'saving'};await this.run(async()=>{
     if(!this.active)throw textError('error.drafts.missing');const ctx=this.context(),local=await this.localSnapshot(),hashes=await draftHashes(local);this.guard(ctx);
     const selected=options.sceneIds?new Set(options.sceneIds):null;
     const scenes=Object.fromEntries(local.scenes.filter(s=>(!selected||selected.has(s.id))&&hashes.scenes[s.id]!==this.bases.sceneHashes[s.id]).map(s=>[s.id,s]));const catalog=options.catalog!==false&&hashes.catalog!==this.bases.catalogHash?catalogOf(local):null;
@@ -88,7 +89,7 @@ export class DraftWorkspace{
     await this.mergeIncoming(result,ctx,false,true);
     });this.saveFeedback={status:'saved'};
     }catch(error){this.saveFeedback={status:'error',errorId:errorOf(error).textId};throw error;
-    }finally{this.saving=false;this.publish(this.state.status,this.state.errorId);}
+    }finally{clearInterval(clock);off?.();this.saving=false;this.publish(this.state.status,this.state.errorId);}
   }
   async receive(force=false){return this.run(async()=>{if(!this.active)throw textError('error.drafts.missing');const ctx=this.context(),incoming=await ctx.adapter.drafts.read(this.active.id);this.guard(ctx);await this.mergeIncoming(incoming,ctx,force);});}
   async keepLocalScene(){return this.run(async()=>{

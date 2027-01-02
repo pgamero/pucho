@@ -1,7 +1,7 @@
 {
   "format": "pucho.pages",
   "version": 1,
-  "appVersion": "0.49.0",
+  "appVersion": "0.49.2",
   "files": [
     {
       "path": "assets/audio/door-knocks-v1.wav",
@@ -80,8 +80,16 @@
       "bytes": 723051
     },
     {
+      "path": "assets/imported/ec7aca6d11e8a85f56f37b71d0294bb2fa437ba3942a5662ddfbfb8d99ca3f4e.png",
+      "bytes": 1592890
+    },
+    {
       "path": "assets/imported/f572feb5e855e90889f19d17cd1cda0bd8393acdedd19bfbf86a8188120b080a.jpg",
       "bytes": 573177
+    },
+    {
+      "path": "assets/imported/manifests/130d0f8a7525c1293f14f07bd3b874d5dc86ddebc43ee96718aadd4d5edd556f.json",
+      "bytes": 390
     },
     {
       "path": "assets/imported/manifests/358ece1b5636672f3ddf04c3543198d0a7e8d6a145e099c5d8cb1c84948177e5.json",
@@ -125,7 +133,7 @@
     },
     {
       "path": "assets/imported/studio-index.json",
-      "bytes": 2482
+      "bytes": 2829
     },
     {
       "path": "assets/paper/envelope-back-v1.png",
@@ -4129,7 +4137,7 @@
     },
     {
       "path": "src/editor/draft-tools.js",
-      "bytes": 9963
+      "bytes": 10041
     },
     {
       "path": "src/editor/edge-tools.js",
@@ -4269,7 +4277,7 @@
     },
     {
       "path": "src/editor/workspace.js",
-      "bytes": 20245
+      "bytes": 20595
     },
     {
       "path": "src/game/audio-model.js",
@@ -4545,7 +4553,7 @@
     },
     {
       "path": "src/project/draft-workspace.js",
-      "bytes": 18089
+      "bytes": 18569
     },
     {
       "path": "src/project/ids.js",
@@ -4577,7 +4585,7 @@
     },
     {
       "path": "src/project/resource-fetch.js",
-      "bytes": 2041
+      "bytes": 2202
     },
     {
       "path": "src/project/resource-package.js",
@@ -4600,8 +4608,12 @@
       "bytes": 3810
     },
     {
+      "path": "src/project/studio-publication.js",
+      "bytes": 2309
+    },
+    {
       "path": "src/project/studio-service.js",
-      "bytes": 13985
+      "bytes": 13633
     },
     {
       "path": "src/project/studio-transport.js",
@@ -5045,7 +5057,7 @@
     },
     {
       "path": "src/text/street-links-seed.js",
-      "bytes": 2498
+      "bytes": 2643
     },
     {
       "path": "src/text/studio-seed.js",
@@ -5081,7 +5093,11 @@
     },
     {
       "path": "src/text/workspace-seed.js",
-      "bytes": 3949
+      "bytes": 4053
+    },
+    {
+      "path": "src/version.js",
+      "bytes": 83
     },
     {
       "path": "state.js",
@@ -5089,7 +5105,7 @@
     },
     {
       "path": "styles.css",
-      "bytes": 72647
+      "bytes": 72798
     },
     {
       "path": "vendor/PHASER-LICENSE.txt",
@@ -5120,5 +5136,5 @@
       "bytes": 1181917
     }
   ],
-  "contentBytes": 103269990
+  "contentBytes": 104867126
 }

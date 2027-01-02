@@ -48,9 +48,9 @@ export class DraftTools{
     this.dialog.toggleAttribute('aria-busy',!!this.busy||state.busy);
   }
   renderStatus(node,state){
-    const feedback=state.saveFeedback,working=['saving','preparing'].includes(feedback?.status),failed=feedback?.status==='error';
+    const feedback=state.saveFeedback,working=['saving','preparing','uploading','publishing'].includes(feedback?.status),failed=feedback?.status==='error';
     const id=working?`dev.save.${feedback.status}`:state.errorId|| (failed?feedback.errorId:state.status==='conflict'?'dev.drafts.conflict':feedback?.status==='saved'&&state.status==='live'?'dev.save.saved':state.active?`dev.drafts.${state.status}`:'dev.drafts.local');
-    bindText(node,id,{revision:state.revision});node.classList.add('draft-save-feedback');node.classList.toggle('is-saving',working);node.classList.toggle('error',failed||!!state.errorId);node.setAttribute('aria-busy',String(working));
+    bindText(node,id,{revision:state.revision,name:feedback?.name||'',seconds:feedback?.seconds||0});node.classList.add('draft-save-feedback');node.classList.toggle('is-saving',working);node.classList.toggle('error',failed||!!state.errorId);node.setAttribute('aria-busy',String(working));
   }
   close(){this.dialog?.close();}
   destroy(){this.close();}
