@@ -1,7 +1,7 @@
 {
   "format": "pucho.pages",
   "version": 1,
-  "appVersion": "0.50.1",
+  "appVersion": "0.50.2",
   "files": [
     {
       "path": "assets/audio/door-knocks-v1.wav",
@@ -4669,7 +4669,7 @@
     },
     {
       "path": "src/game/scene-travel.js",
-      "bytes": 9334
+      "bytes": 9751
     },
     {
       "path": "src/game/sequence-model.js",
@@ -4789,7 +4789,7 @@
     },
     {
       "path": "src/project/resource-fetch.js",
-      "bytes": 3026
+      "bytes": 3693
     },
     {
       "path": "src/project/resource-package.js",
@@ -5360,5 +5360,5 @@
       "bytes": 1181917
     }
   ],
-  "contentBytes": 115415518
+  "contentBytes": 115416602
 }

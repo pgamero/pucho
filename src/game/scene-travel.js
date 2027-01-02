@@ -85,7 +85,7 @@ export class SceneTravel {
         editor.dirty=oldEditor.dirty;editor.selected=oldEditor.selected;editor.history.past=oldEditor.past;editor.history.future=oldEditor.future;editor.projectTools.checkpoint=checkpoint;editor.sceneChangedInPlay=true;clearItemSelection();renderInventory(()=>s);throw error;
       }finally{this.installing=false;}
       if(transition&&this.pending?.token===token)await measure('presentationMs',()=>this.presentation.incoming());timing.success=true;return true;
-    }catch(error){if(this.pending?.token===token&&this.serial===token&&activeProjectId()===projectId&&!s.devMode){if(trace)trace.outcome='travelFailed';s.interactionRuntime.lastTrace=trace;s.sayRef(error.textId||'error.travel.failed',error.parameters||{});}return false;}
+    }catch(error){if(this.pending?.token===token&&this.serial===token&&activeProjectId()===projectId&&!s.devMode){if(trace)trace.outcome='travelFailed';s.interactionRuntime.lastTrace=trace;this.lastFailure={errorId:error.textId||'error.travel.failed',parameters:{...error.parameters}};timing.failureId=this.lastFailure.errorId;if(Number.isInteger(error.parameters?.status))timing.failureStatus=error.parameters.status;if(error.parameters?.reason)timing.failureReason=error.parameters.reason;const technical=/^error\.(resources|assets)\./.test(error.textId||'');s.sayRef(technical?'error.travel.failed':error.textId||'error.travel.failed',technical?{}:error.parameters||{});}return false;}
     finally{timing.totalMs=performance.now()-started;if(this.serial===token)this.lastTiming=timing;if(this.pending?.token===token){this.feedback.stop();this.presentation.stop();this.pending=null;s.isBusy=false;}}
   }
   destroy(){this.cancel();this.working.clear();}
