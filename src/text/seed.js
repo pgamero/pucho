@@ -1,3 +1,4 @@
+import {ADVERTISING_TEXTS} from './advertising-seed.js';
 import {STREET_LINK_TEXTS} from './street-links-seed.js';
 import {CLEANUP_TEXTS} from './cleanup-seed.js';
 import {OPENING_FALLBACK_TEXTS} from './opening-fallback-seed.js';
@@ -245,4 +246,5 @@ export const TEXT_SEED = Object.freeze({
   ...PERFORMANCE_TEXTS,
   ...CLEANUP_TEXTS,
   ...STREET_LINK_TEXTS,
+  ...ADVERTISING_TEXTS,
 });

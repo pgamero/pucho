@@ -373,6 +373,13 @@ body.booting #game-layout { visibility:hidden; pointer-events:none; }
 .startup-failed .startup-spinner { display:none; }
 .draft-save-feedback.is-saving::before { content:''; display:inline-block; vertical-align:-2px; width:12px; height:12px; margin-right:8px; border:2px solid #536357; border-top-color:#e6c773; border-radius:50%; animation:startup-spin .8s linear infinite; }
 .dev-build-version { margin-inline-start:6px; font-size:11px; color:var(--gold); opacity:.8; white-space:nowrap; font-variant-numeric:tabular-nums; }
+.ad-slide-card { border:1px solid #445147; border-radius:5px; padding:10px; display:grid; grid-template-columns:48px minmax(0,1fr); gap:8px; }
+.ad-slide-card strong { grid-column:1/-1; }
+.ad-slide-preview { grid-row:2/4; align-self:center; image-rendering:pixelated; }
+.ad-slide-actions { display:flex; gap:6px; grid-column:1/-1; }
+.ad-slide-actions button { min-width:44px; min-height:34px; }
+.ad-slide-actions svg { width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:2; }
+@media(pointer:coarse) { .ad-slide-actions button { min-height:44px; } }
 @media(prefers-reduced-motion:reduce) { .draft-save-feedback.is-saving::before { animation:none; border-style:dotted; } }
 @keyframes startup-spin { to { transform:rotate(360deg); } }
 @media(prefers-reduced-motion:reduce) { .startup-spinner { animation:none; border-style:dotted; } }

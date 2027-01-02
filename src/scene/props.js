@@ -1,3 +1,4 @@
+import {EXPANSION_M_PROPS} from './expansion-m-props.js';
 import {EXPANSION_L_PROPS} from './expansion-l-props.js';
 import {EXPANSION_K_PROPS} from './expansion-k-props.js';
 import {EXPANSION_J_PROPS} from './expansion-j-props.js';
@@ -11,6 +12,7 @@ import { builtinSource, propSource, propArtSource, apertureSource } from '../pro
 import {PAPER_GEOMETRY} from './paper-geometry.js';
 // Turntables contain twelve independently drawn azimuths, not 2D transforms.
 export const PROPS = {
+  ...EXPANSION_M_PROPS,
   ...EXPANSION_L_PROPS,
   ...EXPANSION_K_PROPS,
   ...EXPANSION_J_PROPS,

@@ -1,3 +1,4 @@
+import {isAdCarousel,normalizeAdvertising} from './advertising-model.js';
 import {normalizeEdgeExits} from '../game/edge-links.js';
 import {videoLink} from './video-link.js';
 import {entityDepth,normalizeZOrder} from './render-order.js';
@@ -155,6 +156,7 @@ export function normalizeScene(input) {
   for(const key of ['entities','hotspots'])for(let i=0;i<cfg[key].length;i++){const states=normalizeObjectStates(input[key]?.[i]?.states,cfg[key][i],cfg);if(states)cfg[key][i].states=states;}
   for(let i=0;i<cfg.entities.length;i++){const activation=normalizeLightActivation(input.entities[i].activation,cfg.entities[i],cfg);if(activation)cfg.entities[i].activation=activation;}
   for(let i=0;i<cfg.entities.length;i++)if(isPicture(cfg.entities[i])){const inputEntity=input.entities[i],e=cfg.entities[i];if(inputEntity.pictureAssetId!==undefined){if(!identifier(inputEntity.pictureAssetId))throw textError('error.picture.reference');e.pictureAssetId=inputEntity.pictureAssetId;}if(inputEntity.mediaFit!==undefined)e.mediaFit=choice(inputEntity.mediaFit,['contain','cover','stretch'],'cover');for(const key of ['displayWidth','displayHeight'])if(inputEntity[key]!==undefined)e[key]=num(inputEntity[key],100,8,1000);}
+  for(let i=0;i<cfg.entities.length;i++){if(isAdCarousel(cfg.entities[i]))cfg.entities[i].advertising=normalizeAdvertising(input.entities[i].advertising,cfg);else if(input.entities[i].advertising!==undefined)throw textError('error.ad.configuration');}
   validatePictureReferences(cfg);
   if(input.audio!==undefined)cfg.audio=normalizeAudio(input.audio,cfg);
   cfg.entrances=normalizeEntrances(input.entrances);

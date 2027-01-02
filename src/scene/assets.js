@@ -1,3 +1,4 @@
+import {advertisingImageIds} from './advertising-model.js';
 import {isPicture,assertStillImage} from './picture-model.js';
 import {embeddedBytes} from '../project/resource-source.js';
 import {validateStateSheets} from './sheet-states.js';
@@ -59,7 +60,7 @@ export class AssetLibrary {
   }
   async prepare(cfg,{retainSources=false,maxDecodedBytes=Infinity}={}) {
     let decodedBytes=0;
-    for(const id of new Set(cfg.entities.filter(isPicture).map(e=>e.pictureAssetId).filter(Boolean))){const a=cfg.assets.find(a=>a.id===id);assertStillImage(a.publication?await verifiedResourceBytes(a):embeddedBytes(a.src).data);}
+    for(const id of new Set(cfg.entities.filter(isPicture).flatMap(advertisingImageIds).filter(Boolean))){const a=cfg.assets.find(a=>a.id===id);assertStillImage(a.publication?await verifiedResourceBytes(a):embeddedBytes(a.src).data);}
     const decoded = [],images=new Map();
     for (const a of cfg.assets) {
       const signature = JSON.stringify(a);

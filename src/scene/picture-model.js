@@ -1,6 +1,7 @@
+import {AD_IDS,advertisingImageIds} from './advertising-model.js';
 import {embeddedBytes} from '../project/resource-source.js';
 import {textError} from '../text/catalog.js';
-export const PICTURE_IDS=['picture_small','picture_large','picture_landscape','picture_portrait'];
+export const PICTURE_IDS=['picture_small','picture_large','picture_landscape','picture_portrait',...AD_IDS];
 export const isPicture=e=>e?.kind==='prop'&&PICTURE_IDS.includes(e.propId);
 export function assertStillImage(bytes){
   const ascii=(start,n)=>String.fromCharCode(...bytes.subarray(start,start+n));
@@ -12,5 +13,5 @@ export function assertStillImage(bytes){
   return true;
 }
 export function validatePictureReferences(cfg){
-  for(const e of cfg.entities.filter(isPicture))if(e.pictureAssetId){const a=cfg.assets.find(a=>a.id===e.pictureAssetId&&a.kind==='image');if(!a)throw textError('error.picture.reference');if(a.src.startsWith('data:'))assertStillImage(embeddedBytes(a.src).data);}
+  for(const e of cfg.entities.filter(isPicture))for(const id of advertisingImageIds(e)){const a=cfg.assets.find(a=>a.id===id&&a.kind==='image');if(!a)throw textError('error.picture.reference');if(a.src.startsWith('data:'))assertStillImage(embeddedBytes(a.src).data);}
 }

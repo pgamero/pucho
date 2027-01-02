@@ -36,6 +36,13 @@ export function screenCorners(points) {
   return [intersection(left,top),intersection(right,top),intersection(right,bottom),intersection(left,bottom)];
 }
 
+// Optional for new technical masks: ignore disconnected magenta edge specks.
+export function largestScreenRegion(points,width,height){
+ const remaining=new Set(points.map(p=>p.y*width+p.x));let largest=[];
+ while(remaining.size){const start=remaining.values().next().value,queue=[start];remaining.delete(start);for(let i=0;i<queue.length;i++){const n=queue[i],x=n%width,y=Math.floor(n/width);for(const next of[x? n-1:-1,x+1<width?n+1:-1,y?n-width:-1,y+1<height?n+width:-1])if(remaining.delete(next))queue.push(next);}if(queue.length>largest.length)largest=queue;}
+ return largest.map(n=>({x:n%width,y:Math.floor(n/width)}));
+}
+
 export function bakeProp(scene,id,meta,resolution=128) {
   if(meta.tabletopCloth)return bakeTablecloth(scene,id,meta,resolution,scanGrid(scene.textures.get('prop-source-table_small').getSourceImage()));
   if(meta.native?.type==='mechanism')return bakeMechanism(scene,id,meta,resolution);
@@ -55,11 +62,12 @@ export function bakeProp(scene,id,meta,resolution=128) {
   for(let phase=0;phase<phases;phase++)for(let view=0;view<12;view++){
     const f=raw.frames[view],w=Math.max(1,Math.round(f.w*factor)),h=Math.max(1,Math.round(f.h*factor)),index=phase*12+view,x=index%cols*cell+Math.floor((cell-w)/2),y=Math.floor(index/cols)*cell+cell-h;
     const master=document.createElement('canvas');master.width=w;master.height=h;const m=master.getContext('2d',{willReadFrequently:true});m.imageSmoothingEnabled=false;m.drawImage(animation?animation.views[view].frames[phase]:image,f.x,f.y,f.w,f.h,0,0,w,h);
-    const pixels=m.getImageData(0,0,w,h),screen=[],mask=aperture?.getContext('2d').createImageData(w,h);
+    const pixels=m.getImageData(0,0,w,h),mask=aperture?.getContext('2d').createImageData(w,h);let screen=[];
     for(let p=0;p<pixels.data.length;p+=4){const d=pixels.data;if(meta.screen&&d[p+3]>128&&d[p]>d[p+1]*1.8&&d[p+2]>d[p+1]*1.8&&d[p]>70&&d[p+2]>70){screen.push({x:p/4%w,y:Math.floor(p/4/w)});mask.data[p]=mask.data[p+1]=mask.data[p+2]=mask.data[p+3]=255;d[p]=10;d[p+1]=14;d[p+2]=13;}d[p+3]=d[p+3]>160?255:0;}
+    if(meta.screenMaskLargest&&screen.length){screen=largestScreenRegion(screen,w,h);mask.data.fill(0);for(const p of screen){const at=(p.y*w+p.x)*4;mask.data[at]=mask.data[at+1]=mask.data[at+2]=mask.data[at+3]=255;}}
     ctx.putImageData(pixels,x,y);texture.add(index,0,x,y,w,h);frames.push({x,y,w,h});
     if(aperture){aperture.getContext('2d').putImageData(mask,x,y);aperture.add(view,0,x,y,w,h);}
-    if(!phase)screenQuads.push(screen.length>=8?screenCorners(screen):null);
+    if(!phase)screenQuads.push(!meta.screenHiddenViews?.includes(view)&&screen.length>=8?screenCorners(screen):null);
   }
   const packed=ctx.getImageData(0,0,texture.width,texture.height),paletteColors=quantizePalette(packed,meta.paletteLimit||128);ctx.putImageData(packed,0,0);texture.refresh();aperture?.refresh();
   return {frames,maxHeight:raw.maxHeight*factor,screenQuads,worldFrames,phases,resolution,paletteColors,animationSource:animated?'complete-painted-sheet':null};
