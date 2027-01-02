@@ -18,6 +18,7 @@ import {documentFields} from '../game/document-fields.js';
 import {textError} from '../text/catalog.js';
 import {buildWalkGrid} from '../scene/model.js';
 import {planNpcExit} from '../game/npc-exit.js';
+import {removableDecorations} from './decoration-contract.js';
 
 export const CONTENT_ENGINE=22,MAX_RELEASE_BYTES=6*1024*1024;
 export const supportedContentEngine=engine=>[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22].includes(engine);
@@ -52,19 +53,20 @@ export async function decodeRelease(projectId,releaseId,manifest,catalog,scenes)
     return {project,manifest,catalog,scenes};
   }catch(error){if(error.textId)throw error;throw textError('error.content.invalid');}
 }
-// Additive contracts and rule/visual edits are supported. Removing identities or
-// changing their meaning needs an explicit migration, outside this release.
+// Inert, unreferenced decoration has no progress to migrate. Tracked identities
+// and changes of meaning retain the original migration requirement.
 export function assertReleaseCompatible(beforeInput,nextInput){
   const before=normalizeProject(beforeInput),next=normalizeProject(nextInput);validateDraftEvolution(before,next);
-  const requireSame=(oldRows,newRows,compare=()=>true)=>{for(const old of oldRows){const row=newRows.find(r=>r.id===old.id);if(!row||!compare(old,row))throw textError('error.content.migration');}};
+  const decoration=removableDecorations(before);
+  const requireSame=(oldRows,newRows,compare=()=>true,canRemove=()=>false)=>{for(const old of oldRows){const row=newRows.find(r=>r.id===old.id);if(!row){if(canRemove(old))continue;throw textError('error.content.migration');}if(!compare(old,row))throw textError('error.content.migration');}};
   requireSame(before.variables.entries,next.variables.entries,(a,b)=>a.type===b.type&&a.scope===b.scope&&a.sceneId===b.sceneId);
   requireSame(before.items.entries,next.items.entries,(a,b)=>(a.documentId||null)===(b.documentId||null));
   const documentContract=row=>{const copy={...row};for(const field of documentFields(row))delete copy[field];delete copy.style;return stableJSON(copy);};
   requireSame(before.documents.entries,next.documents.entries,(a,b)=>documentContract(a)===documentContract(b));
   requireSame(before.scenes,next.scenes,(a,b)=>{
     for(const conversation of a.conversations?.entries||[]){const tracked=conversation.graph?.nodes.flatMap(n=>n.choices).filter(c=>c.topic)||[];if(tracked.length){const current=b.conversations?.entries.find(c=>c.id===conversation.id),choices=current?.graph?.nodes.flatMap(n=>n.choices)||[];if(tracked.some(old=>!choices.some(c=>c.id===old.id&&c.topic)))throw textError('error.topics.migration');}}
-    requireSame(a.sequences?.entries||[],b.sequences?.entries||[]);requireSame(a.events?.timers||[],b.events?.timers||[]);requireSame(a.events?.entries||[],b.events?.entries||[]);requireSame(a.entities,b.entities,(x,y)=>x.kind===y.kind);requireSame(a.hotspots,b.hotspots,(x,y)=>x.behavior===y.behavior);requireSame(a.entrances.entries,b.entrances.entries);requireSame(a.keypads?.entries||[],b.keypads?.entries||[]);
-    for(const kind of ['entities','hotspots'])for(const object of a[kind]){const target=b[kind].find(r=>r.id===object.id);requireSame(object.states?.entries||[],target.states?.entries||[]);}
+    requireSame(a.sequences?.entries||[],b.sequences?.entries||[]);requireSame(a.events?.timers||[],b.events?.timers||[]);requireSame(a.events?.entries||[],b.events?.entries||[]);requireSame(a.entities,b.entities,(x,y)=>x.kind===y.kind,object=>decoration.has(object));requireSame(a.hotspots,b.hotspots,(x,y)=>x.behavior===y.behavior);requireSame(a.entrances.entries,b.entrances.entries);requireSame(a.keypads?.entries||[],b.keypads?.entries||[]);
+    for(const kind of ['entities','hotspots'])for(const object of a[kind]){const target=b[kind].find(r=>r.id===object.id);requireSame(object.states?.entries||[],target?.states?.entries||[]);}
     for(const row of a.pickups.entries)if(!b.pickups.entries.some(r=>stableJSON(r)===stableJSON(row)))throw textError('error.content.migration');return true;
   });return true;
 }
