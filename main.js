@@ -17,6 +17,7 @@ import { installTextBindings,setTextCatalog,text,textError } from './src/text/ca
 import { activeProjectId,projectSnapshot } from './src/storage/projects.js';
 import { registerSceneTexts } from './src/text/scene-texts.js';
 import { prepareVerbCursors } from './src/cursors.js';
+import { prepareEdgeCursors } from './src/edge-cursors.js';
 import {setText,errorRef} from './src/text/bindings.js';
 import {registerVariableTexts} from './src/text/variable-texts.js';
 import {registerItemTexts} from './src/text/item-texts.js';
@@ -39,7 +40,7 @@ async function boot() {
   let variables,items,documents,scenes;
   try{const project=await projectSnapshot(cfg);scenes=project.scenes;variables=project.variables;items=project.items;documents=project.documents;await prepareItemIcons(items);setTextCatalog(activeProjectId(),project.texts);registerSceneTexts(project.scenes);registerVariableTexts(variables);registerItemTexts(items);registerDocumentTexts(documents);}
   catch{setTextCatalog(activeProjectId());notes.push(text('error.text.cache'));}
-  if(!await prepareVerbCursors())notes.push(text('error.ui.icons'));
+  if(!(await Promise.all([prepareVerbCursors(),prepareEdgeCursors()])).every(Boolean))notes.push(text('error.ui.icons'));
   window.addEventListener('pucho-ready',()=>startup.done('scene'),{once:true});
   const game = new Phaser.Game({
     type: new URLSearchParams(location.search).get('renderer') === 'canvas' ? Phaser.CANVAS : new URLSearchParams(location.search).get('renderer')==='webgl'?Phaser.WEBGL:Phaser.AUTO,

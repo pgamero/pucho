@@ -25,4 +25,6 @@ export function builtinSource(id){const resource=BASE_RESOURCES[id];if(!resource
 export function propSource(id,level=128){return publishedPath(`assets/props-vga/${id}${level===128?'':`-${level}`}.png`);}
 export function apertureSource(level=128,id='television'){return publishedPath(`assets/props-vga/${id}-aperture${level===128?'':`-${level}`}.png`);}
 export function verbSource(id,cursor=false){return publishedPath(`assets/ui/verbs/${id}${cursor?'-cursor-v2':'-v2'}.png`);}
+export const EDGE_CURSOR_SIDES=Object.freeze(['left','right']);
+export function edgeCursorSource(side,cursor=false){if(!EDGE_CURSOR_SIDES.includes(side))throw textError('error.resource.path');return publishedPath(`assets/ui/exits/${side}${cursor?'-cursor':''}-v1.png`);}
 export function propArtSource(id,source=null){return publishedPath(`assets/props/${source||id+'.png'}`);}

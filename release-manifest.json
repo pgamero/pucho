@@ -1,7 +1,7 @@
 {
   "format": "pucho.pages",
   "version": 1,
-  "appVersion": "0.50.3",
+  "appVersion": "0.50.4",
   "files": [
     {
       "path": "assets/audio/door-knocks-v1.wav",
@@ -4120,6 +4120,26 @@
       "bytes": 663495
     },
     {
+      "path": "assets/ui/exits/left-cursor-v1.png",
+      "bytes": 1664
+    },
+    {
+      "path": "assets/ui/exits/left-v1.png",
+      "bytes": 2422
+    },
+    {
+      "path": "assets/ui/exits/manifest.json",
+      "bytes": 419
+    },
+    {
+      "path": "assets/ui/exits/right-cursor-v1.png",
+      "bytes": 1367
+    },
+    {
+      "path": "assets/ui/exits/right-v1.png",
+      "bytes": 2180
+    },
+    {
       "path": "assets/ui/inventory/coin-v1.png",
       "bytes": 3304
     },
@@ -4249,7 +4269,7 @@
     },
     {
       "path": "despacho.js",
-      "bytes": 16948
+      "bytes": 17210
     },
     {
       "path": "documents.css",
@@ -4261,7 +4281,7 @@
     },
     {
       "path": "main.js",
-      "bytes": 5147
+      "bytes": 5261
     },
     {
       "path": "pathfinding.js",
@@ -4290,6 +4310,10 @@
     {
       "path": "src/cursors.js",
       "bytes": 2786
+    },
+    {
+      "path": "src/edge-cursors.js",
+      "bytes": 1047
     },
     {
       "path": "src/editor/actor-clip-tools.js",
@@ -4564,6 +4588,14 @@
       "bytes": 2024
     },
     {
+      "path": "src/game/edge-exit-cursor.js",
+      "bytes": 2383
+    },
+    {
+      "path": "src/game/edge-hover-model.js",
+      "bytes": 1343
+    },
+    {
       "path": "src/game/edge-links.js",
       "bytes": 2673
     },
@@ -4781,7 +4813,7 @@
     },
     {
       "path": "src/project/locations.js",
-      "bytes": 2129
+      "bytes": 2402
     },
     {
       "path": "src/project/model.js",
@@ -4821,7 +4853,7 @@
     },
     {
       "path": "src/project/resources.js",
-      "bytes": 2943
+      "bytes": 3317
     },
     {
       "path": "src/project/studio-model.js",
@@ -5345,7 +5377,7 @@
     },
     {
       "path": "styles.css",
-      "bytes": 73371
+      "bytes": 73390
     },
     {
       "path": "vendor/PHASER-LICENSE.txt",
@@ -5376,5 +5408,5 @@
       "bytes": 1181917
     }
   ],
-  "contentBytes": 117026250
+  "contentBytes": 117040117
 }

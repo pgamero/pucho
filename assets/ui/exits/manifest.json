@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "badgeSize": 64,
+  "cursorSize": 48,
+  "icons": {
+    "left": {
+      "badge": "assets/ui/exits/left-v1.png",
+      "cursor": "assets/ui/exits/left-cursor-v1.png",
+      "hotspot": [
+        1,
+        11
+      ]
+    },
+    "right": {
+      "badge": "assets/ui/exits/right-v1.png",
+      "cursor": "assets/ui/exits/right-cursor-v1.png",
+      "hotspot": [
+        46,
+        10
+      ]
+    }
+  }
+}

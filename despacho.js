@@ -1,4 +1,5 @@
 import {EdgeRuntime} from './src/game/edge-runtime.js';
+import {EdgeExitCursor} from './src/game/edge-exit-cursor.js';
 import {KeypadRuntime} from './src/game/keypad-runtime.js';
 import {TemporalRuntime} from './src/game/temporal-runtime.js';
 import {SequenceRuntime} from './src/game/sequence-runtime.js';
@@ -81,6 +82,7 @@ export class DespachoScene extends Phaser.Scene {
       // Keep editing/export available even if an imported image cannot decode.
     }
     this.travel=new SceneTravel(this);this.edgeTravel=new EdgeRuntime(this);this.editor = new SceneEditor(this);this.temporal=new TemporalRuntime(this,this.initialScenes);this.hotspotHints=new HotspotHints(this);
+    this.edgeCursor=new EdgeExitCursor(this);this.events.once('shutdown',()=>this.edgeCursor.destroy());
     this.audio=new AudioRuntime(this);this.events.once('shutdown',()=>this.audio.destroy());
     this.textSubscription=subscribeTexts(()=>{if(textProjectId()!==activeProjectId())return;applySceneTextValues(this.cfg,textCatalogSnapshot());if(this.editor)this.editor.refreshTextContent();});
     this.input.on('pointerdown', (pointer, over) => {
@@ -103,7 +105,7 @@ export class DespachoScene extends Phaser.Scene {
     const install = options.install||await this.assets.prepare(cfg);
     options.guard?.();
     this.audio?.stop();
-    this.statePreview=null;this.hotspotHints?.reset();this.documentReader.close({silent:true});this.documentReader.setDefinitions(docs);
+    this.statePreview=null;this.edgeCursor?.invalidate();this.hotspotHints?.reset();this.documentReader.close({silent:true});this.documentReader.setDefinitions(docs);
     this.stopMovement(); this.dialogText.setVisible(false); this.talkTimer?.remove();
     this.renderer.clear(); this.clearHotspots(); install();
     if(reset||this.cfg.id!==cfg.id){this.speech.reset();this.interactionRuntime.lastTrace=null;}
@@ -115,6 +117,7 @@ export class DespachoScene extends Phaser.Scene {
     this.idleController.reset();this.editor?.entranceMarkers.update();this.playerProgress?.checkpoint();
   }
   stopMovement() {
+    this.edgeCursor?.invalidate();
     this.keypad?.close();this.sequence?.cancel();
     this.conversation?.cancel();
     this.travel?.cancel();
@@ -219,7 +222,7 @@ export class DespachoScene extends Phaser.Scene {
     this.audio?.update();
     this.temporal?.update();this.conversation?.update(delta);
     this.editor?.entranceMarkers.update();this.renderer?.update(time, delta);
-    this.interactionRuntime?.update();this.hotspotHints?.update();
+    this.interactionRuntime?.update();this.hotspotHints?.update();this.edgeCursor?.update();
     this.idleController?.update(Math.min(delta,100));
     if (this.devMode || this.readingDocument || !this.waypoints.length) return;
     const previousX=this.pucho.x,edgeInteraction=!!this.pendingAction;

@@ -23,7 +23,7 @@ body.editing #game-layout { grid-template-columns:minmax(0,1fr) var(--editor-wid
 #game-surface.system-controls-top>#system-controls{grid-column:1;grid-row:1;flex-direction:row;width:100%;height:44px}
 #game-wrapper { display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:var(--stage-height,60vh) var(--action-height,28px) var(--controls-height,140px); background:#080b09; overflow:hidden; min-height:0; min-width:0; user-select:none; }
 #phaser-container { width:100%; height:var(--stage-height,60vh); position:relative; overflow:hidden; background:#080b09; min-width:0; }
-#phaser-container canvas { display:block; image-rendering:pixelated; touch-action:none; cursor:var(--game-cursor,crosshair)!important; }
+#phaser-container canvas { display:block; image-rendering:pixelated; touch-action:none; cursor:var(--edge-cursor,var(--game-cursor,crosshair))!important; }
 #tv-media-layer { position:absolute; inset:0; overflow:hidden; pointer-events:none; z-index:2; }
 .tv-screen-mask { position:absolute; inset:0; pointer-events:none; mask-size:100% 100%; -webkit-mask-size:100% 100%; }
 .tv-screen { position:absolute; left:0; top:0; width:512px; height:384px; transform-origin:0 0; background:#050a07; overflow:hidden; }

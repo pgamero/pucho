@@ -1,6 +1,6 @@
 import { PROP_IDS, PROPS, DETAIL_LEVELS } from '../scene/props.js';
 import { textError } from '../text/catalog.js';
-import { BASE_RESOURCES, publishedPath, propSource, apertureSource,verbSource } from './locations.js';
+import { BASE_RESOURCES, publishedPath, propSource, apertureSource,verbSource,edgeCursorSource,EDGE_CURSOR_SIDES } from './locations.js';
 import { VERBS } from '../game/verbs.js';
 
 export const RESOURCE_VERSION=1;
@@ -8,6 +8,8 @@ export { publishedPath } from './locations.js';
 export function builtinResources(){
   const entries=Object.entries(BASE_RESOURCES).map(([id,data])=>({id:`builtin:${id}`,...data,location:'published'}));
   for(const verb of VERBS){const id=verb.textId.slice(5);for(const cursor of [false,true])entries.push({id:`builtin:verb:${id}${cursor?':cursor':''}`,kind:'image',location:'published',path:verbSource(id,cursor),size:cursor?48:64});}
+  entries.push({id:'builtin:edge-cursors',kind:'json',location:'published',path:'assets/ui/exits/manifest.json'});
+  for(const side of EDGE_CURSOR_SIDES)for(const cursor of[false,true])entries.push({id:`builtin:edge:${side}${cursor?':cursor':''}`,kind:'image',location:'published',path:edgeCursorSource(side,cursor),size:cursor?48:64});
   for(const id of PROP_IDS)for(const level of DETAIL_LEVELS){
     entries.push({id:`builtin:prop:${id}:${level}`,kind:'prop',location:'published',path:propSource(id,level),propId:id,resolution:level});
     if(PROPS[id].screen||PROPS[id].native?.type==='sign')entries.push({id:id==='television'?`builtin:tv-aperture:${level}`:`builtin:${id}-aperture:${level}`,kind:'image',location:'published',path:apertureSource(level,id)});
